@@ -1,0 +1,35 @@
+import datetime
+from applications.extensions import db
+
+
+class Comic(db.Model):
+    __tablename__ = 'comic'
+    id = db.Column(db.Integer, primary_key=True, comment='漫画ID')
+    name = db.Column(db.String(255), comment='漫画名称')
+    author_id = db.Column(db.Integer, comment='漫画作者ID')
+    description = db.Column(db.String(255), comment='描述')
+    cover_image = db.Column(db.String(255), comment='封面')
+    release_date = db.Column(db.DateTime, comment='发布日期')
+    status = db.Column(db.Integer, comment='状态：0-连载中，1-已完结')
+    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
+    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='更新时间')
+
+
+class Chapter(db.Model):
+    __tablename__ = 'chapter'
+    id = db.Column(db.Integer, primary_key=True, comment='章节id')
+    comic_id = db.Column(db.Integer, comment='漫画ID')
+    name = db.Column(db.String(255), comment='章节名称')
+    chapter_number = db.Column(db.Integer, comment='章节编号')
+    release_date = db.Column(db.DateTime, comment='发布日期')
+    image_url = db.Column(db.String(255), comment='章节封面')
+    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
+    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='更新时间')
+
+
+class ChapterImage(db.Model):
+    __tablename__ = 'chapter_image'
+    id = db.Column(db.Integer, primary_key=True, comment='图片id')
+    chapter_id = db.Column(db.Integer, comment='章节id')
+    url = db.Column(db.String(255), comment='图片URL')
+    order = db.Column(db.Integer, comment='排序')

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>动漫后台管理</title>
+      {% include 'system/common/header.html' %}  {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" action="" lay-filter="user-query-form">
+            <div class="layui-form-item">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="comicName" placeholder="" class="layui-input">
+                </div>
+                <label class="layui-form-label">作者</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="authorName" placeholder="" class="layui-input">
+                </div>
+                <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="user-query">
+                    <i class="layui-icon layui-icon-search"></i>
+                    查询
+                </button>
+                <button type="reset" class="pear-btn pear-btn-md">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{# 漫画表格 #}
+<div class="user-main user-collasped">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <table id="comic-table" lay-filter="comic-table"></table>
+        </div>
+    </div>
+</div>
+</body>
+
+{# 导入js #}
+{% include 'system/common/footer.html' %}
+
+{# 表格操作 #}
+<script type="text/html" id="user-toolbar">
+    {% if authorize("admin:comic:add") %}
+        <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
+            <i class="pear-icon pear-icon-add"></i>
+            新增
+        </button>
+    {% endif %}
+    <button class="pear-btn pear-btn-md" lay-event="collasped">
+        <i class="pear-icon pear-icon-modular"></i>
+        高级
+    </button>
+</script>
+{# 用户修改操作 #}
+<script type="text/html" id="user-bar">
+    {% if authorize("admin:comic:edit") %}
+        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit"><i class="pear-icon pear-icon-edit"> 编辑</i>
+        </button>
+    {% endif %}
+    {% if authorize("admin:comic:remove") %}
+        <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
+                class="pear-icon pear-icon-ashbin"> 删除</i>
+        </button>
+    {% endif %}
+</script>
+
+{% raw %}
+<script type="text/html" id="user-enable">
+    <input type="checkbox" name="enable" value="{{ d.id }}" lay-skin="switch" lay-text="启用|禁用"
+           lay-filter="user-enable"
+            {{# if(d.enable==1){ }} checked {{# } }} />
+</script>
+
+<script type="text/html" id="comic-releaseDate">
+    {{layui.util.toDateString(d.releaseDate,  "yyyy-MM-dd HH:mm:ss")}}
+</script>
+
+<script type="text/html" id="comic-createTime">
+    {{layui.util.toDateString(d.createdAt,  "yyyy-MM-dd HH:mm:ss")}}
+</script>
+
+<script type="text/html" id="comic-updateTime">
+    {{layui.util.toDateString(d.updatedAt,  "yyyy-MM-dd HH:mm:ss")}}
+</script>
+{% endraw %}
+
+<script>
+    layui.use(['table','form', 'jquery','layer'],function (){
+        const table = layui.table;
+        const $ = layui.jquery
+        const form =layui.form;
+        const layer = layui.layer;
+        const MODULE_PATH = "{{ url_for('admin.comics.index') }}"
+        let cols = [
+                    [
+                        {title: 'id', field: 'id', align: 'center'},
+                        {title: '名称', field: 'name', align: 'center', width: 110},
+                        {title: '描述', field: 'description', align: 'center', width: 150},
+                        {title: '作者', field: 'authorName', align: 'center', width: 110},
+                        {title: '封面', field: 'coverImage', align: 'center', width: 120,
+                            templet: function (d) {
+                                return '<img class="photo" style="max-width: 100%;\n' +
+                                    '  height: 100%;\n' +
+                                    '  cursor: pointer;" lay-event="coverImage" src=" ' + d.coverImage + '"></i>'
+                            }
+                        },
+                        {title: '状态', field: 'status', align: 'center'},
+                        {title: '发布时间', field: 'releaseDate',templet: '#comic-releaseDate', align: 'center', width: 180},
+                        {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
+                        {title: '更新时间', field: 'updatedAt', templet: '#comic-updateTime', align: 'center', width: 180},
+                        {title: '操作', toolbar: '#user-bar', align: 'center', width: 180}
+                    ]
+                ]
+
+        // 渲染表格数据
+        table.render({
+            elem: '#comic-table',
+            url: MODULE_PATH + 'data',
+            page: true,
+            cols: cols,
+            skin: 'line',
+            height: 'full-148',
+            toolbar: '#user-toolbar', /*工具栏*/
+            text: {none: '暂无漫画信息'},
+            defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
+        })
+
+        table.on('tool(comic-table)', function (obj) {
+            if (obj.event === 'coverImage') {
+                window.photo(obj)
+            }
+        });
+        table.on('toolbar(comic-table)', function (obj) {
+            if (obj.event === 'add') {
+                window.add()
+            } else if (obj.event === 'refresh') {
+                window.refresh()
+            } else if (obj.event === 'batchRemove') {
+                window.batchRemove(obj)
+            } else if (obj.event === 'collasped') {
+                $('.user-left').toggleClass('user-collasped')
+                $('.user-main').toggleClass('user-collasped')
+                table.resize()
+            }
+        })
+
+        window.refresh = function () {
+          table.reload('comic-table')
+        }
+        window.add = function () {
+            console.log("add-----------")
+            layer.open({
+                type: 2,
+                title: '新增漫画',
+                shade: 0.1,
+                area: ['550px', '550px'],
+                content: MODULE_PATH + 'add'
+            })
+        }
+        window.remove = function (obj) {
+      layer.confirm('确定要删除该图片', {
+        icon: 3,
+        title: '提示'
+      }, function (index) {
+        layer.close(index)
+        let loading = layer.load()
+        $.ajax({
+          url: 'delete',
+          data: { id: obj.data['id'] },
+          dataType: 'json',
+          type: 'POST',
+          success: function (res) {
+            layer.close(loading)
+            if (res.success) {
+              layer.msg(res.msg, {
+                icon: 1,
+                time: 1000
+              }, function () {
+                obj.del()
+              })
+            } else {
+              layer.msg(res.msg, {
+                icon: 2,
+                time: 1000
+              })
+            }
+          }
+        })
+      })
+    }
+         // 查看大图
+        window.photo = function (obj) {
+            console.log(obj.data[obj.event])
+          if (!obj.data[obj.event] || obj.data[obj.event]=== '') {
+            layer.msg('图片地址错误！')
+            return
+          }
+          var auto_img = {}
+          var img = new Image()
+          img.src =obj.data[obj.event]
+          img.onload = function () {
+            var max_height = $(window).height() - 100
+            var max_width = $(window).width()
+            var rate1 = max_height / img.height
+            var rate2 = max_width / img.width
+            var rate3 = 1
+            var rate = Math.min(rate1, rate2, rate3)
+            auto_img.height = img.height * rate
+            auto_img.width = img.width * rate
+            layer.open({
+              type: 1,
+              title: false,
+              area: ['auto'],
+              skin: 'layui-layer-nobg', //没有背景色
+              shadeClose: true,
+              content: '<img src=\'' + obj.data[obj.event] + '\' width=\'' + auto_img.width + 'px\' height=\'' + auto_img.height + 'px\'>'
+            })
+          }
+        }
+    });
+</script>
+</html>
