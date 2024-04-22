@@ -126,3 +126,4 @@ migrations/
 # 文件上传
 static/upload/
 flask_session
+instance
