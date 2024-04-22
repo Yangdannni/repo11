@@ -45,11 +45,11 @@ class BaseConfig:
     # MYSQL_DATABASE = "PearAdminFlask"
 
     # 数据库的配置信息
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///../instance/pear.db'
     # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{urlquote(MYSQL_PASSWORD)}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
 
     # 默认日志等级
-    LOG_LEVEL = logging.WARN
+    LOG_LEVEL = logging.DEBUG
     """
     flask-mail配置
     """

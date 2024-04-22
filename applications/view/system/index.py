@@ -11,8 +11,9 @@ def index():
     user = current_user
     return render_template('system/index.html', user=user)
 
-
+# 这个首页会被替换
 @bp.get('/')
 def comic_index():
-    return redirect(url_for('comics.index'))
+    user = current_user
+    return render_template('system/index.html', user=user)
 
