@@ -11,7 +11,8 @@ folder_name = dir_path[dir_path.rfind("/") + 1:]
 
 def event_init(app: Flask):
     """初始化完成时会调用这里"""
-    # app.register_blueprint(bp_comic)
+    app.register_blueprint(bp_comic)
+
     # 定义新视图函数
     def new_index():
         # 规避 render_template 的做法

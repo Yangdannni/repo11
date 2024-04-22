@@ -1,8 +1,50 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
+from applications.common.utils.http import table_api
+from applications.common.utils.validate import str_escape
+from applications.extensions import db
+from applications.models import User
+from applications.models.comic import Comic
 
 bp_comic = Blueprint('comics', __name__, template_folder='templates', static_folder="static", url_prefix="/comics")
 
 
 @bp_comic.get('/')
 def index():
+
     return render_template("index.html")
+
+
+@bp_comic.get('/data')
+def data():
+    # 获取请求参数
+    comic_name = str_escape(request.args.get('comicName', type=str))
+    user_id = request.args.get('userId', type=int)
+    author_name = request.args.get('authorName', type=str)
+
+    filters = []
+    if comic_name:
+        filters.append(Comic.name.contains(comic_name))
+    if author_name:
+        filters.append(User.name.contains(author_name))
+    if user_id:
+        filters.append(Comic.author_id == user_id)
+
+    query = db.session.query(
+        Comic,
+        User
+    ).filter(*filters).outerjoin(User, User.id == Comic.author_id).layui_paginate()
+
+    return table_api(
+        data=[{
+            'id': comic.id,
+            'name': comic.name,
+            'description': comic.description,
+            'authorName': user.username,
+            'coverImage': comic.cover_image,
+            'releaseDate': date_format(comic.release_date),
+        } for comic, user in query.items],
+        count=query.total)
+
+
+def date_format(date, format_str='%Y-%m-%d %H:%M:%S'):
+    return date.strftime(format_str) if date else None
