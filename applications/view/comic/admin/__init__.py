@@ -1,5 +1,5 @@
 from flask import Blueprint, Flask
-from applications.view.admin.comic import bp as comic
+from applications.view.comic.admin.comic import bp as comic
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 

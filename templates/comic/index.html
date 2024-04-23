@@ -8,7 +8,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='index/css/load.css') }}"/>
 
     {% include 'system/common/header.html' %}
-
+    <style>
+        @media (max-width: 768px) {
+            .layui-card-body .layui-row,img  {
+                height: 140px;
+            }
+        }
+        @media (min-width: 992px) {
+           .layui-card-body .layui-row,img {
+                height: 233.74px;
+                overflow: hidden;
+            }
+        }
+        @media (min-width: 768px) and (max-width: 992px) {
+            .layui-card-body .layui-row,img {
+               height: 221px;
+                overflow: hidden;
+            }
+        }
+    </style>
 </head>
 <body class="pear-container">
 
@@ -22,7 +40,7 @@
                 <div class="layui-card-body">
                     <div class="layui-row layui-col-space5">
                         <img src="https://hbimg.huabanimg.com/08f5653da369132f5bc2b185b0bad17cac24969316b20-KipX6T_fw658"
-                             width="100%" style="max-height: 233.74px">
+                             width="100%">
                     </div>
                 </div>
             </div>
@@ -77,7 +95,7 @@
             elem: '#content', // 流加载容器
              done: function(page, next){ // 执行下一页的回调
                 console.log("page:"+page+" next :" +next);
-                $.get(MODULE_PATH+"data?page="+page+"&limit=10",function (response,status){
+                $.get(MODULE_PATH+"data?page="+page+"&limit=12",function (response,status){
                      console.log(response);
                     if (response.code === 0) {
                         let divs = [] ;
@@ -87,8 +105,8 @@
                                                 <div class="layui-card-header">` + comic.name + `</div>
                                                 <div class="layui-card-body">
                                                     <div class="layui-row">
-                                                        <img src="` + comic.coverImage + `"
-                                                             width="100%">
+                                                        <a href="`+MODULE_PATH+comic.id+'/chapter'+`"><img src="` + comic.coverImage + `"
+                                                             width="100%"></a>
                                                     </div>
                                                 </div>
                                             </div>

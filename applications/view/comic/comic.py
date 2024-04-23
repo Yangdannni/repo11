@@ -1,20 +1,19 @@
 from flask import Blueprint, render_template, request
+
 from applications.common.utils.http import table_api
 from applications.common.utils.validate import str_escape
 from applications.extensions import db
-from applications.models import User
-from applications.models.comic import Comic
+from applications.models import Comic, User, Chapter
 
-bp_comic = Blueprint('comics', __name__, template_folder='templates', static_folder="static", url_prefix="/comics")
+comic_bp = Blueprint('comics', __name__, url_prefix='/comics')
 
 
-@bp_comic.get('/')
+@comic_bp.get('/')
 def index():
-
     return render_template("index.html")
 
 
-@bp_comic.get('/data')
+@comic_bp.get('/data')
 def data():
     # 获取请求参数
     comic_name = str_escape(request.args.get('comicName', type=str))
@@ -44,6 +43,24 @@ def data():
             'releaseDate': date_format(comic.release_date),
         } for comic, user in query.items],
         count=query.total)
+
+
+@comic_bp.get("/<int:comic_id>/chapter")
+def chapter(comic_id):
+    chapters = Chapter.query\
+        .filter_by(comic_id=comic_id)\
+        .order_by(Chapter.chapter_number).all()
+    if chapters:
+        return render_template(
+            "comic/chapter.html",
+            chapters=[{
+                'id': chapter.id,
+                'name': chapter.name,
+                'chapterNumber': chapter.chapter_number,
+                'releaseDate': chapter.release_date,
+                'imageUrl':chapter.image_url
+            } for chapter in chapters])
+    return render_template("errors/404.html")
 
 
 def date_format(date, format_str='%Y-%m-%d %H:%M:%S'):

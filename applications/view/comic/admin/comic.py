@@ -15,13 +15,13 @@ bp = Blueprint('comics', __name__, url_prefix='/comics')
 @bp.get("/")
 @authorize("admin:comic:index")
 def index():
-    return render_template('admin/comic/index.html')
+    return render_template('comic/admin/index.html')
 
 
 @bp.get('/add')
 @authorize("admin:comic:add", log=True)
 def add():
-    return render_template("admin/comic/add.html")
+    return render_template("comic/admin/add.html")
 
 
 @bp.get("/data")
