@@ -29,7 +29,15 @@ class Chapter(db.Model):
 
 class ChapterImage(db.Model):
     __tablename__ = 'chapter_image'
-    id = db.Column(db.Integer, primary_key=True, comment='图片id')
+    id = db.Column(db.Integer, primary_key=True, comment='章节图片id')
+    comic_id = db.Column(db.Integer, comment='漫画id')
     chapter_id = db.Column(db.Integer, comment='章节id')
+    image_id = db.Column(db.Integer, comment='图片id')
+    order_id = db.Column(db.Integer, comment='排序')
+
+class Image(db.Model):
+    __tablename__ = 'image'
+    id = db.Column(db.Integer, primary_key=True, comment='图片id')
+    md5 = db.Column(db.String(32), comment='图片md5')
     url = db.Column(db.String(255), comment='图片URL')
-    order = db.Column(db.Integer, comment='排序')
+    filename = db.Column(db.String(255), comment='图片文件名')

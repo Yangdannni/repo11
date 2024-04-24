@@ -10,7 +10,7 @@ comic_bp = Blueprint('comics', __name__, url_prefix='/comics')
 
 @comic_bp.get('/')
 def index():
-    return render_template("index.html")
+    return render_template("comic/index.html")
 
 
 @comic_bp.get('/data')
@@ -45,23 +45,12 @@ def data():
         count=query.total)
 
 
-@comic_bp.get("/<int:comic_id>/chapter")
-def chapter(comic_id):
-    chapters = Chapter.query\
-        .filter_by(comic_id=comic_id)\
-        .order_by(Chapter.chapter_number).all()
-    if chapters:
-        return render_template(
-            "comic/chapter.html",
-            chapters=[{
-                'id': chapter.id,
-                'name': chapter.name,
-                'chapterNumber': chapter.chapter_number,
-                'releaseDate': chapter.release_date,
-                'imageUrl':chapter.image_url
-            } for chapter in chapters])
-    return render_template("errors/404.html")
+
 
 
 def date_format(date, format_str='%Y-%m-%d %H:%M:%S'):
     return date.strftime(format_str) if date else None
+
+def get_comic(comic_id) -> Comic:
+    return Comic.query.filter_by(id=comic_id).first()
+    

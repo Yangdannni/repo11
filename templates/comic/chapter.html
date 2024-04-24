@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='index/layui/css/layui.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='index/css/main.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='index/css/load.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index/css/result.css') }}"/>
     {% include 'system/common/header.html' %}
 </head>
 <body>
@@ -14,16 +15,39 @@
         {% for chapter in chapters %}
             <div class="layui-col-xs4 layui-col-md2 layui-col-sm3" style="max-height: 100%">
                 <div class="layui-card">
-                    <div class="layui-card-header">{{chapter.name}}</div>
+                    <div class="layui-card-header">第{{chapter.chapterNumber}}话-{{chapter.name}}</div>
                     <div class="layui-card-body">
                         <div class="layui-row">
-                            <a href="{{ url_for('comics.chapter.index',chapter_id=chapter.id) }}">
+                            <a href="{{ url_for('comics.chapter.show',comic_id=chapter.comicId,chapter_id=chapter.id) }}">
                                 <img src="{{chapter.imageUrl}}"
                                  width="100%"></a>
                         </div>
                     </div>
                 </div>
             </div>
+        {% else %}
+        <div class="pear-result">
+					<div class="error">
+						<svg viewBox="64 64 896 896" data-icon="close-circle" width="80px" height="80px" fill="currentColor" aria-hidden="true" focusable="false" class="">
+							<path d="M685.4 354.8c0-4.4-3.6-8-8-8l-66 .3L512 465.6l-99.3-118.4-66.1-.3c-4.4 0-8 3.5-8 8 0 1.9.7 3.7 1.9 5.2l130.1 155L340.5 670a8.32 8.32 0 0 0-1.9 5.2c0 4.4 3.6 8 8 8l66.1-.3L512 564.4l99.3 118.4 66 .3c4.4 0 8-3.5 8-8 0-1.9-.7-3.7-1.9-5.2L553.5 515l130.1-155c1.2-1.4 1.8-3.3 1.8-5.2z">
+							</path>
+							<path d="M512 65C264.6 65 64 265.6 64 513s200.6 448 448 448 448-200.6 448-448S759.4 65 512 65zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z">
+							</path>
+						</svg>
+					</div>
+					<h2 class="title">无数据</h2>
+					<p class="description">
+						请核对并修改以下信息后，再重新提交。如果仅是简单操作，使用 Message 全局提示反馈即可。
+						本文字区域可以展示简单的补充说明，如果有类似展示
+						“单据”的需求，下面这个灰色区域可以呈现比较复杂的内容。
+					</p>
+					<div class="extra">
+						<button class="layui-btn layui-btn-sm">返回修改</button>
+						&nbsp;&nbsp;&nbsp;
+						<a href="{{ url_for('comics.index')}}"><button class="layui-btn layui-btn-primary layui-btn-sm">返回首页</button></a>
+					</div>
+					
+				</div>
         {% endfor %}
     </div>
 
