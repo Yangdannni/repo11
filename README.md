@@ -138,6 +138,17 @@ flask admin init
 
 # windows改为bat
 ./run.sh
+# 或者 执行
+pip install waitress
+# 运行 waitress
+waitress-serve --port=5000 --call "applications:create_app"
+
+# 或者linux上安装 gunicorn 
+pip install gunicorn 
+# 运行
+
+gunicorn -w 4 -b 127.0.0.1:4000 applications:create_app
+
 ```
 
 
