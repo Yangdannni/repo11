@@ -45,12 +45,9 @@ def data():
         count=query.total)
 
 
-
-
-
 def date_format(date, format_str='%Y-%m-%d %H:%M:%S'):
     return date.strftime(format_str) if date else None
 
+
 def get_comic(comic_id) -> Comic:
     return Comic.query.filter_by(id=comic_id).first()
-    

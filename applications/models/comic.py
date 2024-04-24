@@ -35,6 +35,7 @@ class ChapterImage(db.Model):
     image_id = db.Column(db.Integer, comment='图片id')
     order_id = db.Column(db.Integer, comment='排序')
 
+
 class Image(db.Model):
     __tablename__ = 'image'
     id = db.Column(db.Integer, primary_key=True, comment='图片id')
