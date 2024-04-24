@@ -117,9 +117,10 @@
                     console.log(response);
                     if (response.code === 0) {
                         let divs = [];
+
                         $.each(response.data, function (index, data) {
                             const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-sm3 layui-col-md-offset3">
-                                                <img src="` + data.url + `"width="100%">
+                                                <img src="/comics/images/` + data.image_id + `"width="100%">
                                         </div>`;
                             divs.push(div);
                         });

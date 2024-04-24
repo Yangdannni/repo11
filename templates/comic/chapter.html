@@ -12,6 +12,7 @@
 <body>
 <div class="layui-container">
     <div class="layui-row">
+    <h1>{{ url_for('comics.images.index',image_id=1) }}</h1>
         {% for chapter in chapters %}
             <div class="layui-col-xs4 layui-col-md2 layui-col-sm3" style="max-height: 100%">
                 <div class="layui-card">

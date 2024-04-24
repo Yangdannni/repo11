@@ -42,3 +42,4 @@ class Image(db.Model):
     md5 = db.Column(db.String(32), comment='图片md5')
     url = db.Column(db.String(255), comment='图片URL')
     filename = db.Column(db.String(255), comment='图片文件名')
+    is_local = db.Column(db.Integer, default=1, comment="是否本地资源 0-否 1-是")

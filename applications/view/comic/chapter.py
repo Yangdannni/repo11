@@ -1,4 +1,6 @@
-from flask import Blueprint, render_template, request
+import os
+
+from flask import Blueprint, render_template, request, send_from_directory, current_app, url_for, send_file
 from sqlalchemy import desc
 
 from applications.common.utils import http
@@ -42,9 +44,9 @@ def chapter(comic_id):
             'imageUrl': chapterItem.image_url
         } for chapterItem in chapters],
         comic={
-                'name': name,
-                'id': comic_id
-               })
+            'name': name,
+            'id': comic_id
+        })
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_id>")
@@ -52,14 +54,14 @@ def show(comic_id, chapter_id):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
     chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_id).first()) else None
     # 下一页
-    next_chapter = Chapter.query\
-        .filter_by(comic_id=comic_id)\
+    next_chapter = Chapter.query \
+        .filter_by(comic_id=comic_id) \
         .filter(Chapter.chapter_number > chapter_id).first()
     # 上一页
-    last_chapter = Chapter.query\
-        .filter_by(comic_id=comic_id)\
+    last_chapter = Chapter.query \
+        .filter_by(comic_id=comic_id) \
         .filter(Chapter.chapter_number < chapter_id).order_by(desc(Chapter.chapter_number)).first()
-    count = Chapter.query\
+    count = Chapter.query \
         .filter_by(comic_id=comic_id).count()
     last_chapter_id = chapter_id
     next_chapter_id = chapter_id
@@ -105,7 +107,20 @@ def next(comic_id, chapter_id):
             'chapter_id': chapterImage.chapter_id,
             'image_id': chapterImage.image_id,
             'order_id': chapterImage.order_id,
-            'url': image.url if image else None,
+            'url': get_url(image),
             'md5': image.md5 if image else None
         } for chapterImage, image in chapterImages.items],
         count=chapterImages.total, limit=chapterImages.per_page)
+
+
+def get_url(image: Image):
+    if image and image.is_local == 1:
+        # path = current_app.config['UPLOAD_FOLDER']+image.url
+        # print("path:"+path)
+        #
+        # url = path
+        # print(f"+++++++\n{path} \n+++++{current_app.config['UPLOAD_FOLDER']}\n++{url}++")
+        return None
+    elif image:
+        return image.url
+    return None
