@@ -18,3 +18,14 @@ def index(image_id):
         print(f" uploda filePath : [{current_app.config['UPLOAD_FOLDER']+ image.url}]")
         return send_file(current_app.config['UPLOAD_FOLDER'] + image.url)
     return image.url
+
+@image_bp.get("/<int:chapter_id>/<md5>")
+def md5(chapter_id,md5):
+    if md5.endswith(".jpg"):
+        md5 = md5[:-4]
+        print(f"====md5 :{md5}=======")
+    image = Image.query.filter(Image.md5==md5).first()
+    if image and image.is_local == 1:
+        print(f" uploda filePath : [{current_app.config['UPLOAD_FOLDER']+ image.url}]")
+        return send_file(current_app.config['UPLOAD_FOLDER'] + image.url)
+    return image.url

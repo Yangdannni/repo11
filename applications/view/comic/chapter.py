@@ -103,12 +103,12 @@ def next(comic_id, chapter_id):
 
     return http.table_api(
         data=[{
-            'comic_id': chapterImage.comic_id,
-            'chapter_id': chapterImage.chapter_id,
-            'image_id': chapterImage.image_id,
-            'order_id': chapterImage.order_id,
+            'comicId': chapterImage.comic_id,
+            'chapterId': chapterImage.chapter_id,
+            'imageId': chapterImage.image_id,
+            'orderId': chapterImage.order_id,
             'url': get_url(image),
-            'md5': image.md5 if image else None
+            'md5': image.md5+".jpg" if image else None
         } for chapterImage, image in chapterImages.items],
         count=chapterImages.total, limit=chapterImages.per_page)
 
