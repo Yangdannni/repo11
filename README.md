@@ -43,7 +43,6 @@ Pear Admin Flask 基于 Flask 的后台管理系统，拥抱应用广泛的pytho
 - [x] 服务监控：监视当前系统CPU、内存、磁盘、python版本,运行时长等相关信息。
 - [x] 文件上传:   图片上传示例
 
-
 #### 项目结构
 
 ## 应用结构
@@ -151,9 +150,6 @@ gunicorn -w 4 -b 127.0.0.1:4000 applications:create_app
 
 ```
 
-
-
-
 #### 使用docker-compose运行项目
 
 ```bash
@@ -180,10 +176,7 @@ docker-compose -f dockercompose.yaml dwon
 
 ```
 
-#### Pear Admin Flask 还有以下版本：
-
-
-                    
+#### Pear Admin Flask 还有以下版本
 
 **[mini 分支版本](https://gitee.com/pear-admin/pear-admin-flask/tree/mini/)**
 不再更新
@@ -198,5 +191,3 @@ main 分支是对 mini 分支的后续，目前还在开发中。
 | ![](docs/assets/1.jpg) | ![](docs/assets/2.jpg) |
 | ![](docs/assets/3.jpg) | ![](docs/assets/4.jpg) |
 | ![](docs/assets/5.jpg) | ![](docs/assets/6.jpg) |
-
-
