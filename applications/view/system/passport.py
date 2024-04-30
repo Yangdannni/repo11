@@ -1,4 +1,4 @@
-from flask import Blueprint, session, redirect, url_for, render_template, request
+from flask import Blueprint, session, redirect, url_for, render_template, request, current_app
 from flask_login import current_user, login_user, login_required, logout_user
 
 from applications.common import admin as index_curd
@@ -22,7 +22,8 @@ def get_captcha():
 def login():
     if current_user.is_authenticated:
         return redirect(url_for('system.index'))
-    return render_template('system/login.html')
+    systemName = current_app.config.get("SYSTEM_NAME")
+    return render_template('system/login.html', systemName=systemName)
 
 
 # 登录

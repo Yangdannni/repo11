@@ -4,6 +4,7 @@ from flask import Blueprint, render_template, request, send_from_directory, curr
 from sqlalchemy import desc
 
 from applications.common.utils import http
+from applications.common.utils.rights import authorize
 from applications.models.comic import ChapterImage, Chapter, Image
 from applications.extensions import db
 from applications.view.comic import get_comic
@@ -12,6 +13,7 @@ chapter_bp = Blueprint('chapter', __name__)
 
 
 @chapter_bp.get("/<int:chapter_id>")
+@authorize("comics:chapter:index")
 def index(chapter_id):
     if (
             images := ChapterImage.query.filter_by(
@@ -25,6 +27,7 @@ def index(chapter_id):
 
 
 @chapter_bp.get("/<int:comic_id>/chapters")
+@authorize("comics:chapter:index")
 def chapter(comic_id):
     # print(f"comic_id ==============={comic_id}")
     chapters = Chapter.query \
@@ -50,6 +53,7 @@ def chapter(comic_id):
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_id>")
+@authorize("comics:chapter:index")
 def show(comic_id, chapter_id):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
     chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_id).first()) else None
@@ -84,6 +88,7 @@ def show(comic_id, chapter_id):
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_id>/next")
+@authorize("comics:chapter:index")
 def next(comic_id, chapter_id):
     filters = []
     if comic_id:
@@ -115,12 +120,7 @@ def next(comic_id, chapter_id):
 
 def get_url(image: Image):
     if image and image.is_local == 1:
-        # path = current_app.config['UPLOAD_FOLDER']+image.url
-        # print("path:"+path)
-        #
-        # url = path
-        # print(f"+++++++\n{path} \n+++++{current_app.config['UPLOAD_FOLDER']}\n++{url}++")
-        return None
+        return image.md5+".jpg"
     elif image:
         return image.url
     return None

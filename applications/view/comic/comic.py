@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request
 
 from applications.common.utils.http import table_api
+from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
 from applications.extensions import db
 from applications.models import Comic, User, Chapter
@@ -9,11 +10,13 @@ comic_bp = Blueprint('comics', __name__, url_prefix='/comics')
 
 
 @comic_bp.get('/')
+@authorize("comics:index")
 def index():
     return render_template("comic/index.html")
 
 
 @comic_bp.get('/data')
+@authorize("comics:index")
 def data():
     # 获取请求参数
     comic_name = str_escape(request.args.get('comicName', type=str))
