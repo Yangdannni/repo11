@@ -116,8 +116,8 @@
                         let divs = [];
 
                         $.each(response.data, function (index, data) {
-                            const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-sm3 layui-col-md-offset3">
-                                                <img src="/comics/images/`+data.chapterId +"/"+ data.md5 + `"width="100%">
+                            const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
+                                                <img src="/comics/images/`+data.chapterId +"/"+ data.md5 + `" width="100%" >
                                         </div>`;
                             divs.push(div);
                         });
