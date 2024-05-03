@@ -57,13 +57,13 @@
                         $.each(response.data,function (index,comic) {
                              const div = `<div class="layui-col-xs4 layui-col-md2 layui-col-sm3" style="max-height: 100%">
                                             <div class="layui-card">
-                                                <div class="layui-card-header">` + comic.name + `</div>
                                                 <div class="layui-card-body">
                                                     <div class="layui-row">
                                                         <a href="`+MODULE_PATH+comic.id+'/chapters'+`"><img src="` + comic.coverImage + `"
                                                              width="100%"></a>
                                                     </div>
                                                 </div>
+                                                <div class="layui-card-header">` + comic.name + `</div>
                                             </div>
                                         </div>`;
                              divs.push(div);
