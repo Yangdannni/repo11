@@ -116,6 +116,7 @@ dmypy.json
 
 # idea
 .idea/
+.vscode/
 
 # 迁移文件
 migrations/
