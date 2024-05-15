@@ -1,3 +1,4 @@
+import inspect
 import logging
 from logging.handlers import RotatingFileHandler
 
@@ -10,7 +11,11 @@ from applications.common import logger
 class LoguruHandler(logging.Handler):
     def emit(self, record):
         level = logger.level(record.levelname).name
-        logger.opt(depth=6, exception=record.exc_info).log(level, record.getMessage())
+        frame, depth = inspect.currentframe(), 0
+        while frame and (depth == 0 or frame.f_code.co_filename == logging.__file__):
+            frame = frame.f_back
+            depth += 1
+        logger.opt(depth=depth, exception=record.exc_info).log(level, record.getMessage())
 
 
 def init_logging(app: Flask):
