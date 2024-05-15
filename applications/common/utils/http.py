@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request, render_template
 
 
 def success_api(msg: str = "成功"):
@@ -22,3 +22,15 @@ def table_api(msg: str = "", count=0, data=None, limit=10):
 
     }
     return jsonify(res)
+
+
+def render_or_api(template_name="", msg: str = "", count=0, limit=10, **kwargs):
+    """
+    根据请求头 Accept 确认返回的数据信息,默认渲染render_template
+    如果是 application/json 则返回json格式数据
+    """
+    accept = request.headers.get('Accept', '')
+    if 'application/json' in accept:
+        return table_api(msg=msg, count=count, data=kwargs, limit=limit)
+    else:
+        return render_template(template_name, **kwargs)
