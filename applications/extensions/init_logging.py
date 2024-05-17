@@ -4,8 +4,7 @@ from logging.handlers import RotatingFileHandler
 
 import coloredlogs
 from flask import Flask
-
-from applications.common import logger
+from loguru import logger  # 导入日志库
 
 
 class LoguruHandler(logging.Handler):

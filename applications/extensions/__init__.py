@@ -1,6 +1,6 @@
 from flask import Flask
 
-from .init_logging import init_logging
+from .init_logging import init_logging,logger
 from .init_sqlalchemy import db, ma, init_databases
 from .init_login import init_login_manager
 from .init_template_directives import init_template_directives

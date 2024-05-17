@@ -1,1 +1,1 @@
-flask  --app app.py run -h 0.0.0.0 -p 8000 --debug
+flask  --app app.py run -h 0.0.0.0 -p 8000 --cert='D:/apps/mkcert/example.com+5.pem' --key='D:/apps/mkcert/example.com+5-key.pem' --debug
