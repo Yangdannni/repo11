@@ -1,7 +1,7 @@
 from flask import Blueprint, current_app, url_for, send_file, render_template
 
 from flask import Blueprint, current_app, url_for, send_file
-from applications.common import logger
+from applications import logger
 from applications.models.comic import Image, ChapterImage
 
 image_bp = Blueprint('images', __name__, url_prefix="/images")
