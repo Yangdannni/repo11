@@ -1,6 +1,6 @@
 from applications.view.system import register_system_bps
 from applications.view.plugin import register_plugin_views
-from applications.view.comic import  register_comic
+from applications.view.comic import register_comic
 
 
 def init_bps(app):
