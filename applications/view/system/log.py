@@ -1,10 +1,11 @@
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, url_for
 from sqlalchemy import desc
 from applications.common.utils.http import table_api
 from applications.common.utils.rights import authorize
 from applications.models import AdminLog
 from applications.schemas import LogOutSchema
 from applications.common.curd import model_to_dicts
+from applications import logger
 
 bp = Blueprint('log', __name__, url_prefix='/log')
 
@@ -22,7 +23,7 @@ def index():
 def login_log():
     # orm查询
     # 使用分页获取data需要.items
-    log = AdminLog.query.filter_by(url='/passport/login').order_by(desc(AdminLog.create_time)).layui_paginate()
+    log = AdminLog.query.filter_by(url=url_for("system.passport.login")).order_by(desc(AdminLog.create_time)).layui_paginate()
     count = log.total
     return table_api(data= model_to_dicts(schema=LogOutSchema, data=log.items), count=count)
 
@@ -34,7 +35,7 @@ def operate_log():
     # orm查询
     # 使用分页获取data需要.items
     log = AdminLog.query.filter(
-        AdminLog.url != '/passport/login').order_by(
+        AdminLog.url != url_for("system.passport.login")).order_by(
         desc(AdminLog.create_time)).layui_paginate()
     count = log.total
     return table_api(data=model_to_dicts(schema=LogOutSchema, data=log.items), count=count)
