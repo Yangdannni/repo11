@@ -82,7 +82,7 @@
             click: function (type) {
                 if (type === 'lastPage') {
                     const chapterId = "{{ chapter.chapterId - 1 }}";
-                    if (chapterId < 1) {
+                    if (chapterId <= 1) {
                         layer.msg("已经是第一页");
                     } else {
                         window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id= 1 if chapter.chapterId - 1 < 1 else chapter.chapterId - 1  ) }}";
@@ -90,7 +90,7 @@
                 }
                 if (type === 'nextPage') {
                     const chapterId = {{ chapter.chapterId }};
-                    const total = {{ chapter.total - 1 }};
+                    const total = {{ chapter.total }};
                     if (chapterId >= total) {
                         layer.msg("已经是最后一页");
                         {#console.log($("li[lay-type='lastPage']").text("上一页"))#}
