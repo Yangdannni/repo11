@@ -57,23 +57,7 @@ def chapter(comic_id):
 def show(comic_id, chapter_id):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
     chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_id).first()) else None
-    # 下一页
-    next_chapter = Chapter.query \
-        .filter_by(comic_id=comic_id) \
-        .filter(Chapter.chapter_number > chapter_id).first()
-    # 上一页
-    last_chapter = Chapter.query \
-        .filter_by(comic_id=comic_id) \
-        .filter(Chapter.chapter_number < chapter_id).order_by(desc(Chapter.chapter_number)).first()
-    count = Chapter.query \
-        .filter_by(comic_id=comic_id).count()
-    last_chapter_id = chapter_id
-    next_chapter_id = chapter_id
-    if last_chapter:
-        last_chapter_id = last_chapter.chapter_number
-    if next_chapter:
-        next_chapter_id = next_chapter.chapter_number
-    print(f"================next_chapter: {next_chapter_id} last_chapter: {last_chapter_id} count:{count} =========")
+    last_chapter_id, next_chapter_id, count = nextPage(comic_id, chapter_id)
     return render_template(
         "comic/show.html",
         chapter={
@@ -96,16 +80,16 @@ def next(comic_id, chapter_id):
     if comic_id:
         filters.append(ChapterImage.chapter_id == chapter_id)
     chapterImages = db.session.query(
-                    ChapterImage,
-                    Image
-                ).filter(
-                    *filters
-                ).outerjoin(
-                    Image, Image.id == ChapterImage.image_id
-                ).order_by(
-                    ChapterImage.order_id
-                ).layui_paginate()
-
+        ChapterImage,
+        Image
+    ).filter(
+        *filters
+    ).outerjoin(
+        Image, Image.id == ChapterImage.image_id
+    ).order_by(
+        ChapterImage.order_id
+    ).layui_paginate()
+    last_chapter_id, next_chapter_id, count = nextPage(comic_id, chapter_id)
     return http.table_api(
         data=[{
             'comicId': chapterImage.comic_id,
@@ -113,14 +97,37 @@ def next(comic_id, chapter_id):
             'imageId': chapterImage.image_id,
             'orderId': chapterImage.order_id,
             'url': get_url(image),
-            'md5': image.md5+".jpg" if image else None
+            'md5': image.md5 + ".jpg" if image else None,
+            'nextChapterId': next_chapter_id,
+            'lastChapterId': last_chapter_id
         } for chapterImage, image in chapterImages.items],
         count=chapterImages.total, limit=chapterImages.per_page)
 
 
 def get_url(image: Image):
     if image and image.is_local == 1:
-        return image.md5+".jpg"
+        return image.md5 + ".jpg"
     elif image:
         return image.url
     return None
+
+
+def nextPage(comic_id, chapter_id):
+    # 下一页
+    next_chapter = Chapter.query \
+        .filter_by(comic_id=comic_id) \
+        .filter(Chapter.chapter_number > chapter_id).first()
+    # 上一页
+    last_chapter = Chapter.query \
+        .filter_by(comic_id=comic_id) \
+        .filter(Chapter.chapter_number < chapter_id).order_by(desc(Chapter.chapter_number)).first()
+    count = Chapter.query \
+        .filter_by(comic_id=comic_id).count()
+    last_chapter_id = chapter_id
+    next_chapter_id = chapter_id
+    if last_chapter:
+        last_chapter_id = last_chapter.chapter_number
+    if next_chapter:
+        next_chapter_id = next_chapter.chapter_number
+    print(f"================next_chapter: {next_chapter_id} last_chapter: {last_chapter_id} count:{count} =========")
+    return last_chapter_id, next_chapter_id, count

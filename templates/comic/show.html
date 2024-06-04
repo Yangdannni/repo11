@@ -32,7 +32,6 @@
 {% include 'system/common/footer.html' %}
 <script>
     const MODULE_PATH = "{{ url_for('comics.chapter.next' ,comic_id=chapter.comicId,chapter_id=chapter.chapterId) }}"
-    console.log(MODULE_PATH);
     layui.use(["jquery", 'layer', 'flow', 'util'], function () {
         const $ = layui.jquery;
         const layer = layui.layer;
@@ -81,11 +80,11 @@
             // 点击事件
             click: function (type) {
                 if (type === 'lastPage') {
-                    const chapterId = "{{ chapter.chapterId - 1 }}";
+                    const chapterId = "{{ chapter.chapterId }}";
                     if (chapterId <= 1) {
                         layer.msg("已经是第一页");
                     } else {
-                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id= 1 if chapter.chapterId - 1 < 1 else chapter.chapterId - 1  ) }}";
+                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id= chapter.lastChapterId)}}";
                     }
                 }
                 if (type === 'nextPage') {
@@ -95,7 +94,7 @@
                         layer.msg("已经是最后一页");
                         {#console.log($("li[lay-type='lastPage']").text("上一页"))#}
                     } else {
-                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id= 1 if chapter.chapterId + 1 < 1 else chapter.chapterId + 1  ) }}";
+                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id=chapter.nextChapterId ) }}";
                     }
                 }
                 if (type === "catalogue") {
@@ -110,23 +109,28 @@
         flow.load({
             elem: '#content', // 流加载容器
             done: function (page, next) { // 执行下一页的回调
-                console.log("page:" + page + " next :" + next);
                 $.get(MODULE_PATH + "?page=" + page + "&limit=12", function (response, status) {
                     console.log(response);
                     if (response.code === 0) {
                         let divs = [];
-
+                        let nextChapterId = {{ chapter.nextChapterId }}
                         $.each(response.data, function (index, data) {
                             const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
                                                 <img src="/comics/images/`+data.chapterId +"/"+ data.md5 + `" width="100%" >
                                         </div>`;
                             divs.push(div);
+                            nextChapterId = data.nextChapterId;
                         });
                         // 执行下一页渲染，第二参数为：满足“加载更多”的条件，即后面仍有分页
                         // pages 为 Ajax返回的总页数，只有当前页小于总页数的情况下，才会继续出现加载更多
-                        next(divs.join(''), page < response.count / response.limit); // 此处假设总页数为 10
+
+                         let isNext = page < response.count / response.limit +1;
+                         if (!isNext) {
+                             window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id=chapter.nextChapterId ) }}?page=1&limit=12";
+                         }
+                        next(divs.join(''),isNext ); // 此处假设总页数为 10
                     } else {
-                        layer.msg("查询失败!");
+                        layer.msg("加载失败!");
                     }
                 });
             }
