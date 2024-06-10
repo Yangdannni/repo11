@@ -3,7 +3,7 @@ from flask import jsonify, request, render_template
 
 def success_api(msg: str = "成功"):
     """ 成功响应 默认值“成功” """
-    return jsonify(success=True, msg=msg)
+    return jsonify(success=True, code=0, msg=msg)
 
 
 def fail_api(msg: str = "失败"):
@@ -31,6 +31,6 @@ def render_or_api(template_name="", msg: str = "", count=0, limit=10, **kwargs):
     """
     accept = request.headers.get('Accept', '')
     if 'application/json' in accept:
-        return table_api(msg=msg, count=count, data=kwargs, limit=limit)
+        return table_api(msg=msg, count=count, **kwargs, limit=limit)
     else:
         return render_template(template_name, **kwargs)

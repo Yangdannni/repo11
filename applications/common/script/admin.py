@@ -533,6 +533,43 @@ powerdata = [
         create_time=now_time,
         enable=1,
 
+    ), Power(
+        id=67,
+        name='页面开发',
+        type='2',
+        code='system:generator:index',
+        url='/system/generator',
+        open_type='_iframe',
+        parent_id='1',
+        icon='layui-icon layui-icon-code-circle',
+        sort=1,
+        create_time=now_time,
+        enable=1,
+    ),
+    Power(
+        id=68,
+        name='页面编辑',
+        type='2',
+        code='system:generator:edit',
+        url='/system/generator',
+        open_type='_iframe',
+        parent_id='67',
+        icon='layui-icon layui-icon-edit',
+        sort=2,
+        create_time=now_time,
+        enable=1,
+    ),Power(
+        id=69,
+        name='页面下载',
+        type='2',
+        code='system:generator:download',
+        url='/system/generator',
+        open_type='_iframe',
+        parent_id='67',
+        icon='layui-icon layui-icon-link',
+        sort=3,
+        create_time=now_time,
+        enable=1,
     )
 
 ]

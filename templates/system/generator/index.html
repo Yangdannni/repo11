@@ -46,7 +46,7 @@
         <i class="layui-icon layui-icon-delete"></i>
         删除
     </button>
-    <button class="pear-btn pear-btn-success pear-btn-md" lay-event="batchRemove">
+    <button class="pear-btn pear-btn-success pear-btn-md" lay-event="download">
         <i class="layui-icon layui-icon-download-circle"></i>
         导出
     </button>
@@ -64,57 +64,66 @@
             修改
         </button>
     {% endif %}
+    {% if authorize("system:generator:download") %}
+        {% raw %}
+            <a href="/system/generator/{{- d.id  }}/download" class="pear-btn pear-btn-success pear-btn-xs">
+                <i class="layui-icon layui-icon-download-circle"></i>
+                下载
+            </a>
+        {% endraw %}
+    {% endif %}
 </script>
 
 {% raw %}
-<script type="text/html" id="tableName">
+    <script type="text/html" id="tableName">
 
         <span class="layui-badge layui-bg-orange"><strong>表   名: </strong>{{= d.tableName }}-{{= d.tableComment }}</span>
         <span class="layui-badge layui-bg-green"><strong>菜单名称: </strong>{{= d.menuName  }}</span>
         <span class="layui-badge"><strong>权   限: </strong>{{= d.powerCode  }}</span>
         <span class="layui-badge layui-bg-blue"><strong>   url: </strong>{{= d.powerUrl  }}</span>
 
-</script>
+    </script>
 
-<script type="text/html" id="tableColumns">
+    <script type="text/html" id="tableColumns">
 
         {{#  layui.each(d.tableColumns, function(index, item){ }}
-            <span class="layui-badge">
+        <span class="layui-badge">
                 <span class="">{{= item.typeCode }}</span>:
                 <span class="">{{= item.typeName }}</span>
             </span>
         {{#  }); }}
 
-</script>
+    </script>
 
-<script type="text/html" id="createAt">
-    {{ layui.util.toDateString(d.createdAt,  "yyyy-MM-dd HH:mm:ss") }}
-</script>
+    <script type="text/html" id="createAt">
+        {{ layui.util.toDateString(d.createdAt,  "yyyy-MM-dd HH:mm:ss") }}
+    </script>
 
-<script type="text/html" id="updatedAt">
-    {{ layui.util.toDateString(d.updatedAt,  "yyyy-MM-dd HH:mm:ss") }}
-</script>
+    <script type="text/html" id="updatedAt">
+        {{ layui.util.toDateString(d.updatedAt,  "yyyy-MM-dd HH:mm:ss") }}
+    </script>
 {% endraw %}
 <script>
     const MODULE_PATH = "{{ url_for('system.generator.index') }}";
-    layui.use(['table', 'form', 'jquery', 'layer'], function () {
+    layui.use(['table', 'form', 'jquery', 'layer', 'popup'], function () {
         const table = layui.table;
         const $ = layui.jquery
         const form = layui.form;
         const layer = layui.layer;
+        const popup = layui.popup;
         let cols = [
             [
                 {type: 'checkbox'},
                 {title: 'id', field: 'id', align: 'center'},
-                {title: '基础信息', field: 'tableName', align: 'left', width: 200
-                ,templet: '#tableName'},
-                {#{title: '表注释', field: 'tableComment', align: 'center', width: 150},#}
-                {title: '表字段', field: 'tableColumns', align: 'left', width: 200
-                    ,templet: '#tableColumns'
+                {title: '表名', field: 'tableName', align: 'left', width: 150},
+                {title: '表注释', field: 'tableComment', align: 'center', width: 150},
+                {
+                    title: '表字段', field: 'tableColumns', align: 'left', width: 200
+                    , templet: '#tableColumns'
                 },
-                {#{title: '菜单名称', field: 'menuName', align: 'center', width: 120},#}
-                {#{title: '权限标识', field: 'powerCode', align: 'center'},#}
-                {#{title: '权限url', field: 'powerUrl', align: 'center', width: 180},#}
+                {title: '菜单名称', field: 'menuName', align: 'center', width: 120},
+                {title: '权限标识', field: 'powerCode', align: 'center'},
+                {title: '权限url', field: 'powerUrl', align: 'center', width: 180},
                 {
                     title: '创建时间', field: 'createdAt', align: 'center', width: 180
                     , templet: '#createAt'
@@ -123,7 +132,7 @@
                     title: '更新时间', field: 'updatedAt', align: 'center', width: 180
                     , templet: '#createAt'
                 },
-                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 180}
+                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 250}
             ]
         ]
 
@@ -139,7 +148,7 @@
             skin: 'line',
             height: 'full-148',
             toolbar: '#data-toolbar', /*工具栏*/
-            text: {none: '暂无漫画信息'},
+            text: {none: '暂无信息'},
             {#lineStyle: 'height: 148px;', // 定义表格的多行样式#}
             defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
         })
@@ -163,6 +172,8 @@
                 $('.user-left').toggleClass('user-collasped')
                 $('.user-main').toggleClass('user-collasped')
                 table.resize()
+            } else if (obj.event === 'download') {
+                window.downloadTemplate(obj)
             }
         })
 
@@ -173,7 +184,7 @@
             console.log("add-----------")
             parent.layer.open({
                 zIndex: layer.zIndex,
-                 maxmin: true,
+                maxmin: true,
                 type: 2,
                 title: '新增接口',
                 shade: 0.1,
@@ -189,36 +200,51 @@
             console.log("show-----------")
             layer.msg("show")
         }
-        window.remove = function (obj) {
-            layer.confirm('确定要删除该图片', {
-                icon: 3,
-                title: '提示'
-            }, function (index) {
+        window.batchRemove = function (obj) {
+            const id = obj.config.id;
+            const checkStatus = table.checkStatus(id);
+            if (checkStatus.data.length === 0) {
+                layer.msg('请选择要删除的数据', {icon: 2, time: 1000})
+                return;
+            }
+            const ids = checkStatus.data.map(item => item.id).join(',')
+            layer.confirm('确定要删除?' + ids, {icon: 3, title: '提示'}, function (index) {
                 layer.close(index)
                 let loading = layer.load()
                 $.ajax({
-                    url: 'delete',
-                    data: {id: obj.data['id']},
+                    url: MODULE_PATH + "?ids=" + ids,
                     dataType: 'json',
-                    type: 'POST',
-                    success: function (res) {
+                    type: 'delete',
+                    success: function (result) {
                         layer.close(loading)
-                        if (res.success) {
-                            layer.msg(res.msg, {
-                                icon: 1,
-                                time: 1000
-                            }, function () {
-                                obj.del()
+                        if (result.success) {
+                            popup.success(result.msg, function () {
+                                window.refresh();
                             })
                         } else {
-                            layer.msg(res.msg, {
-                                icon: 2,
-                                time: 1000
-                            })
+                            popup.failure(result.msg)
                         }
                     }
                 })
             })
+        }
+        window.downloadTemplate = function (obj) {
+            const id = obj.config.id;
+            const checkStatus = table.checkStatus(id);
+            if (checkStatus.data.length === 0) {
+                layer.msg('请选择要删除的数据', {icon: 2, time: 1000})
+                return;
+            }
+            if (checkStatus.data.length > 1) {
+                layer.msg('只支持下载一条', {icon: 2, time: 1000})
+                return;
+            }
+            const ids = checkStatus.data.map(item => item.id).join(',')
+            // 下载
+            let url = MODULE_PATH + "/" + ids + "/download";
+            let link = document.createElement('a')
+            link.href = url;
+            link.click()
         }
 
     });

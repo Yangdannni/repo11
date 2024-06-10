@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>首页-{{ item.menuName }}</title>
+    {% raw %}
+        {% include 'system/common/header.html' %}
+    {% endraw %}
+</head>
+<body class="pear-container">
+<div class="layui-card">
+    <div class="layui-card-body">
+        <table id="table" lay-filter="table"></table>
+    </div>
+</div>
+</body>
+
+{% raw %}
+    {% include 'system/common/footer.html' %}
+{% endraw %}
+
+<script type="text/html" id="data-toolbar">
+    <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
+        <i class="layui-icon layui-icon-add-1"></i>
+        新增
+    </button>
+    <button class="pear-btn pear-btn-danger pear-btn-md" lay-event="batchRemove">
+        <i class="layui-icon layui-icon-delete"></i>
+        删除
+    </button>
+</script>
+
+<script>
+    const MODULE_PATH = "{{ item.powerUrl }}";
+    layui.use(['table', 'form', 'jquery', 'layer'], function () {
+        const table = layui.table;
+        const $ = layui.jquery
+        const form = layui.form;
+        const layer = layui.layer;
+        let colums = []
+        colums.push({type: 'checkbox'});
+
+        colums.push({title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 180});
+
+        console.log(colums);
+        let cols = [
+            [
+                {type: 'checkbox'},
+                {% for columns in item.tableColumns %}
+                    {
+                        title: '{{ columns.title }}',field: '{{ columns.field }}',align: '{{ columns.align }}',width: {{ columns.width }}
+                    },
+                {% endfor %}
+                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 200}
+            ]
+        ]
+
+        // 渲染表格数据
+        table.render({
+            elem: '#table',
+            url: MODULE_PATH,
+            headers: {
+                Accept: 'application/json'
+            },
+            page: true,
+            cols: cols,
+            skin: 'line',
+            height: 'full-148',
+            toolbar: '#data-toolbar', /*工具栏*/
+            text: {none: '暂无信息'},
+            {#lineStyle: 'height: 148px;', // 定义表格的多行样式#}
+            defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
+        })
+        table.on('tool(table)', function (obj) {
+            if (obj.event === 'show') {
+                window.show(obj)
+            } else if (obj.event === 'edit') {
+                window.edit(obj)
+            }
+        })
+
+
+        table.on('toolbar(table)', function (obj) {
+            if (obj.event === 'add') {
+                window.add()
+            } else if (obj.event === 'refresh') {
+                window.refresh()
+            } else if (obj.event === 'batchRemove') {
+                window.batchRemove(obj)
+            }
+        })
+
+        window.refresh = function () {
+            table.reload('table')
+        }
+        window.add = function () {
+            console.log("add-----------")
+            parent.layer.open({
+                zIndex: layer.zIndex,
+                maxmin: true,
+                type: 2,
+                title: '新增',
+                shade: 0.1,
+                area: ['700px', '550px'],
+                content: '/system/generator/1/template',
+            })
+        }
+        window.edit = function () {
+            console.log("edit-----------")
+            layer.msg("edit")
+        }
+        window.show = function () {
+            console.log("show-----------")
+            layer.msg("show")
+        }
+        window.batchRemove = function (obj) {
+            layer.confirm('确定要删除', {
+                icon: 3,
+                title: '提示'
+            }, function (index) {
+                layer.close(index)
+                let loading = layer.load()
+                $.ajax({
+                    url: 'delete',
+                    data: {id: obj.data['id']},
+                    dataType: 'json',
+                    type: 'POST',
+                    success: function (res) {
+                        layer.close(loading)
+                        if (res.success) {
+                            layer.msg(res.msg, {
+                                icon: 1,
+                                time: 1000
+                            }, function () {
+                                obj.del()
+                            })
+                        } else {
+                            layer.msg(res.msg, {
+                                icon: 2,
+                                time: 1000
+                            })
+                        }
+                    }
+                })
+            })
+        }
+
+    });
+
+</script>
+</html>
