@@ -12,12 +12,12 @@ from applications.view.comic import get_comic
 chapter_bp = Blueprint('chapter', __name__)
 
 
-@chapter_bp.get("/<int:chapter_id>")
+@chapter_bp.get("/<int:chapter_number>")
 @authorize("comics:chapter:index")
-def index(chapter_id):
+def index(chapter_number):
     if (
             images := ChapterImage.query.filter_by(
-                chapter_id=chapter_id
+                chapter_id=chapter_number
             ).order_by(
                 ChapterImage.order_id
             ).all()
@@ -52,33 +52,33 @@ def chapter(comic_id):
         })
 
 
-@chapter_bp.get("<int:comic_id>/chapters/<int:chapter_id>")
+@chapter_bp.get("<int:comic_id>/chapters/<int:chapter_number>")
 @authorize("comics:chapter:index")
-def show(comic_id, chapter_id):
+def show(comic_id, chapter_number):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
-    chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_id).first()) else None
-    last_chapter_id, next_chapter_id, count = nextPage(comic_id, chapter_id)
+    chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_number).first()) else None
+    last_chapter_number, next_chapter_number, count = nextPage(comic_id, chapter_number)
     return render_template(
         "comic/show.html",
         chapter={
             "comicId": comic_id,
-            "chapterId": chapter_id,
+            "chapterId": chapter_number,
             "comicName": comic_name,
             "chapterName": chapter_name,
-            "nextChapterId": next_chapter_id,
-            "lastChapterId": last_chapter_id,
+            "nextChapterId": next_chapter_number,
+            "lastChapterId": last_chapter_number,
             "total": count
         })
 
 
-@chapter_bp.get("<int:comic_id>/chapters/<int:chapter_id>/next")
+@chapter_bp.get("<int:comic_id>/chapters/<int:chapter_number>/next")
 @authorize("comics:chapter:index")
-def next(comic_id, chapter_id):
+def next(comic_id, chapter_number):
     filters = []
     if comic_id:
         filters.append(ChapterImage.comic_id == comic_id)
     if comic_id:
-        filters.append(ChapterImage.chapter_id == chapter_id)
+        filters.append(ChapterImage.chapter_id == chapter_number)
     chapterImages = db.session.query(
         ChapterImage,
         Image
@@ -89,7 +89,7 @@ def next(comic_id, chapter_id):
     ).order_by(
         ChapterImage.order_id
     ).layui_paginate()
-    last_chapter_id, next_chapter_id, count = nextPage(comic_id, chapter_id)
+    last_chapter_number, next_chapter_number, count = nextPage(comic_id, chapter_number)
     return http.table_api(
         data=[{
             'comicId': chapterImage.comic_id,
@@ -98,8 +98,8 @@ def next(comic_id, chapter_id):
             'orderId': chapterImage.order_id,
             'url': get_url(image),
             'md5': image.md5 + ".jpg" if image else None,
-            'nextChapterId': next_chapter_id,
-            'lastChapterId': last_chapter_id
+            'nextChapterId': next_chapter_number,
+            'lastChapterId': last_chapter_number
         } for chapterImage, image in chapterImages.items],
         count=chapterImages.total, limit=chapterImages.per_page)
 
@@ -112,22 +112,22 @@ def get_url(image: Image):
     return None
 
 
-def nextPage(comic_id, chapter_id):
+def nextPage(comic_id, chapter_number):
     # 下一页
     next_chapter = Chapter.query \
         .filter_by(comic_id=comic_id) \
-        .filter(Chapter.chapter_number > chapter_id).first()
+        .filter(Chapter.chapter_number > chapter_number).order_by(Chapter.chapter_number).first()
     # 上一页
     last_chapter = Chapter.query \
         .filter_by(comic_id=comic_id) \
-        .filter(Chapter.chapter_number < chapter_id).order_by(desc(Chapter.chapter_number)).first()
+        .filter(Chapter.chapter_number < chapter_number).order_by(desc(Chapter.chapter_number)).first()
     count = Chapter.query \
         .filter_by(comic_id=comic_id).count()
-    last_chapter_id = chapter_id
-    next_chapter_id = chapter_id
+    last_chapter_number = chapter_number
+    next_chapter_number = chapter_number
     if last_chapter:
-        last_chapter_id = last_chapter.chapter_number
+        last_chapter_number = last_chapter.chapter_number
     if next_chapter:
-        next_chapter_id = next_chapter.chapter_number
-    print(f"================next_chapter: {next_chapter_id} last_chapter: {last_chapter_id} count:{count} =========")
-    return last_chapter_id, next_chapter_id, count
+        next_chapter_number = next_chapter.chapter_number
+    print(f"================next_chapter: {next_chapter_number} last_chapter: {last_chapter_number} count:{count} =========")
+    return last_chapter_number, next_chapter_number, count

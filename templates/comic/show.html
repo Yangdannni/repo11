@@ -31,7 +31,7 @@
 </body>
 {% include 'system/common/footer.html' %}
 <script>
-    const MODULE_PATH = "{{ url_for('comics.chapter.next' ,comic_id=chapter.comicId,chapter_id=chapter.chapterId) }}"
+    const MODULE_PATH = "{{ url_for('comics.chapter.next' ,comic_id=chapter.comicId,chapter_number=chapter.chapterId) }}"
     layui.use(["jquery", 'layer', 'flow', 'util'], function () {
         const $ = layui.jquery;
         const layer = layui.layer;
@@ -84,7 +84,7 @@
                     if (chapterId <= 1) {
                         layer.msg("已经是第一页");
                     } else {
-                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id= chapter.lastChapterId)}}";
+                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number= chapter.lastChapterId)}}";
                     }
                 }
                 if (type === 'nextPage') {
@@ -94,7 +94,7 @@
                         layer.msg("已经是最后一页");
                         {#console.log($("li[lay-type='lastPage']").text("上一页"))#}
                     } else {
-                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id=chapter.nextChapterId ) }}";
+                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}";
                     }
                 }
                 if (type === "catalogue") {
@@ -126,7 +126,7 @@
 
                          let isNext = page < response.count / response.limit +1;
                          if (!isNext) {
-                             window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_id=chapter.nextChapterId ) }}?page=1&limit=12";
+                             window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}?page=1&limit=12";
                          }
                         next(divs.join(''),isNext ); // 此处假设总页数为 10
                     } else {

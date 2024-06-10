@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>新增页面</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" action="" lay-filter="user-query-form">
+            <div class="layui-form-item">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="comicName" placeholder="" class="layui-input">
+                </div>
+                <label class="layui-form-label">作者</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="authorName" placeholder="" class="layui-input">
+                </div>
+                <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="user-query">
+                    <i class="layui-icon layui-icon-search"></i>
+                    查询
+                </button>
+                <button type="reset" class="pear-btn pear-btn-md">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="layui-card">
+    <div class="layui-card-body">
+        <table id="table" lay-filter="table"></table>
+    </div>
+</div>
+</body>
+{% include 'system/common/footer.html' %}
+
+<script type="text/html" id="data-toolbar">
+    <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
+        <i class="layui-icon layui-icon-add-1"></i>
+        新增
+    </button>
+    <button class="pear-btn pear-btn-danger pear-btn-md" lay-event="batchRemove">
+        <i class="layui-icon layui-icon-delete"></i>
+        删除
+    </button>
+    <button class="pear-btn pear-btn-success pear-btn-md" lay-event="batchRemove">
+        <i class="layui-icon layui-icon-download-circle"></i>
+        导出
+    </button>
+</script>
+<script type="text/html" id="operate-toolbar">
+    {% if authorize("system:generator:index") %}
+        <button class="pear-btn pear-btn-primary pear-btn-xs" lay-event="show">
+            <i class="layui-icon layui-icon-share"></i>
+            查看
+        </button>
+    {% endif %}
+    {% if authorize("system:generator:edit") %}
+        <button class="pear-btn pear-btn-xs" lay-event="edit">
+            <i class="layui-icon layui-icon-edit"></i>
+            修改
+        </button>
+    {% endif %}
+</script>
+
+{% raw %}
+<script type="text/html" id="tableName">
+
+        <span class="layui-badge layui-bg-orange"><strong>表   名: </strong>{{= d.tableName }}-{{= d.tableComment }}</span>
+        <span class="layui-badge layui-bg-green"><strong>菜单名称: </strong>{{= d.menuName  }}</span>
+        <span class="layui-badge"><strong>权   限: </strong>{{= d.powerCode  }}</span>
+        <span class="layui-badge layui-bg-blue"><strong>   url: </strong>{{= d.powerUrl  }}</span>
+
+</script>
+
+<script type="text/html" id="tableColumns">
+
+        {{#  layui.each(d.tableColumns, function(index, item){ }}
+            <span class="layui-badge">
+                <span class="">{{= item.typeCode }}</span>:
+                <span class="">{{= item.typeName }}</span>
+            </span>
+        {{#  }); }}
+
+</script>
+
+<script type="text/html" id="createAt">
+    {{ layui.util.toDateString(d.createdAt,  "yyyy-MM-dd HH:mm:ss") }}
+</script>
+
+<script type="text/html" id="updatedAt">
+    {{ layui.util.toDateString(d.updatedAt,  "yyyy-MM-dd HH:mm:ss") }}
+</script>
+{% endraw %}
+<script>
+    const MODULE_PATH = "{{ url_for('system.generator.index') }}";
+    layui.use(['table', 'form', 'jquery', 'layer'], function () {
+        const table = layui.table;
+        const $ = layui.jquery
+        const form = layui.form;
+        const layer = layui.layer;
+        let cols = [
+            [
+                {type: 'checkbox'},
+                {title: 'id', field: 'id', align: 'center'},
+                {title: '基础信息', field: 'tableName', align: 'left', width: 200
+                ,templet: '#tableName'},
+                {#{title: '表注释', field: 'tableComment', align: 'center', width: 150},#}
+                {title: '表字段', field: 'tableColumns', align: 'left', width: 200
+                    ,templet: '#tableColumns'
+                },
+                {#{title: '菜单名称', field: 'menuName', align: 'center', width: 120},#}
+                {#{title: '权限标识', field: 'powerCode', align: 'center'},#}
+                {#{title: '权限url', field: 'powerUrl', align: 'center', width: 180},#}
+                {
+                    title: '创建时间', field: 'createdAt', align: 'center', width: 180
+                    , templet: '#createAt'
+                },
+                {
+                    title: '更新时间', field: 'updatedAt', align: 'center', width: 180
+                    , templet: '#createAt'
+                },
+                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 180}
+            ]
+        ]
+
+        // 渲染表格数据
+        table.render({
+            elem: '#table',
+            url: MODULE_PATH,
+            headers: {
+                Accept: 'application/json'
+            },
+            page: true,
+            cols: cols,
+            skin: 'line',
+            height: 'full-148',
+            toolbar: '#data-toolbar', /*工具栏*/
+            text: {none: '暂无漫画信息'},
+            {#lineStyle: 'height: 148px;', // 定义表格的多行样式#}
+            defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
+        })
+        table.on('tool(table)', function (obj) {
+            if (obj.event === 'show') {
+                window.show(obj)
+            } else if (obj.event === 'edit') {
+                window.edit(obj)
+            }
+        })
+
+
+        table.on('toolbar(table)', function (obj) {
+            if (obj.event === 'add') {
+                window.add()
+            } else if (obj.event === 'refresh') {
+                window.refresh()
+            } else if (obj.event === 'batchRemove') {
+                window.batchRemove(obj)
+            } else if (obj.event === 'collasped') {
+                $('.user-left').toggleClass('user-collasped')
+                $('.user-main').toggleClass('user-collasped')
+                table.resize()
+            }
+        })
+
+        window.refresh = function () {
+            table.reload('table')
+        }
+        window.add = function () {
+            console.log("add-----------")
+            parent.layer.open({
+                zIndex: layer.zIndex,
+                 maxmin: true,
+                type: 2,
+                title: '新增接口',
+                shade: 0.1,
+                area: ['700px', '550px'],
+                content: MODULE_PATH + 'add',
+            })
+        }
+        window.edit = function () {
+            console.log("edit-----------")
+            layer.msg("edit")
+        }
+        window.show = function () {
+            console.log("show-----------")
+            layer.msg("show")
+        }
+        window.remove = function (obj) {
+            layer.confirm('确定要删除该图片', {
+                icon: 3,
+                title: '提示'
+            }, function (index) {
+                layer.close(index)
+                let loading = layer.load()
+                $.ajax({
+                    url: 'delete',
+                    data: {id: obj.data['id']},
+                    dataType: 'json',
+                    type: 'POST',
+                    success: function (res) {
+                        layer.close(loading)
+                        if (res.success) {
+                            layer.msg(res.msg, {
+                                icon: 1,
+                                time: 1000
+                            }, function () {
+                                obj.del()
+                            })
+                        } else {
+                            layer.msg(res.msg, {
+                                icon: 2,
+                                time: 1000
+                            })
+                        }
+                    }
+                })
+            })
+        }
+
+    });
+</script>
+</html>
