@@ -30,7 +30,7 @@ def dict_type_data():
         mf.vague(field_name="type_name", value=type_name)
     # orm查询
     # 使用分页获取data需要.items
-    dict_all = DictType.query.filter(mf.get_filter(DictType)).layui_paginate()
+    dict_all = DictType.query.filter(mf.get_filter(DictType)).order_by(DictType.type_code).layui_paginate()
     count = dict_all.total
     data = curd.model_to_dicts(schema=DictTypeOutSchema, data=dict_all.items)
     return table_api(data=data, count=count)
