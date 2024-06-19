@@ -3,7 +3,7 @@ import datetime
 
 
 class Generator(db.Model):
-    __tablename__ = 'generator'
+    __tablename__ = 'admin_generator'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True, comment='编号')
     table_name = db.Column(db.String(255), comment='表名')
     table_comment = db.Column(db.String(255), comment='表注释')

@@ -181,7 +181,6 @@
             table.reload('table')
         }
         window.add = function () {
-            console.log("add-----------")
             parent.layer.open({
                 zIndex: layer.zIndex,
                 maxmin: true,
@@ -190,15 +189,31 @@
                 shade: 0.1,
                 area: ['700px', '550px'],
                 content: MODULE_PATH + 'add',
+                end: function () {
+                    window.refresh();
+                }
             })
         }
-        window.edit = function () {
+        window.edit = function (obj) {
             console.log("edit-----------")
             layer.msg("edit")
         }
-        window.show = function () {
-            console.log("show-----------")
-            layer.msg("show")
+        window.show = function (obj) {
+            const id = obj.data.id;
+            const url = MODULE_PATH + id + '/template?template=index';
+            console.log(url);
+            parent.layer.open({
+                zIndex: layer.zIndex,
+                maxmin: true,
+                type: 2,
+                title: '预览接口',
+                shade: 0.1,
+                area: ['700px', '550px'],
+                content: url,
+                end: function () {
+                    window.refresh();
+                }
+            })
         }
         window.batchRemove = function (obj) {
             const id = obj.config.id;
@@ -208,7 +223,7 @@
                 return;
             }
             const ids = checkStatus.data.map(item => item.id).join(',')
-            layer.confirm('确定要删除?' + ids, {icon: 3, title: '提示'}, function (index) {
+            layer.confirm('确定要删除' + ids.length + '条数据吗?', {icon: 3, title: '提示'}, function (index) {
                 layer.close(index)
                 let loading = layer.load()
                 $.ajax({

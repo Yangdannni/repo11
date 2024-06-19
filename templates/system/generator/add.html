@@ -143,7 +143,7 @@
                 });
                 return false;
             }
-            layer.msg(JSON.stringify(data.field))
+            {#layer.msg(JSON.stringify(data.field))#}
             {#data.field.tableColumns = localWindow.dictSelected;#}
 
             $.ajax({
@@ -155,7 +155,7 @@
                 success: function (result) {
                     if (result.success) {
                         layer.msg(result.msg, {icon: 1, time: 3000}, function () {
-                            window.location.href = MODULE_PATH;
+                            parent.layer.close(parent.layer.getFrameIndex(window.name));
                         })
                     } else {
                         layer.msg(result.msg, {icon: 2, time: 1000})

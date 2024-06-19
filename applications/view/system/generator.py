@@ -126,19 +126,24 @@ def download(id):
 
 @bp.get("/<int:id>/template")
 def add_template(id):
+    template = request.args.get("template")
     generator = Generator.query.filter_by(id=id).first()
     columns = [{
         'title': get_dict_type(column)['typeName'],
         'field': column,
         'width': 100
     } for column in generator.table_columns.split(',')]
-    return render_template("system/generator/template_add.html",
+    template_name = "system/generator/template_index.html"
+    power_url = f"/system/generator/{id}/template?template=add"
+    if template == "add":
+        template_name = "system/generator/template_add.html"
+    return render_template(template_name,
                            item={
                                "tableName": generator.table_name,
                                "tableComment": generator.table_comment,
                                "tableColumns": columns,
                                "powerCode": generator.power_code,
-                               "powerUrl": generator.power_url,
+                               "powerUrl": power_url,
                                "menuName": generator.menu_name,
                                "createdAt": generator.created_at,
                                "updatedAt": generator.updated_at,

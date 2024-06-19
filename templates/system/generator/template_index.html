@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>首页-{{ item.menuName }}</title>
+    {% include 'system/common/header.html' %}
     {% raw %}
         {% include 'system/common/header.html' %}
     {% endraw %}
@@ -13,7 +14,7 @@
     </div>
 </div>
 </body>
-
+{% include 'system/common/footer.html' %}
 {% raw %}
     {% include 'system/common/footer.html' %}
 {% endraw %}
@@ -34,7 +35,6 @@
     layui.use(['table', 'form', 'jquery', 'layer'], function () {
         const table = layui.table;
         const $ = layui.jquery
-        const form = layui.form;
         const layer = layui.layer;
         let colums = []
         colums.push({type: 'checkbox'});
@@ -47,7 +47,10 @@
                 {type: 'checkbox'},
                 {% for columns in item.tableColumns %}
                     {
-                        title: '{{ columns.title }}',field: '{{ columns.field }}',align: '{{ columns.align }}',width: {{ columns.width }}
+                        title: '{{ columns.title }}',
+                        field: '{{ columns.field }}',
+                        align: '{{ columns.align }}',
+                        width: {{ columns.width }}
                     },
                 {% endfor %}
                 {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 200}
@@ -93,7 +96,8 @@
             table.reload('table')
         }
         window.add = function () {
-            console.log("add-----------")
+            const url = "{{ item.powerUrl }}";
+            console.log(url)
             parent.layer.open({
                 zIndex: layer.zIndex,
                 maxmin: true,
@@ -101,29 +105,47 @@
                 title: '新增',
                 shade: 0.1,
                 area: ['700px', '550px'],
-                content: '/system/generator/1/template',
+                content: url,
+                end: function () {
+                    window.refresh();
+                }
             })
         }
-        window.edit = function () {
+        window.edit = function (obj) {
             console.log("edit-----------")
             layer.msg("edit")
         }
-        window.show = function () {
-            console.log("show-----------")
-            layer.msg("show")
+        window.show = function (obj) {
+            const id = obj.data.id;
+            const url = MODULE_PATH + id;
+            console.log(url);
+            parent.layer.open({
+                maxmin: true,
+                type: 2,
+                title: '预览接口',
+                shade: 0.1,
+                area: ['700px', '550px'],
+                content: url
+            })
         }
         window.batchRemove = function (obj) {
-            layer.confirm('确定要删除', {
+            const id = obj.config.id;
+            const checkStatus = table.checkStatus(id);
+            if (checkStatus.data.length === 0) {
+                layer.msg('请选择要删除的数据', {icon: 2, time: 1000})
+                return;
+            }
+            const ids = checkStatus.data.map(item => item.id).join(',')
+            layer.confirm('确定要删除'+ids.length+'条数据吗?', {
                 icon: 3,
                 title: '提示'
             }, function (index) {
                 layer.close(index)
                 let loading = layer.load()
                 $.ajax({
-                    url: 'delete',
-                    data: {id: obj.data['id']},
+                    url: MODULE_PATH + "?ids=" + ids,
                     dataType: 'json',
-                    type: 'POST',
+                    type: 'delete',
                     success: function (res) {
                         layer.close(loading)
                         if (res.success) {
