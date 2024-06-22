@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <title>新增页面</title>
-    {% include 'system/common/header.html' %}
-    {% raw %}
-        {% include 'system/common/header.html' %}
-    {% endraw %}
+    {% if show -%}
+        {% include 'system/common/header.html' -%}
+    {% else -%}
+        {% raw -%}
+            {% include 'system/common/header.html' -%}
+        {% endraw -%}
+    {% endif %}
 </head>
 <body>
 <div class="layui-card">
@@ -39,15 +42,20 @@
     </div>
 </div>
 </body>
-{% raw %}
-    {% include 'system/common/footer.html' %}
-{% endraw %}
-{% include 'system/common/footer.html' %}
+
+{% if item.show -%}
+    {% include 'system/common/footer.html' -%}
+{% else -%}
+    {% raw -%}
+        {% include 'system/common/footer.html' -%}
+    {% endraw -%}
+{% endif %}
+
 <script type="text/html" id="tableCoumnsTransfer">
     <div class="layui-transfer" lay-direction="0" id="tableColumnsTransfer"></div>
 </script>
 <script>
-    const MODULE_PATH = "{{item.powerUrl}}";
+    const MODULE_PATH = "{{ '{{' }} url_for('{{item.tableName+'.new' }}') {{ '}}' }}";
     layui.use(['form', 'jquery', 'laydate', 'layer'], function () {
         const form = layui.form
         const $ = layui.jquery

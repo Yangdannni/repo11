@@ -1,23 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <title>首页-{{ item.menuName }}</title>
-    {% include 'system/common/header.html' %}
-    {% raw %}
-        {% include 'system/common/header.html' %}
-    {% endraw %}
+    {% if show -%}
+        {% include 'system/common/header.html' -%}
+    {% else -%}
+        {% raw -%}
+            {% include 'system/common/header.html' -%}
+        {% endraw -%}
+    {% endif %}
 </head>
-<body class="pear-container">
-<div class="layui-card">
-    <div class="layui-card-body">
-        <table id="table" lay-filter="table"></table>
+<body>
+    <div class="pear-container">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <table id="table" lay-filter="table"></table>
+            </div>
+        </div>
     </div>
-</div>
 </body>
-{% include 'system/common/footer.html' %}
-{% raw %}
-    {% include 'system/common/footer.html' %}
-{% endraw %}
+
+{% if item.show -%}
+    {% include 'system/common/footer.html' -%}
+{% else -%}
+    {% raw -%}
+        {% include 'system/common/footer.html' -%}
+    {% endraw -%}
+{% endif %}
 
 <script type="text/html" id="data-toolbar">
     <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
@@ -31,7 +40,7 @@
 </script>
 
 <script>
-    const MODULE_PATH = "{{ item.powerUrl }}";
+    const MODULE_PATH = "{{ '{{' }} url_for('{{ item.tableName+'.index'}}') {{ '}}' }}";
     layui.use(['table', 'form', 'jquery', 'layer'], function () {
         const table = layui.table;
         const $ = layui.jquery
@@ -96,7 +105,7 @@
             table.reload('table')
         }
         window.add = function () {
-            const url = "{{ item.powerUrl }}";
+            const url = "{{ '{{' }} url_for('{{item.tableName}}')  {{ '}}' }}";
             console.log(url)
             parent.layer.open({
                 zIndex: layer.zIndex,
@@ -136,7 +145,7 @@
                 return;
             }
             const ids = checkStatus.data.map(item => item.id).join(',')
-            layer.confirm('确定要删除'+ids.length+'条数据吗?', {
+            layer.confirm('确定要删除' + ids.length + '条数据吗?', {
                 icon: 3,
                 title: '提示'
             }, function (index) {

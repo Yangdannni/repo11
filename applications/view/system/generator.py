@@ -81,15 +81,16 @@ def download(id):
     generator = Generator.query.filter_by(id=id).first()
     if generator is None:
         return http.fail_api(msg="数据不存在")
-    columns = [{
-        'title': get_dict_type(column)['typeName'],
-        'field': column,
-        'width': 100
-    } for column in generator.table_columns.split(',')]
     item = {
         "tableName": generator.table_name,
         "tableComment": generator.table_comment,
-        "tableColumns": columns,
+        "tableColumns": [
+            {
+                'title': get_dict_type(column)['typeName'],
+                'field': column,
+                'width': 100
+            } for column in generator.table_columns.split(',')
+        ],
         "powerCode": generator.power_code,
         "powerUrl": generator.power_url,
         "menuName": generator.menu_name,
@@ -99,20 +100,16 @@ def download(id):
     # 渲染模板
     template_index = render_template("system/generator/template_index.html", item=item)
     template_add = render_template("system/generator/template_add.html", item=item)
-    components = generator.table_name.split('_')
-    class_name = ''.join(''.join(x.title() for x in components))
-    header = "from applications.extensions import db\n\n\n"
-    class_template = f"{header}class {class_name}(db.Model):\n"
-    for column in columns:
-        class_template += f"    {column['field']} = db.Column(db.String(256), comment='{column['title']}')\n"
-    logger.info("class_template: {}", class_template)
+    # 生成类模板
+    class_template = generate_class_template(generator)
     # 压缩模板用于下载
     filename = f"{generator.table_name}.zip"
     memory_file = io.BytesIO()
+    dir_name = generator.table_name
     with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{generator.table_name}/index.html", template_index.encode('utf-8'))
-        zf.writestr(f"{generator.table_name}/add.html", template_add.encode('utf-8'))
-        zf.writestr(f"{generator.table_name}/{generator.table_name}.py", class_template.encode('utf-8'))
+        zf.writestr(f"{dir_name}/index.html", template_index.encode('utf-8'))
+        zf.writestr(f"{dir_name}/add.html", template_add.encode('utf-8'))
+        zf.writestr(f"{dir_name}/{generator.table_name}.py", class_template.encode('utf-8'))
 
     return send_file(memory_file, mimetype='text/html',
                      as_attachment=True,
@@ -128,20 +125,21 @@ def download(id):
 def add_template(id):
     template = request.args.get("template")
     generator = Generator.query.filter_by(id=id).first()
-    columns = [{
-        'title': get_dict_type(column)['typeName'],
-        'field': column,
-        'width': 100
-    } for column in generator.table_columns.split(',')]
+
     template_name = "system/generator/template_index.html"
     power_url = f"/system/generator/{id}/template?template=add"
     if template == "add":
         template_name = "system/generator/template_add.html"
     return render_template(template_name,
+                           show=True,  # 是否是展示
                            item={
                                "tableName": generator.table_name,
                                "tableComment": generator.table_comment,
-                               "tableColumns": columns,
+                               "tableColumns": [{
+                                   'title': get_dict_type(column)['typeName'],
+                                   'field': column,
+                                   'width': 100
+                               } for column in generator.table_columns.split(',')],
                                "powerCode": generator.power_code,
                                "powerUrl": power_url,
                                "menuName": generator.menu_name,
@@ -167,8 +165,14 @@ def get_dict_type(type_code):
         "typeCode": dict_type.type_code,
     }
 
-def generate_class_template(data):
-    class_template = "class MyClass:\n"
-    for attr in data:
-        class_template += f"    {attr['name']} = {attr['type']}()\n"
+
+def generate_class_template(generator: Generator) -> str:
+    components = generator.table_name.split('_')
+    class_name = ''.join(''.join(x.title() for x in components))
+    header = "from applications.extensions import db\n\n\n"
+    class_template = f"{header}class {class_name}(db.Model):\n"
+
+    for column in generator.table_columns.split(','):
+        class_template += f"    {column} = db.Column(db.String(256), comment='{get_dict_type(column)['typeName']}')\n"
+    logger.info("class_template: {}", class_template)
     return class_template
