@@ -37,6 +37,26 @@ def add():
     return http.render_or_api("system/generator/add.html")
 
 
+@bp.get("/<int:_id>/edit")
+def edit(_id):
+    generator = Generator.query.filter_by(id=_id).first()
+    return render_template("system/generator/edit.html", item={
+                                      "id": generator.id,
+                                      "tableName": generator.table_name,
+                                      "tableComment": generator.table_comment,
+                                      "tableColumns": generator.table_columns,
+                                      "powerCode": generator.power_code,
+                                      "powerUrl": generator.power_url,
+                                      "menuName": generator.menu_name,
+                                      "createdAt": generator.created_at,
+                                      "updatedAt": generator.updated_at,
+                                  })
+
+
+@bp.put("/<int:_id>")
+def edit():
+    pass
+
 @bp.post("/")
 def new():
     req_json = request.get_json(force=True)

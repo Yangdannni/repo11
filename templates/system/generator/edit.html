@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>新增页面</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body>
+<div class="layui-card">
+    <div class="layui-card-body">
+    {% include 'system/generator/_form.html'  %}
+    </div>
+</div>
+</body>
+{% include 'system/common/footer.html' %}
+<script type="text/html" id="tableCoumnsTransfer">
+    <div class="layui-transfer" lay-direction="0" id="tableColumnsTransfer"></div>
+</script>
+<script>
+    const MODULE_PATH = "{{url_for('system.generator.new')}}";
+    const DICT_PATH = "{{ url_for('system.dict.dict_type_data') }}";
+    layui.use(['form', 'jquery', 'laydate', 'layer'], function () {
+        const form = layui.form
+        const $ = layui.jquery
+        const layer = layui.layer
+        const transfer = layui.transfer;
+        // 页面数据保存
+        let localWindow = {};
+        localWindow.dict = [{}];
+        let dictSelected = [];
+        let data = "{{ item.tableColumns }}";
+        if (data.length > 0){
+            dictSelected = data.split(",");
+        }
+        localWindow.dictSelected = dictSelected;
+        $("#tableColumnsBtn").on("click", function () {
+            layer.open({
+                title: "数据库字段选择",
+                type: 1,
+                maxmin: true,
+                btn: ['确定', '取消'],
+                btn1: function (index, layero, that) {
+                    const selectedData = transfer.getData("tableColumnsTransfer")?.map((item, index) => item.value);
+                    localWindow.dictSelected = selectedData;
+                    $("#tableColumns").val(selectedData.join(','));
+                    layer.close(index);
+                },
+                area: ['660px', '500px'],
+                content: $("#tableCoumnsTransfer").html(),
+                success: (layero, index) => {
+                    $.get(DICT_PATH + "?limit=10000", function (response, status) {
+                        if (response.code === 0) {
+                            const responseData = response.data;
+                            localWindow.dict = responseData?.map((item, index) => ({
+                                value: item.typeCode,
+                                title: item.typeCode + "-" + item.typeName
+                            }));
+                            transfer.render({
+                                elem: '#tableColumnsTransfer',
+                                id: 'tableColumnsTransfer',
+                                title: ['待选字段', '已选字段'],
+                                showSearch: true,
+                                width: 280,
+                                data: localWindow.dict,
+                                value: localWindow.dictSelected,
+                            });
+                        }
+
+                    })
+
+                }
+            });
+        });
+        form.val('form-filter',{
+             "tableName":"{{ item.tableName }}",
+             "tableComment":"{{ item.tableComment }}",
+             "tableColumns":"{{ item.tableColumns }}",
+             "menuName": "{{ item.menuName }}",
+             "powerCode":"{{ item.powerCode}}",
+             "powerUrl":"{{ item.powerUrl }}"
+        })
+        form.on('submit(save)', function (data) {
+            console.log(data);
+            if (localWindow.dictSelected.length === 0) {
+                layer.msg("请选择字段", {
+                    icon: 2,
+                    time: 1000
+                });
+                return false;
+            }
+            {#layer.msg(JSON.stringify(data.field))#}
+            {#data.field.tableColumns = localWindow.dictSelected;#}
+
+            $.ajax({
+                url: MODULE_PATH,
+                data: JSON.stringify(data.field),
+                dataType: 'json',
+                contentType: 'application/json',
+                type: 'put',
+                success: function (result) {
+                    if (result.success) {
+                        layer.msg(result.msg, {icon: 1, time: 3000}, function () {
+                            parent.layer.close(parent.layer.getFrameIndex(window.name));
+                        })
+                    } else {
+                        layer.msg(result.msg, {icon: 2, time: 1000})
+                    }
+                },
+                error: function (result) {
+                    console.log(result);
+                    layer.msg("请求失败", {icon: 2, time: 1000})
+                }
+            })
+            return false;
+        });
+        form.verify({
+            tableName: function (value, item) {
+                if (value.length < 4) {
+                    return '表名至少得4个字符';
+                }
+                if (!new RegExp("^[a-z][a-z_]*[a-z]$").test(value)) {
+                    return '表名只支持下划线分割和小写字母';
+                }
+            }
+        })
+    })
+</script>
+</html>

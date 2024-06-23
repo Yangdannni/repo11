@@ -201,7 +201,20 @@
         }
         window.edit = function (obj) {
             console.log("edit-----------")
-            layer.msg("edit")
+            const id = obj.data.id;
+            const url = MODULE_PATH + id + '/edit';
+            parent.layer.open({
+                zIndex: layer.zIndex,
+                maxmin: true,
+                type: 2,
+                title: '修改',
+                shade: 0.1,
+                area: ['700px', '550px'],
+                content: url,
+                end: function () {
+                    window.refresh();
+                }
+            })
         }
         window.show = function (obj) {
             const id = obj.data.id;
