@@ -20,7 +20,7 @@
     </div>
 </body>
 
-{% if item.show -%}
+{% if show -%}
     {% include 'system/common/footer.html' -%}
 {% else -%}
     {% raw -%}
@@ -53,7 +53,7 @@
         console.log(colums);
         let cols = [
             [
-                {type: 'checkbox'},
+                {type: 'checkbox',fixed: 'left'},
                 {% for columns in item.tableColumns %}
                     {
                         title: '{{ columns.title }}',
@@ -62,7 +62,7 @@
                         width: {{ columns.width }}
                     },
                 {% endfor %}
-                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 200}
+                {title: '操作', toolbar: '#operate-toolbar', align: 'center', width: 200,fixed: 'right'}
             ]
         ]
 
@@ -105,7 +105,11 @@
             table.reload('table')
         }
         window.add = function () {
-            const url = "{{ '{{' }} url_for('{{item.tableName}}')  {{ '}}' }}";
+
+            let url = "{{ '{{' }} url_for('{{item.tableName}}')  {{ '}}' }}";
+            {% if show %}
+              url = "{{ item.powerUrl }}";
+            {% endif %}
             console.log(url)
             parent.layer.open({
                 zIndex: layer.zIndex,
