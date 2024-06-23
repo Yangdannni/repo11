@@ -7,7 +7,7 @@
 <body class="pear-container">
 <div class="layui-card">
     <div class="layui-card-body">
-        <form class="layui-form" action="" lay-filter="user-query-form">
+        <form class="layui-form" action="" lay-filter="query-form">
             <div class="layui-form-item">
                 <label class="layui-form-label">名称</label>
                 <div class="layui-input-inline">
@@ -17,7 +17,7 @@
                 <div class="layui-input-inline">
                     <input type="text" name="authorName" placeholder="" class="layui-input">
                 </div>
-                <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="user-query">
+                <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="btn-query">
                     <i class="layui-icon layui-icon-search"></i>
                     查询
                 </button>
@@ -175,6 +175,11 @@
             } else if (obj.event === 'download') {
                 window.downloadTemplate(obj)
             }
+        })
+
+        form.on('submit(btn-query)', function (data) {
+          table.reload('table', { where: data.field })
+          return false
         })
 
         window.refresh = function () {

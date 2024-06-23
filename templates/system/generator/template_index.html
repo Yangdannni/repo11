@@ -14,6 +14,30 @@
     <div class="pear-container">
         <div class="layui-card">
             <div class="layui-card-body">
+                <form class="layui-form" action="" lay-filter="query-form">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">名称</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="comicName" placeholder="" class="layui-input">
+                        </div>
+                        <label class="layui-form-label">作者</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="authorName" placeholder="" class="layui-input">
+                        </div>
+                        <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="btn-query">
+                            <i class="layui-icon layui-icon-search"></i>
+                            查询
+                        </button>
+                        <button type="reset" class="pear-btn pear-btn-md">
+                            <i class="layui-icon layui-icon-refresh"></i>
+                            重置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="layui-card">
+            <div class="layui-card-body">
                 <table id="table" lay-filter="table"></table>
             </div>
         </div>
@@ -45,6 +69,7 @@
         const table = layui.table;
         const $ = layui.jquery
         const layer = layui.layer;
+        const form = layui.form;
         let colums = []
         colums.push({type: 'checkbox'});
 
@@ -99,6 +124,11 @@
             } else if (obj.event === 'batchRemove') {
                 window.batchRemove(obj)
             }
+        })
+
+        form.on('submit(btn-query)', function (data) {
+          table.reload('table', { where: data.field })
+          return false
         })
 
         window.refresh = function () {
