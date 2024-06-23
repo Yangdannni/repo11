@@ -14,16 +14,16 @@
     <div class="pear-container">
         <div class="layui-card">
             <div class="layui-card-body">
-                <form class="layui-form" action="" lay-filter="query-form">
-                    <div class="layui-form-item">
-                        <label class="layui-form-label">名称</label>
-                        <div class="layui-input-inline">
-                            <input type="text" name="comicName" placeholder="" class="layui-input">
-                        </div>
-                        <label class="layui-form-label">作者</label>
-                        <div class="layui-input-inline">
-                            <input type="text" name="authorName" placeholder="" class="layui-input">
-                        </div>
+                <form class="layui-form layui-row layui-col-space16" action="" lay-filter="query-form">
+                    {% for tableColumn in item.tableColumns -%}
+                            <div class="layui-col-sm6 layui-col-md2 layui-col-xs4">
+                                <input type="text" name="{{ tableColumn.field }}" autocomplete="off"
+                                       placeholder="请输入{{ tableColumn.title }}"
+                                       class="layui-input">
+                            </div>
+                    {% endfor %}
+                    <div class="layui-inline layui-col-md2 layui-col-xs4">
+
                         <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="btn-query">
                             <i class="layui-icon layui-icon-search"></i>
                             查询
