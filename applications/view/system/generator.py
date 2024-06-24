@@ -11,6 +11,9 @@ import re
 
 bp = Blueprint('generator', __name__, url_prefix='/generator')
 
+TEMPLATE_INDEX = "system/common/template_index.html"
+TEMPLATE_ADD = "system/common/template_add.html"
+TEMPLATE_EDIT = "system/common/template_edit.html"
 
 @bp.get("/")
 def index():
@@ -130,8 +133,9 @@ def download(id):
         "updatedAt": generator.updated_at,
     }
     # 渲染模板
-    template_index = render_template("system/generator/template_index.html", item=item)
-    template_add = render_template("system/generator/template_add.html", item=item)
+    template_index = render_template(TEMPLATE_INDEX, item=item)
+    template_add = render_template(TEMPLATE_ADD, item=item)
+    template_edit = render_template(TEMPLATE_EDIT, item=item)
     # 生成类模板
     class_template = generate_class_template(generator)
     # 压缩模板用于下载
@@ -141,6 +145,7 @@ def download(id):
     with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
         zf.writestr(f"{dir_name}/index.html", template_index.encode('utf-8'))
         zf.writestr(f"{dir_name}/add.html", template_add.encode('utf-8'))
+        zf.writestr(f"{dir_name}/edit.html", template_edit.encode('utf-8'))
         zf.writestr(f"{dir_name}/{generator.table_name}.py", class_template.encode('utf-8'))
 
     return send_file(memory_file, mimetype='text/html',
@@ -158,10 +163,10 @@ def add_template(id):
     template = request.args.get("template")
     generator = Generator.query.filter_by(id=id).first()
 
-    template_name = "system/generator/template_index.html"
+    template_name = "system/common/template_index.html"
     power_url = f"/system/generator/{id}/template?template=add"
     if template == "add":
-        template_name = "system/generator/template_add.html"
+        template_name = "system/common/template_add.html"
     return render_template(template_name,
                            show=True,  # 是否是展示
                            item={

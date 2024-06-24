@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>修改页面</title>
+    {% if show -%}
+        {% include 'system/common/header.html' -%}
+    {% else -%}
+        {% raw -%}
+            {% include 'system/common/header.html' -%}
+        {% endraw -%}
+    {% endif %}
+</head>
+<body>
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form">
+            {% for tableColumn in item.tableColumns %}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{{ tableColumn.title }}</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="{{ tableColumn.field }}" autocomplete="off"
+                               placeholder="请输入{{ tableColumn.title }}"
+                               class="layui-input" lay-verify="required|{{ tableColumn.field }}" required>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <div class="layui-form-item">
+
+                <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
+                        lay-filter="save">
+                    <i class="layui-icon layui-icon-ok"></i>
+                    提交
+                </button>
+                <button type="reset" class="pear-btn pear-btn-sm">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+</body>
+
+{% if show -%}
+    {% include 'system/common/footer.html' -%}
+{% else -%}
+    {% raw -%}
+        {% include 'system/common/footer.html' -%}
+    {% endraw -%}
+{% endif %}
+
+<script>
+    const MODULE_PATH = "{{ '{{' }} url_for('{{item.tableName+'.put' }}') {{ '}}' }}";
+    layui.use(['form', 'jquery', 'laydate', 'layer'], function () {
+        const form = layui.form
+        const $ = layui.jquery
+        const layer = layui.layer
+
+        form.on('submit(save)', function (data) {
+            layer.msg(JSON.stringify(data.field))
+            $.ajax({
+                url: MODULE_PATH,
+                data: JSON.stringify(data.field),
+                dataType: 'json',
+                contentType: 'application/json',
+                type: 'put',
+                success: function (result) {
+                    if (result.success) {
+                        layer.msg(result.msg, {icon: 1, time: 3000}, function () {
+                            parent.layer.close(parent.layer.getFrameIndex(window.name));
+                        })
+                    } else {
+                        layer.msg(result.msg, {icon: 2, time: 1000})
+                    }
+                },
+                error: function (result) {
+                    console.log(result);
+                    layer.msg("请求失败", {icon: 2, time: 1000})
+                }
+            })
+            return false;
+        });
+        form.verify({
+            tableName: function (value, item) {
+                if (value.length < 4) {
+                    return '表名至少得4个字符';
+                }
+                if (!new RegExp("^[a-z][a-z_]*[a-z]$").test(value)) {
+                    return '表名只支持下划线分割和小写字母';
+                }
+            }
+        })
+    })
+</script>
+</html>

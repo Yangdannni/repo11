@@ -51,9 +51,6 @@
     {% endraw -%}
 {% endif %}
 
-<script type="text/html" id="tableCoumnsTransfer">
-    <div class="layui-transfer" lay-direction="0" id="tableColumnsTransfer"></div>
-</script>
 <script>
     const MODULE_PATH = "{{ '{{' }} url_for('{{item.tableName+'.new' }}') {{ '}}' }}";
     layui.use(['form', 'jquery', 'laydate', 'layer'], function () {
