@@ -16,7 +16,7 @@
     <div class="layui-transfer" lay-direction="0" id="tableColumnsTransfer"></div>
 </script>
 <script>
-    const MODULE_PATH = "{{url_for('system.generator.new')}}";
+    const MODULE_PATH = "{{ url_for('system.generator.put', id=item.id) }}";
     const DICT_PATH = "{{ url_for('system.dict.dict_type_data') }}";
     layui.use(['form', 'jquery', 'laydate', 'layer'], function () {
         const form = layui.form

@@ -9,13 +9,17 @@
     <div class="layui-card-body">
         <form class="layui-form" action="" lay-filter="query-form">
             <div class="layui-form-item">
-                <label class="layui-form-label">名称</label>
+                <label class="layui-form-label">表名</label>
                 <div class="layui-input-inline">
-                    <input type="text" name="comicName" placeholder="" class="layui-input">
+                    <input type="text" name="tableName" placeholder="" class="layui-input">
                 </div>
-                <label class="layui-form-label">作者</label>
+                <label class="layui-form-label">表注释</label>
                 <div class="layui-input-inline">
-                    <input type="text" name="authorName" placeholder="" class="layui-input">
+                    <input type="text" name="tableComment" placeholder="" class="layui-input">
+                </div>
+                <label class="layui-form-label">菜单名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="menuName" placeholder="" class="layui-input">
                 </div>
                 <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="btn-query">
                     <i class="layui-icon layui-icon-search"></i>
@@ -55,7 +59,7 @@
     {% if authorize("system:generator:index") %}
         <button class="pear-btn pear-btn-primary pear-btn-xs" lay-event="show">
             <i class="layui-icon layui-icon-share"></i>
-            查看
+            预览
         </button>
     {% endif %}
     {% if authorize("system:generator:edit") %}

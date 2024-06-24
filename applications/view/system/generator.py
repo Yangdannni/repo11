@@ -14,7 +14,18 @@ bp = Blueprint('generator', __name__, url_prefix='/generator')
 
 @bp.get("/")
 def index():
-    generators = Generator.query.filter_by(is_deleted=1).layui_paginate()
+    filters = []
+    table_name = request.args.get("tableName")
+    table_comment = request.args.get("tableComment")
+    menu_name = request.args.get("menuName")
+    if table_name:
+        filters.append(Generator.table_name.contains(table_name))
+    if table_comment:
+        filters.append(Generator.table_comment.contains(table_comment))
+    if menu_name:
+        filters.append(Generator.menu_name.contains(menu_name))
+    filters.append(Generator.is_deleted == 1)
+    generators = Generator.query.filter(*filters).layui_paginate()
     return http.render_or_api("system/generator/index.html", msg="查询成功",
                               count=generators.total,
                               data=[
@@ -37,9 +48,9 @@ def add():
     return http.render_or_api("system/generator/add.html")
 
 
-@bp.get("/<int:_id>/edit")
-def edit(_id):
-    generator = Generator.query.filter_by(id=_id).first()
+@bp.get("/<int:id>/edit")
+def edit(id):
+    generator = Generator.query.filter_by(id=id, is_deleted=1).first()
     return render_template("system/generator/edit.html", item={
                                       "id": generator.id,
                                       "tableName": generator.table_name,
@@ -53,9 +64,10 @@ def edit(_id):
                                   })
 
 
-@bp.put("/<int:_id>")
-def edit():
-    pass
+@bp.put("/<int:id>")
+def put(id):
+    logger.info("id:{}", id)
+    return http.success_api("修改成功"+str(id))
 
 @bp.post("/")
 def new():

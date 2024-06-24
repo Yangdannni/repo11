@@ -7,75 +7,7 @@
 <body>
 <div class="layui-card">
     <div class="layui-card-body">
-        <form class="layui-form">
-            <div class="layui-form-item">
-
-                <label class="layui-form-label">表名</label>
-                <div class="layui-input-block">
-                    <input type="text" name="tableName" autocomplete="off" placeholder="请输入名称"
-                           class="layui-input" lay-verify="required|tableName" required>
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">注释</label>
-                <div class="layui-input-block">
-                    <input type="text" name="tableComment" autocomplete="off" placeholder="请输入注释"
-                           class="layui-input" lay-verify="required" required>
-                </div>
-
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">菜单名称</label>
-                <div class="layui-input-block">
-                    <input type="text" name="menuName" autocomplete="off" placeholder="请输入菜单名称"
-                           class="layui-input" lay-verify="required" required>
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">url</label>
-                <div class="layui-input-block">
-                    <input type="text" name="powerUrl" autocomplete="off" placeholder="请输入url"
-                           class="layui-input" lay-verify="required" required>
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">权限标识</label>
-                <div class="layui-input-block">
-                    <input type="text" name="powerCode" autocomplete="off" placeholder="请输入权限标识"
-                           class="layui-input" lay-verify="required" required>
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">生成模板</label>
-                <div class="layui-input-block">
-                    <input type="radio" name="model" value="0" title="默认模板" checked>
-                    <input type="radio" name="model" value="1" title="仅生成实体类">
-                    <input type="radio" name="model" value="2" title="仅生成页面">
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">字段</label>
-                <div class="layui-input-block">
-                    <button id="tableColumnsBtn" class="layui-btn" type="button">请选择按钮</button>
-                    <input id="tableColumns" type="text" name="tableColumns" autocomplete="off" placeholder="请输入字段"
-                           class="layui-input layui-hide" lay-verify="tableColumns" hidden="hidden">
-                </div>
-            </div>
-
-            <div class="layui-form-item">
-
-                <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
-                        lay-filter="save">
-                    <i class="layui-icon layui-icon-ok"></i>
-                    提交
-                </button>
-                <button type="reset" class="pear-btn pear-btn-sm">
-                    <i class="layui-icon layui-icon-refresh"></i>
-                    重置
-                </button>
-            </div>
-
-        </form>
+        {% include 'system/generator/_form.html'  %}
     </div>
 </div>
 </body>
