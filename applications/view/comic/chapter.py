@@ -13,7 +13,7 @@ chapter_bp = Blueprint('chapter', __name__)
 
 
 @chapter_bp.get("/<int:chapter_number>")
-@authorize("comics:chapter:index")
+# @authorize("comics:chapter:index")
 def index(chapter_number):
     if (
             images := ChapterImage.query.filter_by(
@@ -27,7 +27,7 @@ def index(chapter_number):
 
 
 @chapter_bp.get("/<int:comic_id>/chapters")
-@authorize("comics:chapter:index")
+# @authorize("comics:chapter:index")
 def chapter(comic_id):
     # print(f"comic_id ==============={comic_id}")
     chapters = Chapter.query \
@@ -53,7 +53,6 @@ def chapter(comic_id):
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_number>")
-@authorize("comics:chapter:index")
 def show(comic_id, chapter_number):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
     chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_number).first()) else None
@@ -72,14 +71,13 @@ def show(comic_id, chapter_number):
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_number>/next")
-@authorize("comics:chapter:index")
 def next(comic_id, chapter_number):
     filters = []
     if comic_id:
         filters.append(ChapterImage.comic_id == comic_id)
     if comic_id:
         filters.append(ChapterImage.chapter_id == chapter_number)
-    chapterImages = db.session.query(
+    chapter_images = db.session.query(
         ChapterImage,
         Image
     ).filter(
@@ -92,16 +90,16 @@ def next(comic_id, chapter_number):
     last_chapter_number, next_chapter_number, count = nextPage(comic_id, chapter_number)
     return http.table_api(
         data=[{
-            'comicId': chapterImage.comic_id,
-            'chapterId': chapterImage.chapter_id,
-            'imageId': chapterImage.image_id,
-            'orderId': chapterImage.order_id,
+            'comicId': chapter_image.comic_id,
+            'chapterId': chapter_image.chapter_id,
+            'imageId': chapter_image.image_id,
+            'orderId': chapter_image.order_id,
             'url': get_url(image),
             'md5': image.md5 + ".jpg" if image else None,
             'nextChapterId': next_chapter_number,
             'lastChapterId': last_chapter_number
-        } for chapterImage, image in chapterImages.items],
-        count=chapterImages.total, limit=chapterImages.per_page)
+        } for chapter_image, image in chapter_images.items],
+        count=chapter_images.total, limit=chapter_images.per_page)
 
 
 def get_url(image: Image):

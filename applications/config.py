@@ -9,6 +9,8 @@ class BaseConfig:
     SUPERADMIN = 'admin'
 
     SYSTEM_NAME = 'Redoing Admin'
+    LOG_PATH = 'logs/pear-app.log'
+    LOG_MAX_BYTES = '2.5MB'
     # 主题面板的链接列表配置
     SYSTEM_PANEL_LINKS = [
         {
@@ -49,7 +51,7 @@ class BaseConfig:
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../instance/pear.db'
     # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{urlquote(MYSQL_PASSWORD)}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
     # 显示底层sql
-    SQLALCHEMY_ECHO = True
+    # SQLALCHEMY_ECHO = True
     
     # 默认日志等级
     LOG_LEVEL = logging.DEBUG
