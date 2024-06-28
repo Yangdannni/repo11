@@ -6,6 +6,8 @@ import coloredlogs
 from flask import Flask
 from loguru import logger  # 导入日志库
 
+logger = logger
+
 
 class LoguruHandler(logging.Handler):
     def emit(self, record):
