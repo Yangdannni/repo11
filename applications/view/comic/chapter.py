@@ -1,63 +1,50 @@
-import os
-
-from flask import Blueprint, render_template, request, send_from_directory, current_app, url_for, send_file
+from flask import Blueprint, render_template, abort
 from sqlalchemy import desc
 
 from applications.common.utils import http
 from applications.common.utils.rights import authorize
+from applications.extensions import db, logger
 from applications.models.comic import ChapterImage, Chapter, Image
-from applications.extensions import db
 from applications.view.comic import get_comic
-
 chapter_bp = Blueprint('chapter', __name__)
 
 
-@chapter_bp.get("/<int:chapter_number>")
-# @authorize("comics:chapter:index")
-def index(chapter_number):
-    if (
-            images := ChapterImage.query.filter_by(
-                chapter_id=chapter_number
-            ).order_by(
-                ChapterImage.order_id
-            ).all()
-    ):
-        return render_template("comic/show.html", chapterImages=images)
-    return render_template("errors/404.html")
-
-
 @chapter_bp.get("/<int:comic_id>/chapters")
-# @authorize("comics:chapter:index")
-def chapter(comic_id):
-    # print(f"comic_id ==============={comic_id}")
+@authorize("comic:chapter:index")
+def index(comic_id):
     chapters = Chapter.query \
         .filter_by(comic_id=comic_id) \
         .order_by(Chapter.chapter_number).all()
     comic = get_comic(comic_id)
     name = comic.name if comic else None
-    # print(f"chapters ============== [{chapters}]")
-    return render_template(
-        "comic/chapter.html",
-        chapters=[{
-            'id': chapterItem.chapter_number,
-            'comicId': chapterItem.comic_id,
-            'name': chapterItem.name,
-            'chapterNumber': chapterItem.chapter_number,
-            'releaseDate': chapterItem.release_date,
-            'imageUrl': chapterItem.image_url
-        } for chapterItem in chapters],
-        comic={
-            'name': name,
-            'id': comic_id
-        })
+
+    if len(chapters) == 0 or comic is None:
+        abort(404)
+    return http.render_or_api(
+            "comic/chapter.html",
+            chapters=[{
+                'id': chapterItem.chapter_number,
+                'comicId': chapterItem.comic_id,
+                'name': chapterItem.name,
+                'chapterNumber': chapterItem.chapter_number,
+                'releaseDate': chapterItem.release_date,
+                'imageUrl': chapterItem.image_url
+            } for chapterItem in chapters],
+            comic={
+                'name': name,
+                'id': comic_id
+            })
 
 
 @chapter_bp.get("<int:comic_id>/chapters/<int:chapter_number>")
+@authorize("comic:chapter:show")
 def show(comic_id, chapter_number):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
     chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_number).first()) else None
-    last_chapter_number, next_chapter_number, count = nextPage(comic_id, chapter_number)
-    return render_template(
+    last_chapter_number, next_chapter_number, count = get_chapter_navigation(comic_id, chapter_number)
+    if comic is None or chapter is None:
+        abort(404)
+    return http.render_or_api(
         "comic/show.html",
         chapter={
             "comicId": comic_id,
@@ -87,7 +74,7 @@ def next(comic_id, chapter_number):
     ).order_by(
         ChapterImage.order_id
     ).layui_paginate()
-    last_chapter_number, next_chapter_number, count = nextPage(comic_id, chapter_number)
+    last_chapter_number, next_chapter_number, count = get_chapter_navigation(comic_id, chapter_number)
     return http.table_api(
         data=[{
             'comicId': chapter_image.comic_id,
@@ -110,7 +97,7 @@ def get_url(image: Image):
     return None
 
 
-def nextPage(comic_id, chapter_number):
+def get_chapter_navigation(comic_id, chapter_number):
     # 下一页
     next_chapter = Chapter.query \
         .filter_by(comic_id=comic_id) \
@@ -127,5 +114,5 @@ def nextPage(comic_id, chapter_number):
         last_chapter_number = last_chapter.chapter_number
     if next_chapter:
         next_chapter_number = next_chapter.chapter_number
-    print(f"================next_chapter: {next_chapter_number} last_chapter: {last_chapter_number} count:{count} =========")
+    logger.info(f"================next_chapter: {next_chapter_number} last_chapter: {last_chapter_number} count:{count} =========")
     return last_chapter_number, next_chapter_number, count

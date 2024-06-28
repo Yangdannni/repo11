@@ -10,13 +10,13 @@ comic_bp = Blueprint('comics', __name__, url_prefix='/comics')
 
 
 @comic_bp.get('/')
-@authorize("comics:index")
+@authorize("comic:index")
 def index():
     return render_template("comic/index.html")
 
 
 @comic_bp.get('/data')
-@authorize("comics:index")
+@authorize("comic:index")
 def data():
     # 获取请求参数
     comic_name = str_escape(request.args.get('comicName', type=str))

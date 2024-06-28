@@ -98,7 +98,7 @@
                     }
                 }
                 if (type === "catalogue") {
-                    window.location.href = "{{ url_for('comics.chapter.chapter' ,comic_id=chapter.comicId ) }}";
+                    window.location.href = "{{ url_for('comics.chapter.index' ,comic_id=chapter.comicId ) }}";
                 }
                 if (type === "home") {
                     window.location.href = "{{ url_for('comics.index' ) }}";
