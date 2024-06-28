@@ -533,44 +533,51 @@ powerdata = [
         create_time=now_time,
         enable=1,
 
-    ), Power(
-        id=67,
+    ),
+    Power(
+        id=68,
         name='页面开发',
-        type='2',
+        type='1',
         code='system:generator:index',
         url='/system/generator',
         open_type='_iframe',
         parent_id='1',
         icon='layui-icon layui-icon-code-circle',
-        sort=1,
-        create_time=now_time,
+        sort=100,
+        create_time=now_time,  # 这里应替换为实际的当前时间
+        update_time=now_time,  # 同样，这里也应替换为实际的当前时间
         enable=1,
     ),
+
     Power(
-        id=68,
+        id=69,
         name='页面编辑',
         type='2',
         code='system:generator:edit',
-        url='/system/generator',
-        open_type='_iframe',
-        parent_id='67',
+        url='',  # 原数据中url为空，根据实际情况可能需要调整
+        open_type='',
+        parent_id='68',
         icon='layui-icon layui-icon-edit',
-        sort=2,
+        sort=1,
         create_time=now_time,
+        update_time=now_time,
         enable=1,
-    ),Power(
-        id=69,
+    ),
+    Power(
+        id=70,
         name='页面下载',
         type='2',
         code='system:generator:download',
-        url='/system/generator',
-        open_type='_iframe',
-        parent_id='67',
+        url='',  # 原数据中url为空，根据实际情况可能需要调整
+        open_type='',
+        parent_id='68',
         icon='layui-icon layui-icon-link',
-        sort=3,
+        sort=2,
         create_time=now_time,
+        update_time=now_time,
         enable=1,
-    )
+    ),
+
 
 ]
 
