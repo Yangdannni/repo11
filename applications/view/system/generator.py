@@ -15,6 +15,7 @@ TEMPLATE_INDEX = "system/common/template_index.html"
 TEMPLATE_ADD = "system/common/template_add.html"
 TEMPLATE_EDIT = "system/common/template_edit.html"
 
+
 @bp.get("/")
 def index():
     filters = []
@@ -55,22 +56,23 @@ def add():
 def edit(id):
     generator = Generator.query.filter_by(id=id, is_deleted=1).first()
     return render_template("system/generator/edit.html", item={
-                                      "id": generator.id,
-                                      "tableName": generator.table_name,
-                                      "tableComment": generator.table_comment,
-                                      "tableColumns": generator.table_columns,
-                                      "powerCode": generator.power_code,
-                                      "powerUrl": generator.power_url,
-                                      "menuName": generator.menu_name,
-                                      "createdAt": generator.created_at,
-                                      "updatedAt": generator.updated_at,
-                                  })
+        "id": generator.id,
+        "tableName": generator.table_name,
+        "tableComment": generator.table_comment,
+        "tableColumns": generator.table_columns,
+        "powerCode": generator.power_code,
+        "powerUrl": generator.power_url,
+        "menuName": generator.menu_name,
+        "createdAt": generator.created_at,
+        "updatedAt": generator.updated_at,
+    })
 
 
 @bp.put("/<int:id>")
 def put(id):
     logger.info("id:{}", id)
-    return http.success_api("修改成功"+str(id))
+    return http.success_api("修改成功" + str(id))
+
 
 @bp.post("/")
 def new():
@@ -137,7 +139,7 @@ def download(id):
     template_add = render_template(TEMPLATE_ADD, item=item)
     template_edit = render_template(TEMPLATE_EDIT, item=item)
     # 生成类模板
-    class_template = generate_class_template(generator)
+    class_template = generate_model_template(generator)
     # 压缩模板用于下载
     filename = f"{generator.table_name}.zip"
     memory_file = io.BytesIO()
@@ -151,11 +153,6 @@ def download(id):
     return send_file(memory_file, mimetype='text/html',
                      as_attachment=True,
                      download_name=filename)
-
-    # 使用 Response 直接发送内存中的文件流
-    # return Response(memory_file.getvalue(),
-    #                 content_type='text/html',
-    #                 headers={'Content-Disposition': f'attachment;filename={filename}'})
 
 
 @bp.get("/<int:id>/template")
@@ -203,13 +200,23 @@ def get_dict_type(type_code):
     }
 
 
-def generate_class_template(generator: Generator) -> str:
-    components = generator.table_name.split('_')
+def generate_model_template(generator: Generator) -> str:
+    table_name = generator.table_name
+    components = table_name.split('_')
     class_name = ''.join(''.join(x.title() for x in components))
-    header = "from applications.extensions import db\n\n\n"
+    header = "import datetime\n"
+    header += "from applications.extensions import db\n\n\n"
     class_template = f"{header}class {class_name}(db.Model):\n"
+    class_template += f"    __tablename__ = '{table_name}'\n"
+    class_template += "    id = db.Column(db.Integer, primary_key=True, comment='ID')\n"
 
     for column in generator.table_columns.split(','):
+        if column in ['id', 'created_at', 'updated_at']:
+            continue
         class_template += f"    {column} = db.Column(db.String(256), comment='{get_dict_type(column)['typeName']}')\n"
+    class_template += "    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')\n"
+    class_template += ("    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, "
+                       "onupdate=datetime.datetime.now, comment='更新时间')\n")
+
     logger.info("class_template: {}", class_template)
     return class_template
