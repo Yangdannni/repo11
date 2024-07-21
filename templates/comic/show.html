@@ -37,6 +37,8 @@
         const layer = layui.layer;
         const flow = layui.flow;
         const util = layui.util;
+        const chapterId = {{ chapter.chapterId }};
+        const total = {{ chapter.total }};
         util.fixbar({
             bars: [{ // 定义可显示的 bar 列表信息 -- v2.8.0 新增
                 type: 'lastPage',
@@ -80,18 +82,15 @@
             // 点击事件
             click: function (type) {
                 if (type === 'lastPage') {
-                    const chapterId = "{{ chapter.chapterId }}";
                     if (chapterId <= 1) {
-                        layer.msg("已经是第一页");
+                        layer.msg("已经是第一页",{icon: 5});
                     } else {
                         window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number= chapter.lastChapterId)}}";
                     }
                 }
                 if (type === 'nextPage') {
-                    const chapterId = {{ chapter.chapterId }};
-                    const total = {{ chapter.total }};
                     if (chapterId >= total) {
-                        layer.msg("已经是最后一页");
+                        layer.msg("已经是最后一页",{icon: 5});
                         {#console.log($("li[lay-type='lastPage']").text("上一页"))#}
                     } else {
                         window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}";
@@ -105,6 +104,7 @@
                 }
             }
         });
+
 
         flow.load({
             elem: '#content', // 流加载容器
@@ -126,6 +126,11 @@
 
                          let isNext = page < response.count / response.limit +1;
                          if (!isNext) {
+                            if (chapterId >= total) {
+                                layer.msg("已经是最后一页",{icon: 5});
+                                next(divs.join(''),isNext );
+                                return;
+                            }
                              window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}?page=1&limit=12";
                          }
                         next(divs.join(''),isNext ); // 此处假设总页数为 10

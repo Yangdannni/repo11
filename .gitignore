@@ -128,3 +128,4 @@ migrations/
 static/upload/
 flask_session
 instance
+logs/*

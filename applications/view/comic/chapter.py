@@ -79,7 +79,7 @@ def next(comic_id, chapter_number):
         data=[{
             'comicId': chapter_image.comic_id,
             'chapterId': chapter_image.chapter_id,
-            'imageId': chapter_image.image_id,
+            # 'imageId': chapter_image.image_id,
             'orderId': chapter_image.order_id,
             'url': get_url(image),
             'md5': image.md5 + ".jpg" if image else None,
