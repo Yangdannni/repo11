@@ -34,7 +34,7 @@
 <div class="user-main user-collasped">
     <div class="layui-card">
         <div class="layui-card-body">
-            <table id="comic-table" lay-filter="comic-table"></table>
+            <table id="table" lay-filter="table"></table>
         </div>
     </div>
 </div>
@@ -77,8 +77,12 @@
                {{# if(d.enable==1){ }} checked {{# } }}/>
     </script>
 
+    <script type="text/html" id="comic-status">
+        <span class="layui-badge layui-bg-{{= d.status==='0'?'orange':'green'}}">{{= d.status=='0'?'0-连载中':'1-已完结'}}</span>
+    </script>
+
     <script type="text/html" id="comic-releaseDate">
-        {{layui.util.toDateString(d.releaseDate,  "yyyy-MM-dd HH:mm:ss")}}
+        {{layui.util.toDateString(d.releaseDate,  "yyyy-MM-dd")}}
     </script>
 
     <script type="text/html" id="comic-createTime">
@@ -99,7 +103,7 @@
         const MODULE_PATH = "{{ url_for('admin.comics.index') }}"
         let cols = [
             [
-                {title: 'id', field: 'id', align: 'center'},
+                {#{title: 'id', field: 'id', align: 'center'},#}
                 {title: '名称', field: 'name', align: 'center', width: 150},
                 {title: '描述', field: 'description', align: 'center', width: 150},
                 {title: '作者', field: 'authorName', align: 'center', width: 110},
@@ -108,20 +112,20 @@
                     templet: function (d) {
                         return '<img class="photo" style="max-width: 100%;\n' +
                             '  height: 100%;\n' +
-                            '  cursor: pointer;" lay-event="coverImage" src=" ' + d.coverImage + '"></i>'
+                            '  cursor: pointer;" lay-event="coverImage" src="' + d.coverImage + '"></i>'
                     }
                 },
-                {title: '状态', field: 'status', align: 'center'},
+                {title: '状态', field: 'status',templet: '#comic-status', align: 'center', width: 120},
                 {title: '发布时间', field: 'releaseDate', templet: '#comic-releaseDate', align: 'center', width: 180},
                 {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
                 {title: '更新时间', field: 'updatedAt', templet: '#comic-updateTime', align: 'center', width: 180},
-                {title: '操作', toolbar: '#user-bar', align: 'center', width: 180}
+                {title: '操作', toolbar: '#user-bar', align: 'center', width: 180 , fixed: 'right'}
             ]
         ]
 
         // 渲染表格数据
         table.render({
-            elem: '#comic-table',
+            elem: '#table',
             url: MODULE_PATH + 'data',
             page: true,
             cols: cols,
@@ -132,12 +136,16 @@
             defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
         })
 
-        table.on('tool(comic-table)', function (obj) {
+        table.on('tool(table)', function (obj) {
             if (obj.event === 'coverImage') {
                 window.photo(obj)
+            } else if (obj.event === 'edit') {
+                window.edit(obj)
+            }else if (obj.event === 'remove') {
+                window.remove(obj)
             }
         });
-        table.on('toolbar(comic-table)', function (obj) {
+        table.on('toolbar(table)', function (obj) {
             if (obj.event === 'add') {
                 window.add()
             } else if (obj.event === 'refresh') {
@@ -152,15 +160,14 @@
         })
 
          form.on('submit(btn-query)', function (data) {
-              table.reload('comic-table', { where: data.field })
+              table.reload('table', { where: data.field })
               return false
          })
 
         window.refresh = function () {
-            table.reload('comic-table')
+            table.reload('table')
         }
         window.add = function () {
-            console.log("add-----------")
             layer.open({
                 type: 2,
                 title: '新增漫画',
@@ -169,18 +176,26 @@
                 content: MODULE_PATH + 'add'
             })
         }
+        window.edit = function (obj) {
+            layer.open({
+                type: 2,
+                title: '编辑漫画',
+                shade: 0.1,
+                area: ['550px', '550px'],
+                content: MODULE_PATH +obj.data['id']
+            })
+        }
         window.remove = function (obj) {
-            layer.confirm('确定要删除该图片', {
+            layer.confirm('确定要删除?', {
                 icon: 3,
                 title: '提示'
             }, function (index) {
                 layer.close(index)
                 let loading = layer.load()
                 $.ajax({
-                    url: 'delete',
-                    data: {id: obj.data['id']},
+                    url: MODULE_PATH +obj.data['id'],
                     dataType: 'json',
-                    type: 'POST',
+                    type: 'delete',
                     success: function (res) {
                         layer.close(loading)
                         if (res.success) {
@@ -202,7 +217,6 @@
         }
         // 查看大图
         window.photo = function (obj) {
-            console.log(obj.data[obj.event])
             if (!obj.data[obj.event] || obj.data[obj.event] === '') {
                 layer.msg('图片地址错误！')
                 return

@@ -16,7 +16,8 @@ class LogicalDeleteMixin(object):
     Test.query.logic_all()
     """
     create_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
-    update_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='创建时间')
+    update_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now,
+                          comment='创建时间')
     delete_at = db.Column(db.DateTime, comment='删除时间')
 
 
@@ -27,6 +28,7 @@ def auto_model_jsonify(data, model: db.Model):
     示例
     power_data = curd.auto_model_jsonify(model=Dept, data=dept)
     """
+
     def get_model():
         return model
 
@@ -70,6 +72,17 @@ def delete_one_by_id(model: db.Model, id):
     :return: 返回单个查询结果
     """
     r = model.query.filter_by(id=id).delete()
+    db.session.commit()
+    return r
+
+
+def soft_delete_by_id(model: db.Model, id):
+    """
+    :param model: 模型类
+    :param id: id
+    :return: 返回单个查询结果
+    """
+    r = model.query.filter_by(id=id).update({"is_deleted": "0"})
     db.session.commit()
     return r
 

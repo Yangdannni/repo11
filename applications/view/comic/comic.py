@@ -30,7 +30,7 @@ def data():
         filters.append(User.name.contains(author_name))
     if user_id:
         filters.append(Comic.author_id == user_id)
-
+    filters.append(Comic.is_deleted == 1)
     query = db.session.query(
         Comic,
         User

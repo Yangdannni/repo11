@@ -10,7 +10,8 @@ class Comic(db.Model):
     description = db.Column(db.String(255), comment='描述')
     cover_image = db.Column(db.String(255), comment='封面')
     release_date = db.Column(db.DateTime, comment='发布日期')
-    status = db.Column(db.Integer, comment='状态：0-连载中，1-已完结')
+    status = db.Column(db.Integer, default=0, comment='状态：0-连载中，1-已完结')
+    is_deleted = db.Column(db.Integer, default=1, comment='是否删除：0-删除，1-正常')
     created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
     updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='更新时间')
 
