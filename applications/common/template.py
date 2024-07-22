@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, send_from_directory, send
 from applications import logger
 from applications.common.utils import http
 from applications.extensions import db
+from functools import partial
 
 
 class Generator:
@@ -26,7 +27,7 @@ class Generator:
     def generator_index(self):
         index_func = '@bp.get("/")\ndef index():\n\tfilters = []\n'
         table_columns = self.table_columns.split(',')
-        module_name = ''.join(x.title() for x in self.table_name.split("_"))
+        module_name = snake_to_pascal(self.table_name)
         for column in table_columns:
             if column in ['id', 'created_at', 'updated_at']:
                 continue
@@ -45,10 +46,67 @@ class Generator:
         logger.info(index_func)
         return index_func
 
+    def generator_new(self):
+        new_func = f'@bp.post("/")\n@authorize("{self.table_name}:add")\ndef new():\n\treq_json = request.get_json(force=True)'
+        for column in self.table_columns.split(','):
+            if column in ['id', 'created_at', 'updated_at']:
+                continue
+            column = column.strip()
+            new_func = new_func + f'\n\t{column} = req_json.get("{lowercase_first(column)}")'
+        module_name = snake_to_pascal(self.table_name)
+        new_func = new_func + f'\n\t{self.table_name} = {module_name}('
+        for column in self.table_columns.split(','):
+            if column in ['id', 'created_at', 'updated_at']:
+                continue
+            column = column.strip()
+            new_func = new_func + f'\n\t\t{column}={column},'
+        new_func.rstrip(',')
+        new_func = new_func + f'\n\t)'
+        new_func = new_func + f'\n\tdb.session.add({self.table_name})'
+        new_func = new_func + f'\n\tdb.session.commit()'
+        new_func = new_func + f'\n\treturn success_api(msg="增加成功")'
+        logger.info(new_func)
+        return new_func
+
+
+    def generator_update(self):
+        update_func = f'@bp.post("/<int:id>")\n@authorize("{self.table_name}:edit")\ndef update(id):\n\treq_json = request.get_json(force=True)'
+        for column in self.table_columns.split(','):
+            if column in ['id', 'created_at', 'updated_at']:
+                continue
+            column = column.strip()
+            update_func = update_func + f'\n\t{column} = req_json.get("{lowercase_first(column)}")'
+        module_name = snake_to_pascal(self.table_name)
+        update_func = update_func + f'\n\t{self.table_name} = {module_name}.query.filter_by(id=id)'
+        update_func = update_func + f'\n\tif comic is None:'
+        update_func = update_func + f'\n\t\treturn fail_api(msg="数据不存在")'
+        update_func = update_func + f'\n\tcount = {self.table_name}.update(dict('
+        for column in self.table_columns.split(','):
+            if column in ['id', 'created_at', 'updated_at']:
+                continue
+            column = column.strip()
+            update_func = update_func + f'\n\t\t{column}={column},'
+        update_func.rstrip(',')
+        update_func = update_func + f'\n\t)'
+        update_func = update_func + f'\n\tdb.session.commit()'
+        update_func = update_func + f'\n\tif count > 0:'
+        update_func = update_func + f'\n\t\treturn success_api(msg="修改成功")'
+        update_func = update_func + f'\n\treturn fail_api(msg="修改失败")'
+        logger.info(update_func)
+        return update_func
+
     def generator_view(self):
         head_func = self.generator_head()
         index_func = self.generator_index()
         return head_func + index_func
 
 
+def snake_to_pascal(src_str, split_char='_'):
+    return ''.join(x.title() for x in src_str.split(split_char))
 
+
+def lowercase_first(src_str, split_char='_'):
+    if src_str is None or len(src_str) == 0:
+        return src_str
+    s = snake_to_pascal(src_str, split_char)
+    return partial(str.lower)(s[0]) + s[1:]

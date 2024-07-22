@@ -56,8 +56,55 @@ class TestGenerator(unittest.TestCase):
         self.assertIn('from applications.common.utils import http', result)
         self.assertIn('from applications import logger',result)
         self.assertIn("bp = Blueprint('test_table', __name__, url_prefix='/test_table')",result)
-        
-        
+
+    def test_generator_new(self):
+        generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
+        new_func = generator.generator_new()
+        # Here we just check if the function starts with '@bp.post("/")'
+        self.assertTrue(new_func.startswith('@bp.post("/")'))
+
+    def test_generator_update(self):
+        generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
+        update_func = generator.generator_update()
+        # Here we just check if the function starts with '@bp.post("/<int:id>")'
+        self.assertTrue(update_func.startswith('@bp.post("/<int:id>")'))
+
+    def test_generator_view(self):
+        generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
+        view_func = generator.generator_view()
+        # Here we just check if the view function contains both head and index parts
+        self.assertIn(generator.generator_head(), view_func)
+        self.assertIn(generator.generator_index(), view_func)
+
+
+from applications.common.template import snake_to_pascal, lowercase_first
+
+class TestTemplateFunctions(unittest.TestCase):
+
+    def test_snake_to_pascal(self):
+        # 测试空字符串
+        self.assertEqual(snake_to_pascal(''), '')
+        # 测试没有下划线的字符串
+        self.assertEqual(snake_to_pascal('hello'), 'Hello')
+        # 测试含有下划线的字符串
+        self.assertEqual(snake_to_pascal('hello_world'), 'HelloWorld')
+        # 测试自定义分隔符
+        self.assertEqual(snake_to_pascal('hello-world', split_char='-'), 'HelloWorld')
+        # 测试多个连续分隔符
+        self.assertEqual(snake_to_pascal('hello___world'), 'HelloWorld')
+
+    def test_lowercase_first(self):
+        # 测试空字符串
+        self.assertEqual(lowercase_first(''), '')
+        # 测试没有下划线的字符串
+        self.assertEqual(lowercase_first('Hello'), 'hello')
+        # 测试含有下划线的字符串
+        self.assertEqual(lowercase_first('Hello_World'), 'helloWorld')
+        # 测试自定义分隔符
+        self.assertEqual(lowercase_first('Hello-World', split_char='-'), 'helloWorld')
+        # 测试多个连续分隔符
+        self.assertEqual(lowercase_first('Hello___World'), 'helloWorld')
+
 
 if __name__ == '__main__':
     unittest.main()
