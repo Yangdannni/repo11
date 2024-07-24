@@ -9,3 +9,4 @@ from .admin_user import User
 from .admin_user_role import user_role
 from .admin_mail import Mail
 from .comic import Comic, Chapter, ChapterImage,Image
+from .blog import Blog
