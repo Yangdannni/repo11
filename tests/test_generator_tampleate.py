@@ -58,16 +58,28 @@ class TestGenerator(unittest.TestCase):
         self.assertIn("bp = Blueprint('test_table', __name__, url_prefix='/test_table')",result)
 
     def test_generator_new(self):
+        # 测试生成新增方法代码的方法
         generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
         new_func = generator.generator_new()
-        # Here we just check if the function starts with '@bp.post("/")'
-        self.assertTrue(new_func.startswith('@bp.post("/")'))
+        # 由于new_func的输出很长，这里只检查是否包含特定的字符串
+        self.assertIn('@bp.post("/")', new_func)
+        self.assertIn('request.get_json(force=True)', new_func)
+        self.assertIn('db.session.add', new_func)
+        self.assertIn('db.session.commit()', new_func)
+        self.assertIn('success_api(msg="增加成功")', new_func)
 
     def test_generator_update(self):
+        # 测试生成更新方法代码的方法
         generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
         update_func = generator.generator_update()
-        # Here we just check if the function starts with '@bp.post("/<int:id>")'
-        self.assertTrue(update_func.startswith('@bp.post("/<int:id>")'))
+        # 由于update_func的输出很长，这里只检查是否包含特定的字符串
+        self.assertIn('@bp.patch("/<int:id>")', update_func)
+        self.assertIn('request.get_json(force=True)', update_func)
+        self.assertIn('TestTable.query.filter_by', update_func)
+        self.assertIn('db.session.commit()', update_func)
+        self.assertIn('success_api(msg="修改成功")', update_func)
+        self.assertIn('fail_api(msg="修改失败")', update_func)
+
 
     def test_generator_view(self):
         generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)

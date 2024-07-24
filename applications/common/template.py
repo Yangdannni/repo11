@@ -40,7 +40,7 @@ class Generator:
         index_func = index_func + f'\n\t\tdata=['
         index_func = index_func + f'\n\t\t\t{{'
         for column in table_columns:
-            index_func = index_func + f'\n\t\t\t"{column}": {self.table_name}.{column},'
+            index_func = index_func + f'\n\t\t\t\t"{column}": {self.table_name}.{column},'
         index_func = index_func + f'\n\t\t\t}} for {self.table_name} in {self.table_name}s.items'
         index_func = index_func + f'\n\t\t\t])'
         logger.info(index_func)
@@ -59,7 +59,7 @@ class Generator:
             if column in ['id', 'created_at', 'updated_at']:
                 continue
             column = column.strip()
-            new_func = new_func + f'\n\t\t{column}={column},'
+            new_func = new_func + f'\n\t\t\t{column}={column},'
         new_func.rstrip(',')
         new_func = new_func + f'\n\t)'
         new_func = new_func + f'\n\tdb.session.add({self.table_name})'
@@ -70,7 +70,7 @@ class Generator:
 
 
     def generator_update(self):
-        update_func = f'@bp.post("/<int:id>")\n@authorize("{self.table_name}:edit")\ndef update(id):\n\treq_json = request.get_json(force=True)'
+        update_func = f'@bp.patch("/<int:id>")\n@authorize("{self.table_name}:edit")\ndef update(id):\n\treq_json = request.get_json(force=True)'
         for column in self.table_columns.split(','):
             if column in ['id', 'created_at', 'updated_at']:
                 continue
