@@ -1,14 +1,15 @@
 import io
+import re
 import zipfile
 
-from flask import Blueprint, render_template, request, send_from_directory, send_file, template_rendered, Response
+from flask import Blueprint, render_template, request, send_file
+
 from applications import logger
+from applications.common import template
 from applications.common.utils import http
 from applications.extensions import db
 from applications.models import DictType
 from applications.models.admin_generator import Generator
-from applications.common import template
-import re
 
 bp = Blueprint('generator', __name__, url_prefix='/generator')
 
@@ -170,12 +171,12 @@ def download(id):
 
 @bp.get("/<int:id>/template")
 def add_template(id):
-    template = request.args.get("template")
+    template_type = request.args.get("template")
     generator = Generator.query.filter_by(id=id).first()
 
     template_name = "system/common/template_index.html"
     power_url = f"/system/generator/{id}/template?template=add"
-    if template == "add":
+    if template_type == "add":
         template_name = "system/common/template_add.html"
     return render_template(template_name,
                            show=True,  # 是否是展示
