@@ -17,10 +17,11 @@ class Blog(db.Model):
         return {
             'id': self.id,
             'name': self.name,
-            'image_url': self.image_url,
-            'chapter_number': self.chapter_number,
+            'author_id': self.author_id,
+            'description': self.description,
+            'cover_image': self.cover_image,
             'release_date': self.release_date,
-            'comic_id': self.comic_id,
+            'is_deleted': self.is_deleted,
             'created_at': self.created_at,
             'updated_at': self.updated_at
         }
