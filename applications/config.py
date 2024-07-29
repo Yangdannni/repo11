@@ -52,7 +52,7 @@ class BaseConfig:
     # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{urlquote(MYSQL_PASSWORD)}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
     # 显示底层sql
     # SQLALCHEMY_ECHO = True
-    
+
     # 默认日志等级
     LOG_LEVEL = logging.DEBUG
     """
@@ -94,7 +94,11 @@ class BaseConfig:
 
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
 
-    SESSION_TYPE = "filesystem" # 默认使用文件系统来保存会话
+    SESSION_TYPE = "filesystem"  # 默认使用文件系统来保存会话
     SESSION_PERMANENT = False  # 会话是否持久化
     SESSION_USE_SIGNER = True  # 是否对发送到浏览器上 session 的 cookie 值进行加密
 
+
+# 测试配置
+class TestingConfig(BaseConfig):
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///../instance/test.db'

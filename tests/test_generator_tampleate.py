@@ -48,14 +48,15 @@ class TestGenerator(unittest.TestCase):
         self.assertIn('query.filter', result)  # 确认过滤逻辑存在
         self.assertIn('layui_paginate', result)  # 确认分页函数存在
         self.assertIn('render_or_api', result)  # 确认渲染函数被调用
+
     def test_generator_head(self):
         result = self.generator.generator_head()
         self.assertIsInstance(result, str)
         self.assertIn('from flask import Blueprint', result)
         self.assertIn('from applications.models.test_table import TestTable', result)
         self.assertIn('from applications.common.utils import http', result)
-        self.assertIn('from applications import logger',result)
-        self.assertIn("bp = Blueprint('test_table', __name__, url_prefix='/test_table')",result)
+        self.assertIn('from applications import logger', result)
+        self.assertIn("bp = Blueprint('test_table', __name__, url_prefix='/test_table')", result)
 
     def test_generator_new(self):
         # 测试生成新增方法代码的方法
@@ -80,7 +81,6 @@ class TestGenerator(unittest.TestCase):
         self.assertIn('success_api(msg="修改成功")', update_func)
         self.assertIn('fail_api(msg="修改失败")', update_func)
 
-
     def test_generator_view(self):
         generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
         view_func = generator.generator_view()
@@ -90,6 +90,7 @@ class TestGenerator(unittest.TestCase):
 
 
 from applications.common.template import snake_to_pascal, lowercase_first
+
 
 class TestTemplateFunctions(unittest.TestCase):
 
