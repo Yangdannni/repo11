@@ -81,12 +81,38 @@ class TestGenerator(unittest.TestCase):
         self.assertIn('success_api(msg="修改成功")', update_func)
         self.assertIn('fail_api(msg="修改失败")', update_func)
 
+    @patch('applications.common.template.logger')
+    def test_generator_delete(self, mock_logger):
+        # 设置待测对象的属性
+        generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
+
+        # 调用待测方法
+        delete_func = generator.generator_delete()
+
+        # 验证生成的函数字符串是否符合预期
+        expected_delete_func = (
+            '@bp.delete("/<int:id>")\n'
+            '@authorize("test_table:delete")\ndef delete(id):\n'
+            '\ttest_table = test_table.query.filter_by(id=id).delete()\n'
+            '\tdb.session.commit()\n'
+            '\tif test_table is None:\n'
+            '\t\treturn fail_api(msg="删除失败")\n'      
+            '\treturn success_api(msg="删除成功")'
+        )
+        assert delete_func == expected_delete_func
+
+        # 验证 logger.info 是否被调用
+        mock_logger.info.assert_called_once_with(delete_func)
+
     def test_generator_view(self):
         generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
         view_func = generator.generator_view()
         # Here we just check if the view function contains both head and index parts
         self.assertIn(generator.generator_head(), view_func)
         self.assertIn(generator.generator_index(), view_func)
+        self.assertIn(generator.generator_new(), view_func)
+        self.assertIn(generator.generator_update(), view_func)
+        self.assertIn(generator.generator_delete(), view_func)
 
 
 from applications.common.template import snake_to_pascal, lowercase_first

@@ -68,7 +68,6 @@ class Generator:
         logger.info(new_func)
         return new_func
 
-
     def generator_update(self):
         update_func = f'@bp.patch("/<int:id>")\n@authorize("{self.table_name}:edit")\ndef update(id):\n\treq_json = request.get_json(force=True)'
         for column in self.table_columns.split(','):
@@ -95,10 +94,23 @@ class Generator:
         logger.info(update_func)
         return update_func
 
+    def generator_delete(self):
+        delete_func = f'@bp.delete("/<int:id>")\n@authorize("{self.table_name}:delete")\ndef delete(id):'
+        delete_func = delete_func + f'\n\t{self.table_name} = {self.table_name}.query.filter_by(id=id).delete()'
+        delete_func = delete_func + f'\n\tdb.session.commit()'
+        delete_func = delete_func + f'\n\tif {self.table_name} is None:'
+        delete_func = delete_func + f'\n\t\treturn fail_api(msg="删除失败")'
+        delete_func = delete_func + f'\n\treturn success_api(msg="删除成功")'
+        logger.info(delete_func)
+        return delete_func
+
     def generator_view(self):
         head_func = self.generator_head()
         index_func = self.generator_index()
-        return head_func + index_func
+        new_func = self.generator_new()
+        update_func = self.generator_update()
+        delete_func = self.generator_delete()
+        return head_func + index_func + new_func + update_func + delete_func
 
 
 def snake_to_pascal(src_str, split_char='_'):
