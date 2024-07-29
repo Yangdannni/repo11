@@ -110,7 +110,7 @@ class Generator:
         new_func = self.generator_new()
         update_func = self.generator_update()
         delete_func = self.generator_delete()
-        return head_func + index_func + new_func + update_func + delete_func
+        return head_func + "\n\n\n" + index_func + "\n\n\n" + new_func + "\n\n\n" + update_func + "\n\n\n" + delete_func
 
 
 def snake_to_pascal(src_str, split_char='_'):

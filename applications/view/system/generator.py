@@ -7,6 +7,7 @@ from applications.common.utils import http
 from applications.extensions import db
 from applications.models import DictType
 from applications.models.admin_generator import Generator
+from applications.common import template
 import re
 
 bp = Blueprint('generator', __name__, url_prefix='/generator')
@@ -113,6 +114,15 @@ def delete():
     return http.fail_api(msg="数据不存在")
 
 
+def generate_view_template(generator: Generator):
+    table_name = generator.table_name
+    table_comment = generator.table_comment
+    table_columns = generator.table_columns
+    power_code = generator.power_code
+    generator = template.Generator(table_name, table_comment, table_columns, power_code)
+    return generator.generator_view()
+
+
 @bp.get("/<int:id>/download")
 def download(id):
     generator = Generator.query.filter_by(id=id).first()
@@ -140,6 +150,8 @@ def download(id):
     template_edit = render_template(TEMPLATE_EDIT, item=item)
     # 生成类模板
     class_template = generate_model_template(generator)
+    # 视图模板
+    view_template = generate_view_template(generator)
     # 压缩模板用于下载
     filename = f"{generator.table_name}.zip"
     memory_file = io.BytesIO()
@@ -148,7 +160,8 @@ def download(id):
         zf.writestr(f"{dir_name}/index.html", template_index.encode('utf-8'))
         zf.writestr(f"{dir_name}/add.html", template_add.encode('utf-8'))
         zf.writestr(f"{dir_name}/edit.html", template_edit.encode('utf-8'))
-        zf.writestr(f"{dir_name}/{generator.table_name}.py", class_template.encode('utf-8'))
+        zf.writestr(f"model/{generator.table_name}.py", class_template.encode('utf-8'))
+        zf.writestr(f"view/{dir_name}/{generator.table_name}.py", view_template.encode('utf-8'))
 
     return send_file(memory_file, mimetype='text/html',
                      as_attachment=True,
