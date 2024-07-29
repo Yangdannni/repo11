@@ -216,21 +216,8 @@ def get_dict_type(type_code):
 
 def generate_model_template(generator: Generator) -> str:
     table_name = generator.table_name
-    components = table_name.split('_')
-    class_name = ''.join(''.join(x.title() for x in components))
-    header = "import datetime\n"
-    header += "from applications.extensions import db\n\n\n"
-    class_template = f"{header}class {class_name}(db.Model):\n"
-    class_template += f"    __tablename__ = '{table_name}'\n"
-    class_template += "    id = db.Column(db.Integer, primary_key=True, comment='ID')\n"
-
-    for column in generator.table_columns.split(','):
-        if column in ['id', 'created_at', 'updated_at']:
-            continue
-        class_template += f"    {column} = db.Column(db.String(256), comment='{get_dict_type(column)['typeName']}')\n"
-    class_template += "    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')\n"
-    class_template += ("    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, "
-                       "onupdate=datetime.datetime.now, comment='更新时间')\n")
-
-    logger.info("class_template: {}", class_template)
-    return class_template
+    table_comment = generator.table_comment
+    table_columns = generator.table_columns
+    power_code = generator.power_code
+    generator = template.Generator(table_name, table_comment, table_columns, power_code)
+    return generator.generator_model()

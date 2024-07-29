@@ -114,6 +114,36 @@ class TestGenerator(unittest.TestCase):
         self.assertIn(generator.generator_update(), view_func)
         self.assertIn(generator.generator_delete(), view_func)
 
+    # 测试生成模型模板的函数
+    def test_generator_model(self):
+        # 创建 Generator 实例
+        generator = Generator(self.table_name, self.table_comment, self.table_columns, self.power_code)
+        # 设置实例属性
+        generator.table_name = "user_info"
+        generator.table_columns = "username,password,age"
+
+        # 调用 generator_model 函数
+        model_template = generator.generator_model()
+
+        # 定义期望的模板字符串
+        expected_template = (
+            "import datetime\n"
+            "from applications.extensions import db\n\n\n"
+            "class UserInfo(db.Model):\n"
+            "    __tablename__ = 'user_info'\n"
+            "    id = db.Column(db.Integer, primary_key=True, comment='ID')\n"
+            "    username = db.Column(db.String(256), comment='username')\n"
+            "    password = db.Column(db.String(256), comment='password')\n"
+            "    age = db.Column(db.String(256), comment='age')\n"
+            "    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')\n"
+            "    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, "
+            "onupdate=datetime.datetime.now, comment='更新时间')\n"
+        )
+
+        # 断言生成的模板与期望的模板一致
+        assert model_template == expected_template
+
+
 
 from applications.common.template import snake_to_pascal, lowercase_first
 

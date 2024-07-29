@@ -112,6 +112,27 @@ class Generator:
         delete_func = self.generator_delete()
         return head_func + "\n\n\n" + index_func + "\n\n\n" + new_func + "\n\n\n" + update_func + "\n\n\n" + delete_func
 
+    def generator_model(self):
+        table_name = self.table_name
+        components = table_name.split('_')
+        class_name = ''.join(''.join(x.title() for x in components))
+        header = "import datetime\n"
+        header += "from applications.extensions import db\n\n\n"
+        class_template = f"{header}class {class_name}(db.Model):\n"
+        class_template += f"    __tablename__ = '{table_name}'\n"
+        class_template += "    id = db.Column(db.Integer, primary_key=True, comment='ID')\n"
+
+        for column in self.table_columns.split(','):
+            if column in ['id', 'created_at', 'updated_at']:
+                continue
+            class_template += f"    {column} = db.Column(db.String(256), comment='{column}')\n"
+        class_template += "    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')\n"
+        class_template += ("    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, "
+                           "onupdate=datetime.datetime.now, comment='更新时间')\n")
+
+        logger.info("class_template: {}", class_template)
+        return class_template
+
 
 def snake_to_pascal(src_str, split_char='_'):
     return ''.join(x.title() for x in src_str.split(split_char))
