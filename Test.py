@@ -21,8 +21,8 @@ class BaseResource:
         self.blueprint.add_url_rule(f'/{self.name}/<int:item_id>', view_func=self.update, methods=['PATCH'])
         self.blueprint.add_url_rule(f'/{self.name}/<int:item_id>', view_func=self.delete, methods=['DELETE'])
 
-    def _get_item(self, id):
-        return self.model.query.get_or_404(id)
+    def _get_item(self, item_id):
+        return self.model.query.get_or_404(item_id)
 
     def index(self):
         items = self.model.query.layui_paginate()
