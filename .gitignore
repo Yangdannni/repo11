@@ -129,3 +129,4 @@ static/upload/
 flask_session
 instance
 logs/*
+jupyter_client
