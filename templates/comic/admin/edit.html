@@ -23,14 +23,6 @@
                                   class="layui-textarea"></textarea>
                     </div>
                 </div>
-                <div class="layui-form-item layui-hide">
-                    <label class="layui-form-label">封面</label>
-                    <div class="layui-input-block">
-                        <input type="text" id="cover-image" name="coverImage" lay-verify="title" autocomplete="off"
-                               placeholder="请输入标题"
-                               class="layui-input">
-                    </div>
-                </div>
                 <div class="layui-form-item">
                     <label class="layui-form-label">发布日期</label>
                     <div class="layui-input-block">
@@ -52,19 +44,34 @@
                 <fieldset class="layui-elem-field layui-field-title">
                     <legend>上传封面</legend>
                 </fieldset>
-                <div class="layui-form-item ">
-                    <div class="layui-upload-drag layui-col-md4 layui-col-sm8 layui-col-xl6" style="display: block;"
-                         id="cover-img-upload">
-                        <i class="layui-icon">
-                            <img class="layui-upload-img" id="cover-img-upload-preview"
-                                 style="max-width: 100%;height: 300px;">
-                        </i>
-                        <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
-                        <div id="ID-upload-demo-text"></div>
-                        <hr>
-                        <div class="layui-progress layui-progress-big" lay-showPercent="yes"
-                             lay-filter="filter-demo">
-                            <div class="layui-progress-bar" lay-percent=""></div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">封面</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="conver-image-radio" value="1" checked
+                               lay-filter="conver-image-radio" title="上传图片">
+                        <input type="radio" name="conver-image-radio" value="2" lay-filter="conver-image-radio"
+                               title="链接">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <input type="text" id="cover-image" name="coverImage" lay-verify="title"
+                               autocomplete="off"
+                               placeholder="请输入封面图片链接"
+                               class="layui-input layui-hide">
+                        <div class="layui-upload-drag " style="display: block; "
+                             id="cover-img-upload">
+                            <i class="layui-icon">
+                                <img class="layui-upload-img" id="cover-img-upload-preview"
+                                     style="max-width: 100%;height: 300px;">
+                            </i>
+                            <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
+                            <div id="ID-upload-demo-text"></div>
+                            <hr>
+                            <div class="layui-progress layui-progress-big" lay-showPercent="yes"
+                                 lay-filter="filter-demo">
+                                <div class="layui-progress-bar" lay-percent=""></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -94,6 +101,19 @@
         const laydate = layui.laydate
         const upload = layui.upload;
         const element = layui.element;
+        form.on('radio(conver-image-radio)', function (data) {
+            var elem = data.elem; // 获得 radio 原始 DOM 对象
+            var checked = elem.checked; // 获得 radio 选中状态
+            var value = elem.value; // 获得 radio 值
+            if (value === "1") {
+                $('#cover-image').addClass('layui-hide');
+                $('#cover-img-upload').removeClass('layui-hide');
+            }
+            if (value === "2") {
+                $('#cover-img-upload').addClass('layui-hide');
+                $('#cover-image').removeClass('layui-hide');
+            }
+        });
         laydate.render({
             elem: "#releaseDate"
         })
