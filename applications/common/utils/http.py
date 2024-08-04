@@ -31,6 +31,6 @@ def render_or_api(template_name="", msg: str = "", count=0, limit=10, **kwargs):
     """
     accept = request.headers.get('Accept', '')
     if 'application/json' in accept:
-        return table_api(msg=msg, count=count, **kwargs, limit=limit)
+        return table_api(msg=msg, count=count, limit=limit, data=kwargs)
     else:
         return render_template(template_name, **kwargs)

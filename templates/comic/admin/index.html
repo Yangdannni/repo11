@@ -58,9 +58,15 @@
 </script>
 {# 用户修改操作 #}
 <script type="text/html" id="user-bar">
+
     {% if authorize("admin:comic:edit") %}
         <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit"><i class="pear-icon pear-icon-edit">
             编辑</i>
+        </button>
+    {% endif %}
+      {% if authorize("comic:chapter:add") %}
+        <button class="pear-btn pear-btn-warming pear-btn-sm" lay-event="add-chapter"><i class="pear-icon pear-icon-add">
+            章节编辑</i>
         </button>
     {% endif %}
     {% if authorize("admin:comic:remove") %}
@@ -119,7 +125,7 @@
                 {title: '发布时间', field: 'releaseDate', templet: '#comic-releaseDate', align: 'center', width: 180},
                 {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
                 {title: '更新时间', field: 'updatedAt', templet: '#comic-updateTime', align: 'center', width: 180},
-                {title: '操作', toolbar: '#user-bar', align: 'center', width: 180 , fixed: 'right'}
+                {title: '操作', toolbar: '#user-bar', align: 'center', width: 300 , fixed: 'right'}
             ]
         ]
 
@@ -143,6 +149,8 @@
                 window.edit(obj)
             }else if (obj.event === 'remove') {
                 window.remove(obj)
+            }else if (obj.event === 'add-chapter') {
+                window.addChapter(obj)
             }
         });
         table.on('toolbar(table)', function (obj) {
@@ -214,6 +222,9 @@
                     }
                 })
             })
+        }
+        window.addChapter= function (obj){
+            layer.msg("暂未开放")
         }
         // 查看大图
         window.photo = function (obj) {
