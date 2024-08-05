@@ -7,6 +7,12 @@
 </head>
 <body class="pear-container">
 <div class="layui-card">
+    <div class="layui-card-header">
+        <span class="layui-breadcrumb">
+          <a href="{{ url_for('admin.comics.index') }}">漫画首页</a>
+          <a href="{{ url_for('admin.comics.chapter.index',comic_id=comic.id) }}">章节</a>
+        </span>
+    </div>
     <div class="layui-card-body">
         <form class="layui-form" action="" lay-filter="query-form">
             <div class="layui-form-item">

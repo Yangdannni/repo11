@@ -101,11 +101,12 @@
 {% endraw %}
 
 <script>
-    layui.use(['table', 'form', 'jquery', 'layer'], function () {
+    layui.use(['table', 'form', 'jquery', 'layer','admin'], function () {
         const table = layui.table;
         const $ = layui.jquery
         const form = layui.form;
         const layer = layui.layer;
+        const admin = layui.admin;
         const MODULE_PATH = "{{ url_for('admin.comics.index') }}"
         let cols = [
             [
@@ -224,7 +225,13 @@
             })
         }
         window.addChapter= function (obj){
-            layer.msg("暂未开放")
+             parent.layui.tab.addTabOnlyByElem("content", {
+                id: "comic-"+obj.data.id,
+                title: '章节管理',
+                url: '/admin/comics/' +obj.data.id+'/chapters',
+                close: true
+            })
+
         }
         // 查看大图
         window.photo = function (obj) {
