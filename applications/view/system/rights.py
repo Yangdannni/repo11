@@ -77,6 +77,9 @@ def configs():
         }, {
             "id": "5",
             "color": "darkgray"
+        }, {
+            "id": "6",
+            "color": "#ff5722"
         }
     ], links=current_app.config.get("SYSTEM_PANEL_LINKS"), other={
         # 主页动画时长
