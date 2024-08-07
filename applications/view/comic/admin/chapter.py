@@ -1,9 +1,11 @@
 from flask import Blueprint, abort, request
+from sqlalchemy import func
 
 from applications.common.utils import http
 from applications.common.utils.rights import authorize
+from applications.extensions import db
 from applications.models import Chapter, Comic
-
+from flask_login import current_user
 bp = Blueprint('chapter', __name__, url_prefix='')
 
 
@@ -28,7 +30,7 @@ def index(comic_id):
         .order_by(Chapter.chapter_number).layui_paginate()
 
     return http.render_or_api(
-        "comic/admin/chapter/index.html",msg="查询成功",
+        "comic/admin/chapter/index.html", msg="查询成功",
         chapters=[{
             'id': chapterItem.chapter_number,
             'comicId': chapterItem.comic_id,
@@ -40,6 +42,46 @@ def index(comic_id):
             'updatedAt': chapterItem.updated_at,
         } for chapterItem in chapters.items],
         comic={
-                'name': name,
-                'id': comic_id
-            }, count=chapters.total)
+            'name': name,
+            'id': comic_id
+        }, count=chapters.total)
+
+
+@bp.get("/<int:id>/chapters/add")
+@authorize("admin:chapter:add")
+def add(id):
+    comic = Comic.query.filter_by(id=id).first()
+    if comic is None:
+        abort(404)
+    return http.render_or_api(
+        "comic/admin/chapter/add.html", msg="查询成功",
+        comic={
+            'name': comic.name,
+            'id': comic.id
+        })
+
+@bp.post("/<int:comic_id>/chapters")
+@authorize("admin:chapter:add", log=True)
+def save(comic_id):
+    request_json = request.get_json(force=True)
+    if not request_json:
+        return http.fail_api(msg="参数错误")
+    comic = Comic.query.filter_by(id=comic_id).first()
+    if comic is None:
+        return http.fail_api(msg="漫画不存在")
+    user_id = current_user.id
+    if comic.author_id != user_id:
+        return http.fail_api(msg="您不是漫画作者，无法添加章节"), 403
+
+    chapter_number = Chapter.query.with_entities(func.max(Chapter.chapter_number)).filter_by(comic_id=comic_id).scalar()
+    if chapter_number is None:
+        chapter_number = 1
+    name = request_json.get('name')
+    chapter_number = chapter_number + 1
+    release_date = request_json.get('releaseDate')
+    image_url = request_json.get('imageUrl')
+    chapter = Chapter(comic_id=comic_id, name=name, chapter_number=chapter_number, release_date=release_date,
+                      image_url=image_url)
+    db.session.add(chapter)
+    db.session.commit()
+    return http.success_api(msg="添加成功")
