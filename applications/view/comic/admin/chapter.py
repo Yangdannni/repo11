@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, request
+from flask import Blueprint, abort, render_template, request
 from sqlalchemy import func
 
 from applications.common.utils import http
@@ -47,14 +47,14 @@ def index(comic_id):
         }, count=chapters.total)
 
 
-@bp.get("/<int:id>/chapters/add")
+@bp.get("/<int:comic_id>/chapters/add")
 @authorize("admin:chapter:add")
-def add(id):
-    comic = Comic.query.filter_by(id=id).first()
+def add(comic_id):
+    comic = Comic.query.filter_by(id=comic_id).first()
     if comic is None:
         abort(404)
-    return http.render_or_api(
-        "comic/admin/chapter/add.html", msg="查询成功",
+    return render_template(
+        "comic/admin/chapter/add.html",
         comic={
             'name': comic.name,
             'id': comic.id

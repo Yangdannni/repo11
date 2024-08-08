@@ -187,7 +187,7 @@
                 title: '新增漫画',
                 shade: 0.1,
                 area: ['550px', '550px'],
-                content: MODULE_PATH + 'add'
+                content: "{{url_for('admin.comics.chapter.add',comic_id=comic.id)}}"
             })
         }
         window.edit = function (obj) {
