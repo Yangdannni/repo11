@@ -186,6 +186,7 @@
                 type: 2,
                 title: '新增漫画',
                 shade: 0.1,
+                maxmin: true, // 允许全屏最小化
                 area: ['550px', '550px'],
                 content: "{{url_for('admin.comics.chapter.add',comic_id=comic.id)}}"
             })
@@ -196,7 +197,8 @@
                 title: '编辑漫画',
                 shade: 0.1,
                 area: ['550px', '550px'],
-                content: MODULE_PATH +obj.data['id']
+                maxmin: true, // 允许全屏最小化
+                content: MODULE_PATH +"/"+obj.data['id']
             })
         }
         window.remove = function (obj) {

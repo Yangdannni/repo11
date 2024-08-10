@@ -1,3 +1,5 @@
+import datetime
+
 from flask import Blueprint, abort, render_template, request
 from sqlalchemy import func
 
@@ -6,6 +8,7 @@ from applications.common.utils.rights import authorize
 from applications.extensions import db
 from applications.models import Chapter, Comic
 from flask_login import current_user
+
 bp = Blueprint('chapter', __name__, url_prefix='')
 
 
@@ -60,6 +63,7 @@ def add(comic_id):
             'id': comic.id
         })
 
+
 @bp.post("/<int:comic_id>/chapters")
 @authorize("admin:chapter:add", log=True)
 def save(comic_id):
@@ -73,15 +77,76 @@ def save(comic_id):
     if comic.author_id != user_id:
         return http.fail_api(msg="您不是漫画作者，无法添加章节"), 403
 
-    chapter_number = Chapter.query.with_entities(func.max(Chapter.chapter_number)).filter_by(comic_id=comic_id).scalar()
-    if chapter_number is None:
-        chapter_number = 1
+    # 获取当前最大的章节号
+    chapter_number = (
+             Chapter.query
+             .with_entities(func.max(Chapter.chapter_number))
+             .filter_by(comic_id=comic_id)
+             .scalar() or 0
+     ) + 1
     name = request_json.get('name')
-    chapter_number = chapter_number + 1
     release_date = request_json.get('releaseDate')
     image_url = request_json.get('imageUrl')
-    chapter = Chapter(comic_id=comic_id, name=name, chapter_number=chapter_number, release_date=release_date,
-                      image_url=image_url)
+    chapter = Chapter(comic_id=comic_id,
+                      name=name,
+                      chapter_number=chapter_number,
+                      release_date=datetime.datetime.strptime(release_date, '%Y-%m-%d'),
+                      image_url=image_url
+                      )
     db.session.add(chapter)
     db.session.commit()
     return http.success_api(msg="添加成功")
+
+
+@bp.get("/<int:comic_id>/chapters/<int:chapter_number>")
+@authorize("admin:chapter:edit")
+def edit(comic_id, chapter_number):
+    comic = Comic.query.filter_by(id=comic_id).first()
+    chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
+    if chapter is None or comic is None:
+        abort(404)
+
+    return render_template(
+        "comic/admin/chapter/edit.html",
+        chapter={
+            'id': chapter.id,
+            'comicId': chapter.comic_id,
+            'name': chapter.name,
+            'chapterNumber': chapter.chapter_number,
+            'releaseDate': chapter.release_date,
+            'imageUrl': chapter.image_url
+        },
+        comic={
+            'name': comic.name,
+            'id': comic.id
+        }
+    )
+
+@bp.patch("/<int:comic_id>/chapters/<int:chapter_number>")
+@authorize("admin:chapter:edit", log=True)
+def update(comic_id, chapter_number):
+    request_json = request.get_json(force=True)
+    if not request_json:
+        return http.fail_api(msg="参数错误")
+    comic = Comic.query.filter_by(id=comic_id).first()
+    chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
+    if chapter is None or comic is None:
+        abort(404)
+        return http.fail_api(msg="章节不存在")
+    user_id = current_user.id
+    if comic.author_id != user_id:
+        return http.fail_api(msg="您不是漫画作者，无法修改章节"), 403
+    chapter.name = request_json.get('name')
+    chapter.release_date = datetime.datetime.strptime(request_json.get('releaseDate'), '%Y-%m-%d %H:%M:%S')
+    chapter.image_url = request_json.get('imageUrl')
+    db.session.commit()
+    return http.success_api(msg="修改成功")
+
+
+@bp.delete("/<int:comic_id>/chapters/<int:chapter_number>")
+@authorize("admin:chapter:delete", log=True)
+def delete(comic_id, chapter_number):
+    chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
+    if chapter is None:
+        abort(404)
+

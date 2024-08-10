@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>修改章节</title>
+    {% include 'system/common/header.html' %} {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+<div class="layui-card">
+    <div class="layui-card-header">
+        <h3>{{ comic.name }}</h3>
+    </div>
+    <div class="layui-card-body">
+
+        <form class="layui-form" lay-filter="form">
+             <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <input type="text" name="comicId"
+                           class="layui-input layui-hide"  value="{{ comic.id }}">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">章节名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" lay-verify="name|required" autocomplete="off"
+                           placeholder="请输入章节名称"
+                           class="layui-input" required>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">发布日期</label>
+                <div class="layui-input-block">
+                    <input type="text" name="releaseDate" id="releaseDate" autocomplete="off"
+                           class="layui-input">
+                </div>
+            </div>
+            <fieldset class="layui-elem-field layui-field-title">
+                <legend>上传封面</legend>
+            </fieldset>
+            <div class="layui-form-item">
+                <label class="layui-form-label">封面</label>
+                <div class="layui-input-block">
+                    <input type="radio" name="conver-image-radio" value="1" checked
+                           lay-filter="conver-image-radio" title="上传图片">
+                    <input type="radio" name="conver-image-radio" value="2" lay-filter="conver-image-radio"
+                           title="链接">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <input type="text" id="cover-image" name="imageUrl" lay-verify="imageUrl"
+                           autocomplete="off"
+                           placeholder="请输入封面图片链接"
+                           class="layui-input layui-hide">
+                    <div class="layui-upload-drag " style="display: block; "
+                         id="cover-img-upload">
+                        <i class="layui-icon">
+                            <img class="layui-upload-img" id="cover-img-upload-preview"
+                                 style="max-width: 100%;height: 300px;">
+                        </i>
+                        <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
+                        <div id="ID-upload-demo-text"></div>
+                        <hr>
+                        <div class="layui-progress layui-progress" lay-showPercent="yes"
+                             lay-filter="filter-demo">
+                            <div class="layui-progress-bar" lay-percent=""></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <button type="submit" class="pear-btn pear-btn-primary pear-btn-md pear-btn-sm " lay-submit=""
+                        lay-filter="save">
+                    <i class="layui-icon layui-icon-ok"></i>
+                    提交
+                </button>
+                <button type="reset" class="pear-btn pear-btn-md pear-btn-sm">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+        </form>
+
+
+    </div>
+</div>
+
+</body>
+
+{# 导入js #}
+{% include 'system/common/footer.html' %}
+<script>
+    const MODULE_PATH = "{{ url_for('admin.comics.chapter.edit', comic_id=comic.id,chapter_number=chapter.chapterNumber) }}";
+    layui.use(['form', 'layer', 'jquery', 'laydate', 'upload'], function () {
+        const form = layui.form;
+        const laydate = layui.laydate;
+        const layer = layui.layer;
+        const upload = layui.upload;
+        const element = layui.element;
+        const $ = layui.jquery;
+        $("#cover-img-upload-preview").attr("src", "{{chapter.imageUrl|default('',true)}}");
+        form.val('form', {
+            "name": "{{chapter.name}}",
+            "releaseDate": "{{chapter.releaseDate|default('',true)}}",
+            "imagerUrl":"{{ chapter.imageUrl|default('',true) }}"
+        });
+        form.on('radio(conver-image-radio)', function (data) {
+            var elem = data.elem; // 获得 radio 原始 DOM 对象
+            var checked = elem.checked; // 获得 radio 选中状态
+            var value = elem.value; // 获得 radio 值
+            if (value === "1") {
+                $('#cover-image').addClass('layui-hide');
+                $('#cover-img-upload').removeClass('layui-hide');
+            }
+            if (value === "2") {
+                $('#cover-img-upload').addClass('layui-hide');
+                $('#cover-image').removeClass('layui-hide');
+            }
+        });
+
+        //选完文件后不自动上传
+        upload.render({
+            elem: '#cover-img-upload'
+            , url: "{{ url_for('system.adminFile.upload_api') }}"
+            , auto: true
+            , exts: 'jpg|png|gif|bmp|jpeg'
+            , size: 20000
+            , before: function (obj) {
+                // 预读本地文件示例，不支持ie8
+                obj.preview(function (index, file, result) {
+                    $('#cover-img-upload-preview').attr('src', result); // 图片链接（base64）
+                });
+                element.progress('filter-demo', '0%'); // 进度条复位
+                layer.msg('上传中', {icon: 16, time: 0});
+            }
+            , done: function (res) {
+                if (res.success) {
+                    $('#cover-image').val(res.data.src);
+                    $('#cover-image-msg').text("点击更换封面");
+                    layer.msg(res.msg, {icon: 1});
+                } else {
+                    layer.msg(res.msg, {icon: 2});
+                }
+            },
+            // 进度条
+            progress: function (n, elem, e) {
+                element.progress('filter-demo', n + '%'); // 可配合 layui 进度条元素使用
+                if (n === 100) {
+                    layer.msg('上传完毕', {icon: 1});
+                }
+            }
+        });
+        laydate.render({
+            elem: "#releaseDate"
+        })
+        form.on('submit(save)', function (data) {
+            console.log(data)
+            // 禁用按钮
+            data.elem.disabled = true;
+
+            $.ajax({
+                url: MODULE_PATH,
+                data: JSON.stringify(data.field),
+                dataType: 'json',
+                contentType: 'application/json',
+                type: 'patch',
+                success: function (result) {
+                    if (result.success) {
+                        layer.msg(result.msg, {icon: 1, time: 1000}, function () {
+                            parent.layer.close(parent.layer.getFrameIndex(window.name))//关闭当前页
+                            parent.layui.table.reload('user-table')
+                        })
+                    } else {
+                        layer.msg(result.msg, {icon: 2, time: 1000})
+                    }
+                    data.elem.disabled = false;
+                },
+                error:function (response) {
+                    data.elem.disabled = false;
+                }
+            })
+            return false
+        });
+        // 自定义验证规则
+        form.verify({
+            name: function (value, elem) {
+                if (value.length < 6) {
+                    return '章节名称不能少于6个字符';
+                }
+            },
+            imageUrl: function (value, elen) {
+                if (value.length < 3) {
+                    return '封面必须有';
+                }
+            }
+        });
+    })
+</script>
+</html>

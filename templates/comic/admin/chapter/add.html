@@ -2,16 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>动漫后台管理</title>
+    <title>新增章节</title>
     {% include 'system/common/header.html' %} {% include 'system/common/header.html' %}
 </head>
 <body class="pear-container">
 <div class="layui-card">
     <div class="layui-card-header">
-        <span class="layui-breadcrumb">
-          <a href="{{ url_for('admin.comics.index') }}">漫画首页</a>
-          <a href="{{ url_for('admin.comics.chapter.index',comic_id=comic.id) }}">章节</a>
-        </span>
+        <h3>{{ comic.name }}</h3>
     </div>
     <div class="layui-card-body">
 
@@ -65,7 +62,7 @@
                         <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
                         <div id="ID-upload-demo-text"></div>
                         <hr>
-                        <div class="layui-progress layui-progress-big" lay-showPercent="yes"
+                        <div class="layui-progress layui-progress" lay-showPercent="yes"
                              lay-filter="filter-demo">
                             <div class="layui-progress-bar" lay-percent=""></div>
                         </div>
