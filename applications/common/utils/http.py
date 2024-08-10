@@ -18,8 +18,8 @@ def table_api(msg: str = "", count=0, data=None, limit=10):
         'code': 0,
         'data': data,
         'count': count,
-        'limit': limit
-
+        'limit': limit,
+        "success": True
     }
     return jsonify(res)
 

@@ -31,6 +31,7 @@ class BaseConfig:
     ]
 
     UPLOADED_PHOTOS_DEST = 'static/upload'
+    UPLOADED_IMAGES_DEST = '/workspacepy/notebook'
     UPLOADED_FILES_ALLOW = ['gif', 'jpg']
     UPLOADS_AUTOSERVE = True
     UPLOAD_FOLDER = '/workspacepy/notebook'

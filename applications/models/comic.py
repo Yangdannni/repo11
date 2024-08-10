@@ -41,6 +41,13 @@ class Image(db.Model):
     __tablename__ = 'image'
     id = db.Column(db.Integer, primary_key=True, comment='图片id')
     md5 = db.Column(db.String(32), comment='图片md5')
+    mime = db.Column(db.String(32), comment='图片类型')
+    size = db.Column(db.Integer, comment='大小')
     url = db.Column(db.String(255), comment='图片URL')
+    thumbnail_url = db.Column(db.String(255), comment='缩略图URL')
     filename = db.Column(db.String(255), comment='图片文件名')
+    org_name = db.Column(db.String(255), comment='源图片文件名')
     is_local = db.Column(db.Integer, default=1, comment="是否本地资源 0-否 1-是")
+    is_deleted = db.Column(db.Integer, default=1, comment='是否删除：0-删除，1-正常')
+    created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
+    updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='更新时间')
