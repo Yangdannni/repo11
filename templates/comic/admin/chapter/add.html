@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <title>新增章节</title>
     {% include 'system/common/header.html' %} {% include 'system/common/header.html' %}
+    <style>
+        .image-action{
+            position: absolute;
+            left: 50px;
+            bottom: 60px;
+        }
+    </style>
 </head>
 <body class="pear-container">
 <div class="layui-card">
@@ -190,13 +197,11 @@
                    const div = '<div class="">'+
                         '<div class="layui-upload-drag layui-col-md2" style="display: block; ">'+
                             '<img class="layui-upload-img" src="'+img_src+'" style="max-width: 100%;height: 300px;">'+
+                            '<div class="pear-btn-group image-action">  ' +
+                                   '<button type="button" class="pear-btn layui-btn-sm pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
+                                   '<button type="button" class="pear-btn layui-btn-sm pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>'+
+                            '</div>'+
                             '<input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">'+
-
-                               '<div class="pear-btn-group">  ' +
-                                       '<button type="button" class="pear-btn layui-btn-xs  pear-btn-primary"><i class="layui-icon layui-icon-edit"></i></button>'+
-                                       '<button type="button" class="pear-btn layui-btn-xs pear-btn-danger"><i class="layui-icon layui-icon-delete"></i></button>'+
-                                '</div>'+
-
                             '<hr>'+
                             '<div class="layui-progress" lay-filter="img-upload-template-progress">'+
                                 '<div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>'+
@@ -213,7 +218,6 @@
                     $(".layui-upload-img").on("click",function (){
                          // 获取图片链接
                         let img_src =$(this).siblings('input[name="chapterImageUrl"]').val() ;
-                        layer.msg("点击图片");
                         layer.photos({
                             photos: {
                               "title": "{{comic.name}}",
@@ -230,8 +234,12 @@
                           });
                     });
                     $(".layui-upload-img").on("mouseover",function (){
-                        $(this).children('.layui-btn-container').removeClass('layui-hide');
-                        layer.msg("有有有由于")
+                        //$(this).siblings('.image-action').removeClass('layui-hide');
+                        layer.msg("鼠标移入")
+                    }) ;
+                    $(".layui-upload-drag").on("mouseout",function (){
+                       // $(this).children('.image-action').addClass('layui-hide');
+                        layer.msg("鼠标移除")
                     })
                 } else {
                     layer.msg(res.msg, {icon: 2});
