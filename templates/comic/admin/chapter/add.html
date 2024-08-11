@@ -13,11 +13,11 @@
     <div class="layui-card-body">
 
         <form class="layui-form">
-             <div class="layui-form-item">
+            <div class="layui-form-item">
                 <div class="layui-input-block">
                     <input type="text" name="comicId"
                            placeholder="请输入章节名称"
-                           class="layui-input layui-hide"  value="{{ comic.id }}">
+                           class="layui-input layui-hide" value="{{ comic.id }}">
                 </div>
             </div>
             <div class="layui-form-item">
@@ -35,60 +35,62 @@
                            class="layui-input">
                 </div>
             </div>
-            <fieldset class="layui-elem-field layui-field-title">
-                <legend>上传封面</legend>
-            </fieldset>
-            <div class="layui-form-item">
-                <label class="layui-form-label">封面</label>
-                <div class="layui-input-block">
-                    <input type="radio" name="conver-image-radio" value="1" checked
-                           lay-filter="conver-image-radio" title="上传图片">
-                    <input type="radio" name="conver-image-radio" value="2" lay-filter="conver-image-radio"
-                           title="链接">
-                </div>
-            </div>
-            <div class="layui-form-item">
-                <div class="layui-input-block">
-                    <input type="text" id="cover-image" name="imageUrl" lay-verify="imageUrl"
-                           autocomplete="off"
-                           placeholder="请输入封面图片链接"
-                           class="layui-input layui-hide">
-                    <div class="layui-upload-drag " style="display: block; "
-                         id="cover-img-upload">
-                        <i class="layui-icon">
-                            <img class="layui-upload-img" id="cover-img-upload-preview"
-                                 style="max-width: 100%;height: 300px;">
-                        </i>
-                        <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
-                        <div id="ID-upload-demo-text"></div>
-                        <hr>
-                        <div class="layui-progress layui-progress" lay-showPercent="yes"
-                             lay-filter="filter-demo">
-                            <div class="layui-progress-bar" lay-percent=""></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <fieldset class="layui-elem-field">
-              <legend>章节图片</legend>
-              <div class="layui-field-box">
-                 <div class="layui-col-md2">
-                     <div class="layui-upload-drag " style="display: block; "
-                         id="chapter-img-upload">
-                        <i class="layui-icon">
-                            <img class="layui-upload-img" id="chapter-img-upload-preview"
-                                 style="max-width: 100%;height: 300px;">
-                        </i>
-                        <div id="chapter-image-msg">点击上传，或将文件拖拽到此处</div>
-                        <div id="chapter-upload-demo-text"></div>
-                        <hr>
-                        <div class="layui-progress layui-progress" lay-showPercent="yes"
-                             lay-filter="filter-chapter">
-                            <div class="layui-progress-bar" lay-percent=""></div>
+                <legend>上传封面</legend>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">封面</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="cover-image-radio" value="1" checked
+                               lay-filter="cover-image-radio" title="上传图片">
+                        <input type="radio" name="cover-image-radio" value="2" lay-filter="cover-image-radio"
+                               title="链接">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <input type="text" id="cover-image" name="imageUrl" lay-verify="imageUrl"
+                               autocomplete="off"
+                               placeholder="请输入封面图片链接"
+                               class="layui-input layui-hide">
+                        <div class="layui-upload-drag " style="display: block; "
+                             id="cover-img-upload">
+                            <i class="layui-icon">
+                                <img class="layui-upload-img" id="cover-img-upload-preview"
+                                     style="max-width: 100%;height: 300px;">
+                            </i>
+                            <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
+                            <div id="ID-upload-demo-text"></div>
+                            <hr>
+                            <div class="layui-progress layui-progress" lay-showPercent="yes"
+                                 lay-filter="filter-demo">
+                                <div class="layui-progress-bar" lay-percent=""></div>
+                            </div>
                         </div>
                     </div>
-                 </div>
-              </div>
+                </div>
+            </fieldset>
+            <fieldset class="layui-elem-field">
+                <legend>章节图片</legend>
+                 <input type="text" name="chapterImageUrls" lay-verify="imageUrl"
+                               autocomplete="off"
+                               placeholder="请输入封面图片链接"
+                               class="layui-input layui-hide">
+                <div class="layui-field-box">
+                        <div class="layui-upload-drag layui-col-md2 layui-col-sm3 layui-col-xl2 layui-col-xs3" style="display: block; "
+                             id="chapter-img-upload">
+                            <i class="layui-icon layui-icon-upload">
+                                <img class="layui-upload-img" id="chapter-img-upload-preview"
+                                     style="max-width: 100%;height: 300px;">
+                            </i>
+                            <div id="chapter-image-msg">点击上传，或将文件拖拽到此处</div>
+                            <div id="chapter-upload-demo-text"></div>
+                            <hr>
+                            <div class="layui-progress layui-progress" lay-showPercent="yes"
+                                 lay-filter="filter-chapter">
+                                <div class="layui-progress-bar" lay-percent=""></div>
+                            </div>
+                        </div>
+                </div>
             </fieldset>
             <div class="layui-form-item">
                 <button type="submit" class="pear-btn pear-btn-primary pear-btn-md pear-btn-sm " lay-submit=""
@@ -120,7 +122,7 @@
         const upload = layui.upload;
         const element = layui.element;
         const $ = layui.jquery;
-        form.on('radio(conver-image-radio)', function (data) {
+        form.on('radio(cover-image-radio)', function (data) {
             var elem = data.elem; // 获得 radio 原始 DOM 对象
             var checked = elem.checked; // 获得 radio 选中状态
             var value = elem.value; // 获得 radio 值
@@ -166,7 +168,7 @@
             }
         });
         // 章节图片上传
-          upload.render({
+        upload.render({
             elem: '#chapter-img-upload'
             , url: "{{ url_for('images.upload') }}"
             , auto: true
@@ -174,17 +176,63 @@
             , size: 20000
             , before: function (obj) {
                 // 预读本地文件示例，不支持ie8
-                obj.preview(function (index, file, result) {
+                /** obj.preview(function (index, file, result) {
+                    $('#chapter-img-upload>i').removeClass('layui-icon-upload');
                     $('#chapter-img-upload-preview').attr('src', result); // 图片链接（base64）
                 });
                 element.progress('filter-chapter', '0%'); // 进度条复位
-                layer.msg('上传中', {icon: 16, time: 0});
+                layer.msg('上传中', {icon: 16, time: 0}); **/
             }
             , done: function (res) {
                 if (res.success) {
-                    $('#chapter-image').val(res.data.src);
-                    $('#chapter-image-msg').text("点击更换图片");
+                    let img_src=res.data.thumbnail_url;
+                    console.log(res)
+                   const div = '<div class="">'+
+                        '<div class="layui-upload-drag layui-col-md2" style="display: block; ">'+
+                            '<img class="layui-upload-img" src="'+img_src+'" style="max-width: 100%;height: 300px;">'+
+                            '<input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">'+
+
+                               '<div class="pear-btn-group">  ' +
+                                       '<button type="button" class="pear-btn layui-btn-xs  pear-btn-primary"><i class="layui-icon layui-icon-edit"></i></button>'+
+                                       '<button type="button" class="pear-btn layui-btn-xs pear-btn-danger"><i class="layui-icon layui-icon-delete"></i></button>'+
+                                '</div>'+
+
+                            '<hr>'+
+                            '<div class="layui-progress" lay-filter="img-upload-template-progress">'+
+                                '<div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>'+
+                            '</div>'+
+                        '</div>'+
+                    '</div>';
+                    $("#chapter-img-upload").before(div);
+                    $('#chapter-img-upload>i').addClass('layui-icon-upload');
+                    $('#chapter-img-upload-preview').attr('src', ""); // 图片链接（base64）
+                    element.progress('filter-chapter', '0%'); // 进度条复位
+                    element.progress('img-upload-template-progress', '100%'); // 进度条复位
                     layer.msg(res.msg, {icon: 1});
+                    form.render();
+                    $(".layui-upload-img").on("click",function (){
+                         // 获取图片链接
+                        let img_src =$(this).siblings('input[name="chapterImageUrl"]').val() ;
+                        layer.msg("点击图片");
+                        layer.photos({
+                            photos: {
+                              "title": "{{comic.name}}",
+                              "start": 0,
+                              "data": [
+                                {
+                                  "alt": "{{comic.name}}",
+                                  "pid": 1,
+                                  "src": img_src,
+                                }
+                              ]
+                            },
+                            footer: false // 是否显示底部栏 --- 2.8.16+
+                          });
+                    });
+                    $(".layui-upload-img").on("mouseover",function (){
+                        $(this).children('.layui-btn-container').removeClass('layui-hide');
+                        layer.msg("有有有由于")
+                    })
                 } else {
                     layer.msg(res.msg, {icon: 2});
                 }
@@ -197,13 +245,24 @@
                 }
             }
         });
+
+
+
         laydate.render({
             elem: "#releaseDate"
         })
         form.on('submit(save)', function (data) {
-            console.log(data)
+            let chapterImageUrls =[]
             // 禁用按钮
             data.elem.disabled = true;
+            $(".layui-upload-drag input[name='chapterImageUrl']").each(function (index, item) {
+                console.log(index);
+                console.log(item);
+                chapterImageUrls.push(item.value);
+
+            })
+            data.field.chapterImageUrls=chapterImageUrls;
+            console.log(data)
 
             $.ajax({
                 url: MODULE_PATH,
@@ -222,7 +281,7 @@
                     }
                     data.elem.disabled = false;
                 },
-                error:function (response) {
+                error: function (response) {
                     data.elem.disabled = false;
                 }
             })

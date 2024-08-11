@@ -3,6 +3,7 @@ import datetime
 from flask import Blueprint, abort, render_template, request
 from sqlalchemy import func
 
+from applications import logger
 from applications.common.utils import http
 from applications.common.utils.rights import authorize
 from applications.extensions import db
@@ -68,6 +69,7 @@ def add(comic_id):
 @authorize("admin:chapter:add", log=True)
 def save(comic_id):
     request_json = request.get_json(force=True)
+    logger.info(f"request_json: {request_json}")
     if not request_json:
         return http.fail_api(msg="参数错误")
     comic = Comic.query.filter_by(id=comic_id).first()

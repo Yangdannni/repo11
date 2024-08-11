@@ -54,8 +54,9 @@ def upload_image(image, mime):
         content_type='image/webp'
     )
     thumbnail_url = images.save(thumbnail_file,folder=folder, name=thumbnail_name)
-    file_url =  '/_uploads/photos/'+filename
-    thumbnail_url = '/_uploads/photos/'+thumbnail_url
+    base_path = '/_uploads/images/'
+    file_url =  base_path+filename
+    thumbnail_url = base_path+thumbnail_url
     size = os.path.getsize(images.config.destination + '/' + filename)
 
     photo = Image(org_name =image.filename,
