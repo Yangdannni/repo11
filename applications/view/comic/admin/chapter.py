@@ -87,12 +87,12 @@ def save(comic_id):
              .scalar() or 0
      ) + 1
     name = request_json.get('name')
-    release_date = request_json.get('releaseDate')
+    release_date = datetime.datetime.strptime(release_date, '%Y-%m-%d') if request_json.get('releaseDate') else None
     image_url = request_json.get('imageUrl')
     chapter = Chapter(comic_id=comic_id,
                       name=name,
                       chapter_number=chapter_number,
-                      release_date=datetime.datetime.strptime(release_date, '%Y-%m-%d'),
+                      release_date=release_date,
                       image_url=image_url
                       )
     db.session.add(chapter)

@@ -79,13 +79,13 @@
                            class="layui-input" required>
                 </div>
             </div>
-            <div class="layui-form-item">
+            <!-- <div class="layui-form-item">
                 <label class="layui-form-label">发布日期</label>
                 <div class="layui-input-block">
                     <input type="text" name="releaseDate" id="releaseDate" autocomplete="off"
                            class="layui-input">
-                </div>
-            </div>
+                </div> 
+            </div>-->
             <fieldset class="layui-elem-field">
                 <legend>上传封面</legend>
                 <div class="layui-form-item">
@@ -153,10 +153,10 @@
                     <i class="layui-icon layui-icon-ok"></i>
                     提交
                 </button>
-                <button type="reset" class="pear-btn pear-btn-md pear-btn-sm">
+                <!-- <button type="reset" class="pear-btn pear-btn-md pear-btn-sm">
                     <i class="layui-icon layui-icon-refresh"></i>
                     重置
-                </button>
+                </button>-->
             </div>
         </form>
 
@@ -200,6 +200,7 @@
             , before: function (obj) {
                 // 预读本地文件示例，不支持ie8
                 obj.preview(function (index, file, result) {
+                    $('#cover-img-upload>i').removeClass('layui-icon-upload');
                     $('#cover-img-upload-preview').attr('src', result); // 图片链接（base64）
                 });
                 element.progress('filter-demo', '0%'); // 进度条复位
@@ -209,6 +210,7 @@
                 if (res.success) {
                     $('#cover-image').val(res.data.src);
                     $('#cover-image-msg').text("点击更换封面");
+                    
                     layer.msg(res.msg, {icon: 1});
                 } else {
                     layer.msg(res.msg, {icon: 2});
