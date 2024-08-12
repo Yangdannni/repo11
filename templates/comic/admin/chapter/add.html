@@ -5,10 +5,55 @@
     <title>新增章节</title>
     {% include 'system/common/header.html' %} {% include 'system/common/header.html' %}
     <style>
-        .image-action{
+          @media (max-width: 450px) {
+            .layui-upload-drag img {
+                height: 140px;
+                border: none;
+            }
+            .layui-upload-drag i img {
+                 height: 192px;
+            }
+        }
+
+        @media (min-width: 450px) and (max-width: 1200px) {
+            .layui-upload-drag img {
+                height: 221px;
+                overflow: hidden;
+                border: none;
+            }
+            .layui-upload-drag i img {
+                 height: 173px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .layui-upload-drag img {
+                max-width: 100%;
+                height: 348px;
+                overflow: hidden;
+                border: none;
+            }
+            .layui-upload-drag i img {
+                 height: 300px;
+            }
+        }
+
+    
+        /* 遮罩层样式 */
+        .mask {
             position: absolute;
-            left: 50px;
-            bottom: 60px;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10%;
+            background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
+            display: none; /* 默认隐藏 */
+            padding-top: 10px;
+        }
+
+        /* 当鼠标悬停在 .layui-upload-drag 上时显示遮罩层 */
+        .layui-upload-drag:hover .mask {
+            display: block;
         }
     </style>
 </head>
@@ -21,10 +66,9 @@
 
         <form class="layui-form">
             <div class="layui-form-item">
-                <div class="layui-input-block">
+                <div class="">
                     <input type="text" name="comicId"
-                           placeholder="请输入章节名称"
-                           class="layui-input layui-hide" value="{{ comic.id }}">
+                        class="layui-input layui-hide" value="{{ comic.id }}">
                 </div>
             </div>
             <div class="layui-form-item">
@@ -59,14 +103,13 @@
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
-                        <div class="layui-upload-drag " style="display: block; "
+                        <div class="layui-upload-drag" style="display: block; padding:10px; "
                              id="cover-img-upload">
-                            <i class="layui-icon">
+                            <i class="layui-icon layui-icon-upload">
                                 <img class="layui-upload-img" id="cover-img-upload-preview"
                                      style="max-width: 100%;height: 300px;">
                             </i>
                             <div id="cover-image-msg">点击上传，或将文件拖拽到此处</div>
-                            <div id="ID-upload-demo-text"></div>
                             <hr>
                             <div class="layui-progress layui-progress" lay-showPercent="yes"
                                  lay-filter="filter-demo">
@@ -83,18 +126,23 @@
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
                 <div class="layui-field-box">
-                        <div class="layui-upload-drag layui-col-md2 layui-col-sm3 layui-col-xl2 layui-col-xs3" style="display: block; "
+                        <div class="layui-upload-drag layui-col-md2 layui-col-sm3 layui-col-xs3" style="display: block; padding:10px;"
                              id="chapter-img-upload">
                             <i class="layui-icon layui-icon-upload">
-                                <img class="layui-upload-img" id="chapter-img-upload-preview"
-                                     style="max-width: 100%;height: 300px;">
+                                <img class="layui-upload-img" id="chapter-img-upload-preview">
                             </i>
                             <div id="chapter-image-msg">点击上传，或将文件拖拽到此处</div>
-                            <div id="chapter-upload-demo-text"></div>
                             <hr>
                             <div class="layui-progress layui-progress" lay-showPercent="yes"
                                  lay-filter="filter-chapter">
                                 <div class="layui-progress-bar" lay-percent=""></div>
+                            </div>
+                            <!-- 添加遮罩层 -->
+                            <div class="mask">
+                                <div class="pear-btn-group">
+                                    <button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>
+                                <button type="button" class="pear-btn pear-btn-xs pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>
+                                </div>
                             </div>
                         </div>
                 </div>
@@ -195,13 +243,15 @@
                     let img_src=res.data.thumbnail_url;
                     console.log(res)
                    const div = '<div class="">'+
-                        '<div class="layui-upload-drag layui-col-md2" style="display: block; ">'+
-                            '<img class="layui-upload-img" src="'+img_src+'" style="max-width: 100%;height: 300px;">'+
-                            '<div class="pear-btn-group image-action">  ' +
-                                   '<button type="button" class="pear-btn layui-btn-sm pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
-                                   '<button type="button" class="pear-btn layui-btn-sm pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>'+
-                            '</div>'+
+                        '<div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">'+
                             '<input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">'+
+                            '<img class="layui-upload-img" src="'+img_src+'">'+
+                            '<div class="mask">  ' +
+                                '<div class="pear-btn-group">'+
+                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
+                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>'+
+                                '</div>'+
+                            '</div>'+
                             '<hr>'+
                             '<div class="layui-progress" lay-filter="img-upload-template-progress">'+
                                 '<div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>'+
@@ -233,14 +283,6 @@
                             footer: false // 是否显示底部栏 --- 2.8.16+
                           });
                     });
-                    $(".layui-upload-img").on("mouseover",function (){
-                        //$(this).siblings('.image-action').removeClass('layui-hide');
-                        layer.msg("鼠标移入")
-                    }) ;
-                    $(".layui-upload-drag").on("mouseout",function (){
-                       // $(this).children('.image-action').addClass('layui-hide');
-                        layer.msg("鼠标移除")
-                    })
                 } else {
                     layer.msg(res.msg, {icon: 2});
                 }
