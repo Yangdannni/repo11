@@ -28,7 +28,7 @@ def index(comic_id):
                 'name': chapterItem.name,
                 'chapterNumber': chapterItem.chapter_number,
                 'releaseDate': chapterItem.release_date,
-                'imageUrl': chapterItem.image_url
+                'coverUrl': chapterItem.cover_url
             } for chapterItem in chapters],
             comic={
                 'name': name,

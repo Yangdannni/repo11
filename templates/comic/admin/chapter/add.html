@@ -107,7 +107,7 @@
                 <div class="layui-form-item">
                     <label class="layui-form-label">封面链接</label>
                     <div class="layui-input-block">
-                        <input type="text" id="cover-image" name="imageUrl" lay-verify="imageUrl"
+                        <input type="text" id="cover-image" name="coverUrl" lay-verify="coverUrl"
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
@@ -133,7 +133,7 @@
             </fieldset>
             <fieldset class="layui-elem-field">
                 <legend>章节图片</legend>
-                 <input type="text" name="chapterImageUrls" lay-verify="imageUrl"
+                 <input type="text" name="chapterImageUrls" lay-verify="coverUrl"
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
@@ -340,7 +340,7 @@
                 console.log(item);
                  console.log(item.src,item.alt,item.id);
                 chapterImageUrls.push({
-                    "imageUrl": item.alt,
+                    "coverUrl": item.alt,
                     "imageId": item.id
                 });
 
@@ -378,7 +378,7 @@
                     return '章节名称不能少于6个字符';
                 }
             },
-            imageUrl: function (value, elen) {
+            coverUrl: function (value, elen) {
                 if (value.length < 3) {
                     return '封面必须有';
                 }

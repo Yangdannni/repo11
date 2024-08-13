@@ -113,11 +113,11 @@
                 {title: '章节ID', field: 'chapterNumber', align: 'center',width: 80},
                 {title: '名称', field: 'name', align: 'center', width: 150},
                 {
-                    title: '封面', field: 'imageUrl', align: 'center', width: 120,
+                    title: '封面', field: 'coverUrl', align: 'center', width: 120,
                     templet: function (d) {
                         return '<img class="photo" style="max-width: 100%;\n' +
                             '  height: 100%;\n' +
-                            '  cursor: pointer;" lay-event="imageUrl" src="' + d.imageUrl + '"></i>'
+                            '  cursor: pointer;" lay-event="coverUrl" src="' + d.coverUrl + '"></i>'
                     }
                 },
                 {title: '发布时间', field: 'releaseDate', templet: '#comic-releaseDate', align: 'center', width: 180},
@@ -149,7 +149,7 @@
         })
 
         table.on('tool(table)', function (obj) {
-            if (obj.event === 'imageUrl') {
+            if (obj.event === 'coverUrl') {
                 window.photo(obj)
             } else if (obj.event === 'edit') {
                 window.edit(obj)
@@ -192,11 +192,11 @@
             })
         }
         window.edit = function (obj) {
-            layer.open({
+            parent.parent.layer.open({
                 type: 2,
                 title: '编辑漫画',
                 shade: 0.1,
-                area: ['550px', '550px'],
+                area: ['1000px', '600px'],
                 maxmin: true, // 允许全屏最小化
                 content: MODULE_PATH +"/"+obj.data['id']
             })

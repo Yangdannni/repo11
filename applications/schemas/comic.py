@@ -20,6 +20,6 @@ class ChapterSchema(ma.Schema):
     name = fields.Str()
     chapter_number = fields.Str()
     release_date = fields.DateTime()
-    image_url = fields.Str()
+    cover_url = fields.Str()
     create_at = fields.DateTime()
     update_at = fields.DateTime()

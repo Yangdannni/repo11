@@ -41,7 +41,7 @@ def index(comic_id):
             'name': chapterItem.name,
             'chapterNumber': chapterItem.chapter_number,
             'releaseDate': chapterItem.release_date,
-            'imageUrl': chapterItem.image_url,
+            'coverUrl': chapterItem.cover_url,
             'createdAt': chapterItem.created_at,
             'updatedAt': chapterItem.updated_at,
         } for chapterItem in chapters.items],
@@ -88,12 +88,12 @@ def save(comic_id):
      ) + 1
     name = request_json.get('name')
     release_date = datetime.datetime.strptime(release_date, '%Y-%m-%d') if request_json.get('releaseDate') else None
-    image_url = request_json.get('imageUrl')
+    cover_url = request_json.get('coverUrl')
     chapter = Chapter(comic_id=comic_id,
                       name=name,
                       chapter_number=chapter_number,
                       release_date=release_date,
-                      image_url=image_url
+                      cover_url=cover_url
                       )
     db.session.add(chapter)
     db.session.commit()
@@ -116,7 +116,8 @@ def edit(comic_id, chapter_number):
             'name': chapter.name,
             'chapterNumber': chapter.chapter_number,
             'releaseDate': chapter.release_date,
-            'imageUrl': chapter.image_url
+            'coverUrl': chapter.cover_url,
+            'chapterImageUrls': chapter.chapter_cover_urls
         },
         comic={
             'name': comic.name,
@@ -140,7 +141,7 @@ def update(comic_id, chapter_number):
         return http.fail_api(msg="您不是漫画作者，无法修改章节"), 403
     chapter.name = request_json.get('name')
     chapter.release_date = datetime.datetime.strptime(request_json.get('releaseDate'), '%Y-%m-%d %H:%M:%S')
-    chapter.image_url = request_json.get('imageUrl')
+    chapter.cover_url = request_json.get('coverUrl')
     db.session.commit()
     return http.success_api(msg="修改成功")
 

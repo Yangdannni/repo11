@@ -23,7 +23,8 @@ class Chapter(db.Model):
     name = db.Column(db.String(255), comment='章节名称')
     chapter_number = db.Column(db.Integer, comment='章节编号')
     release_date = db.Column(db.DateTime, comment='发布日期')
-    image_url = db.Column(db.String(255), comment='章节封面')
+    cover_url = db.Column(db.String(255), comment='章节封面')
+    imager_urls = db.Column(db.String(1024), comment='章节图片')
     created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
     updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now, comment='更新时间')
 
