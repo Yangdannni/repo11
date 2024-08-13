@@ -49,6 +49,7 @@
             background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
             display: none; /* 默认隐藏 */
             padding-top: 10px;
+             padding-bottom: 5px;
         }
         .msg-box {
             position: absolute;
@@ -272,7 +273,7 @@
                    const div = '<div class="">'+
                         '<div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">'+
                             '<input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">'+
-                            '<img class="layui-upload-img" src="'+img_src+'">'+
+                            '<img class="layui-upload-img chapter-upload-image" src="'+img_src+'" alt="'+res.data.url+'" id='+res.data.id+'>'+
                             '<div class="mask">  ' +
                                 '<div class="pear-btn-group">'+
                                    '<button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
@@ -292,9 +293,11 @@
                     element.progress('img-upload-template-progress', '100%'); // 进度条复位
                     layer.msg(res.msg, {icon: 1});
                     form.render();
-                    $(".layui-upload-img").on("click",function (){
+                    $(".chapter-upload-image").on("click",function (){
                          // 获取图片链接
-                        let img_src =$(this).siblings('input[name="chapterImageUrl"]').val() ;
+                        let img_src =$(this).attr('alt') ;
+                        let src =$(this).attr('alt') ;
+                        let pid =$(this).attr('id') ;
                         layer.photos({
                             photos: {
                               "title": "{{comic.name}}",
@@ -302,7 +305,7 @@
                               "data": [
                                 {
                                   "alt": "{{comic.name}}",
-                                  "pid": 1,
+                                  "pid": pid,
                                   "src": img_src,
                                 }
                               ]
@@ -332,10 +335,14 @@
             let chapterImageUrls =[]
             // 禁用按钮
             data.elem.disabled = true;
-            $(".layui-upload-drag input[name='chapterImageUrl']").each(function (index, item) {
+            $(".layui-upload-drag .chapter-upload-image").each(function (index, item) {
                 console.log(index);
                 console.log(item);
-                chapterImageUrls.push(item.value);
+                 console.log(item.src,item.alt,item.id);
+                chapterImageUrls.push({
+                    "imageUrl": item.alt,
+                    "imageId": item.id
+                });
 
             })
             data.field.chapterImageUrls=chapterImageUrls;
