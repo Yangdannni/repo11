@@ -31,11 +31,13 @@
             .layui-upload-drag img {
                 max-width: 100%;
                 height: 300px;
+                min-width: 200px;
                 overflow: hidden;
                 border: none;
             }
             .layui-upload-drag i img {
                  height: 300px;
+                 min-width: 200px;
             }
         }
 
@@ -55,7 +57,7 @@
         .msg-box {
             position: absolute;
             bottom: 50px;
-            display: display; /* 默认隐藏 */
+            display: block; /* 默认隐藏 */
             padding-top: 10px;
         }
 
@@ -134,9 +136,8 @@
             </fieldset>
             <fieldset class="layui-elem-field">
                 <legend>章节图片</legend>
-                 <input type="text" name="chapterImageUrls" lay-verify="coverUrl"
+                 <input type="text" name="imageUrls" lay-verify="imageUrls"
                                autocomplete="off"
-                               placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
                 <div class="layui-field-box" >
                         <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
@@ -191,11 +192,61 @@
         const element = layui.element;
         const $ = layui.jquery;
         form.val("form",{
-            "name":"{{comic.name}}",
+            "name":"{{chapter.name}}",
             "comicId":"{{comic.id}}",
             "coverUrl":"{{chapter.coverUrl}}"
         })
-        window.chapterImageUrls = ["{{chapter.chapterImageUrls}}"]
+        const coverUrl = '{{chapter.coverUrl}}';
+        if (coverUrl.length > 3){
+            $('#cover-img-upload>i').removeClass('layui-icon-upload');
+            $("#cover-img-upload-preview").attr("src",coverUrl);
+            $("#cover-img-upload-preview").attr("alt",coverUrl);
+            $("#cover-image-msg").text("点击更换封面");
+        }
+        let  imageUrls = {{ chapter.imageUrls | safe}};
+        window.imageUrls = imageUrls;
+        console.log(window.imageUrls);
+        if(imageUrls.length > 0){
+            $.each(imageUrls,function (index,item) {
+                const div = '<div class="">'+
+                        '<div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">'+
+                            '<input type="text" name="chapterImageUrl" value="'+item.imageUrl+'" class="layui-hide" lay-verify="chapterImageUrl">'+
+                            '<img class="layui-upload-img chapter-upload-image" src="'+item.imageUrl+'" alt="'+item.imageUrl+'" id="'+item.imageId+'">'+
+                            '<div class="mask">  ' +
+                                '<div class="pear-btn-group">'+
+                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
+                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>'+
+                                '</div>'+
+                            '</div>'+
+                            '<hr>'+
+                            '<div class="layui-progress" lay-filter="img-upload-template-progress">'+
+                                '<div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>'+
+                            '</div>'+
+                        '</div>'+
+                    '</div>';
+                    $("#chapter-img-upload").before(div);
+            })
+        }
+        $(".chapter-upload-image").on("click",function (){
+             // 获取图片链接
+            let img_src =$(this).attr('alt') ;
+            let src =$(this).attr('alt') ;
+            let pid =$(this).attr('id') ;
+            layer.photos({
+                photos: {
+                  "title": "{{comic.name}}",
+                  "start": 0,
+                  "data": [
+                    {
+                      "alt": "{{comic.name}}",
+                      "pid": pid,
+                      "src": img_src,
+                    }
+                  ]
+                },
+                footer: false // 是否显示底部栏 --- 2.8.16+
+              });
+        });
         form.on('radio(cover-image-radio)', function (data) {
             var elem = data.elem; // 获得 radio 原始 DOM 对象
             var checked = elem.checked; // 获得 radio 选中状态
@@ -299,26 +350,6 @@
                     element.progress('img-upload-template-progress', '100%'); // 进度条复位
                     layer.msg(res.msg, {icon: 1});
                     form.render();
-                    $(".chapter-upload-image").on("click",function (){
-                         // 获取图片链接
-                        let img_src =$(this).attr('alt') ;
-                        let src =$(this).attr('alt') ;
-                        let pid =$(this).attr('id') ;
-                        layer.photos({
-                            photos: {
-                              "title": "{{comic.name}}",
-                              "start": 0,
-                              "data": [
-                                {
-                                  "alt": "{{comic.name}}",
-                                  "pid": pid,
-                                  "src": img_src,
-                                }
-                              ]
-                            },
-                            footer: false // 是否显示底部栏 --- 2.8.16+
-                          });
-                    });
                 } else {
                     layer.msg(res.msg, {icon: 2});
                 }
@@ -336,20 +367,20 @@
             elem: "#releaseDate"
         })
         form.on('submit(save)', function (data) {
-            let chapterImageUrls =[]
+            let imageUrls =[]
             // 禁用按钮
             data.elem.disabled = true;
             $(".layui-upload-drag .chapter-upload-image").each(function (index, item) {
                 console.log(index);
                 console.log(item);
                  console.log(item.src,item.alt,item.id);
-                chapterImageUrls.push({
-                    "coverUrl": item.alt,
+                imageUrls.push({
+                    "imageUrl": item.alt,
                     "imageId": item.id
                 });
 
             })
-            data.field.chapterImageUrls=chapterImageUrls;
+            data.field.imageUrls=imageUrls;
             console.log(data)
 
             $.ajax({

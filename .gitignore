@@ -130,3 +130,4 @@ flask_session
 instance
 logs/*
 jupyter_client
+static/images/*

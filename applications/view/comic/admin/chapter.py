@@ -1,4 +1,5 @@
 import datetime
+import json
 
 from flask import Blueprint, abort, render_template, request
 from sqlalchemy import func
@@ -87,13 +88,16 @@ def save(comic_id):
              .scalar() or 0
      ) + 1
     name = request_json.get('name')
-    release_date = datetime.datetime.strptime(release_date, '%Y-%m-%d') if request_json.get('releaseDate') else None
+    release_date = request_json.get('releaseDate')
+    image_urls = request_json.get('imageUrls')
+    release_date = datetime.datetime.strptime(release_date, '%Y-%m-%d') if release_date else None
     cover_url = request_json.get('coverUrl')
     chapter = Chapter(comic_id=comic_id,
                       name=name,
                       chapter_number=chapter_number,
                       release_date=release_date,
-                      cover_url=cover_url
+                      cover_url=cover_url,
+                      image_urls=json.dumps(image_urls)
                       )
     db.session.add(chapter)
     db.session.commit()
@@ -116,8 +120,8 @@ def edit(comic_id, chapter_number):
             'name': chapter.name,
             'chapterNumber': chapter.chapter_number,
             'releaseDate': chapter.release_date,
-            'coverUrl': chapter.cover_url,
-            'chapterImageUrls': chapter.chapter_cover_urls
+            'coverUrl': chapter.cover_url or "",
+            'imageUrls': json.loads(chapter.image_urls) if chapter.image_urls else []
         },
         comic={
             'name': comic.name,
@@ -139,8 +143,13 @@ def update(comic_id, chapter_number):
     user_id = current_user.id
     if comic.author_id != user_id:
         return http.fail_api(msg="您不是漫画作者，无法修改章节"), 403
+    release_date = request_json.get('releaseDate')
+    imager_urls = request_json.get('imageUrls')
+    if imager_urls:
+        chapter.image_urls = json.dumps(imager_urls)
+
+    chapter.release_date = datetime.datetime.strptime(release_date, '%Y-%m-%d %H:%M:%S') if release_date else None
     chapter.name = request_json.get('name')
-    chapter.release_date = datetime.datetime.strptime(request_json.get('releaseDate'), '%Y-%m-%d %H:%M:%S')
     chapter.cover_url = request_json.get('coverUrl')
     db.session.commit()
     return http.success_api(msg="修改成功")

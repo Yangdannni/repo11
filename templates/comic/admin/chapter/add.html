@@ -133,7 +133,7 @@
             </fieldset>
             <fieldset class="layui-elem-field">
                 <legend>章节图片</legend>
-                 <input type="text" name="chapterImageUrls" lay-verify="coverUrl"
+                 <input type="text" name="imageUrls" lay-verify="imageUrls"
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
@@ -332,20 +332,20 @@
             elem: "#releaseDate"
         })
         form.on('submit(save)', function (data) {
-            let chapterImageUrls =[]
+            let imageUrls =[]
             // 禁用按钮
             data.elem.disabled = true;
             $(".layui-upload-drag .chapter-upload-image").each(function (index, item) {
                 console.log(index);
                 console.log(item);
                  console.log(item.src,item.alt,item.id);
-                chapterImageUrls.push({
-                    "coverUrl": item.alt,
+                imageUrls.push({
+                    "imageUrl": item.alt,
                     "imageId": item.id
                 });
 
             })
-            data.field.chapterImageUrls=chapterImageUrls;
+            data.field.imageUrls=imageUrls;
             console.log(data)
 
             $.ajax({

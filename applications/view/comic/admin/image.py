@@ -63,7 +63,7 @@ def upload_image(image, mime):
                   filename=filename,
                   md5=md5_str,
                   url=file_url,
-                  thumbnail_url=file_url,
+                  thumbnail_url=thumbnail_url,
                   is_local=1,
                   mime=mime,
                   size=size)
