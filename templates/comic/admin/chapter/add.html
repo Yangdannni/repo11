@@ -11,7 +11,7 @@
                 border: none;
             }
             .layui-upload-drag i img {
-                 height: 192px;
+                 height: 140px;
             }
         }
 
@@ -22,14 +22,14 @@
                 border: none;
             }
             .layui-upload-drag i img {
-                 height: 173px;
+                 height: 221px;
             }
         }
 
         @media (min-width: 1200px) {
             .layui-upload-drag img {
                 max-width: 100%;
-                height: 348px;
+                height: 300px;
                 overflow: hidden;
                 border: none;
             }
@@ -48,6 +48,12 @@
             height: 10%;
             background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
             display: none; /* 默认隐藏 */
+            padding-top: 10px;
+        }
+        .msg-box {
+            position: absolute;
+            bottom: 50px;
+            display: display; /* 默认隐藏 */
             padding-top: 10px;
         }
 
@@ -98,11 +104,16 @@
                     </div>
                 </div>
                 <div class="layui-form-item">
+                    <label class="layui-form-label">封面链接</label>
                     <div class="layui-input-block">
                         <input type="text" id="cover-image" name="imageUrl" lay-verify="imageUrl"
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
+                   </div>
+                </div>
+                <div class="">
+                    <div class="">
                         <div class="layui-upload-drag" style="display: block; padding:10px; "
                              id="cover-img-upload">
                             <i class="layui-icon layui-icon-upload">
@@ -126,12 +137,12 @@
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
                 <div class="layui-field-box">
-                        <div class="layui-upload-drag layui-col-md2 layui-col-sm3 layui-col-xs3" style="display: block; padding:10px;"
+                        <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
                              id="chapter-img-upload">
                             <i class="layui-icon layui-icon-upload">
                                 <img class="layui-upload-img" id="chapter-img-upload-preview">
                             </i>
-                            <div id="chapter-image-msg">点击上传，或将文件拖拽到此处</div>
+                            <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
                             <hr>
                             <div class="layui-progress layui-progress" lay-showPercent="yes"
                                  lay-filter="filter-chapter">
@@ -228,17 +239,31 @@
         upload.render({
             elem: '#chapter-img-upload'
             , url: "{{ url_for('images.upload') }}"
-            , auto: true
+            , auto: false
             , exts: 'jpg|png|gif|bmp|jpeg'
             , size: 20000
-            , before: function (obj) {
-                // 预读本地文件示例，不支持ie8
-                /** obj.preview(function (index, file, result) {
-                    $('#chapter-img-upload>i').removeClass('layui-icon-upload');
-                    $('#chapter-img-upload-preview').attr('src', result); // 图片链接（base64）
+            , choose: function (obj) {
+                obj.preview(function(index,file,result){
+                    // 校验图片宽高
+                    var img = new Image();
+                    img.src = URL.createObjectURL(file);
+                    img.onload = function () {
+                        const width = this.width;
+                        const height = this.height;
+                        console.log('图片尺寸:', width, 'x', height);
+                        if (width === 630 || width === 640 || width === 720 || width === 1200 || width ===1280 || width === 1400) {
+                            obj.upload(index, file);
+                             return;
+                        }
+                         $('#chapter-img-upload-preview').addClass('layui-gray');
+                        layer.open({
+                            title:"错误信息",
+                            content:'图片尺寸: '+width+ 'x'+ height+"不符合要求",
+                            icon:2
+                        });
+                    };
                 });
-                element.progress('filter-chapter', '0%'); // 进度条复位
-                layer.msg('上传中', {icon: 16, time: 0}); **/
+                
             }
             , done: function (res) {
                 if (res.success) {
@@ -352,6 +377,10 @@
                 }
             }
         });
+        
+       
+
     })
+
 </script>
 </html>
