@@ -57,19 +57,28 @@
 
         .label-tag {
             position: absolute;
-            top: 30%;
-            {#right: -20%;#}
+            top: 10px;
             background-color: #99cd95;
             color: white;
-            {#padding: 0 10px 0 10px;#}
-            transform: rotate(45deg); /* 倾斜45度 */
-            transform-origin: right center; /* 设置旋转的原点 */
+            /* transform: rotate(45deg); 倾斜45度 */
+             /* transform-origin: right center; /* 设置旋转的原点 */
             white-space: nowrap; /* 防止内容换行 */
             overflow: hidden; /* 隐藏超出标签的内容 */
             text-align: center;
             text-overflow: ellipsis; /* 当内容超出时显示省略号 */
-            width: 100%;
+            padding: 5px 10px 5px 10px;
+            /** width: 100%; */
         }
+        .chapter-name{
+            position: absolute;
+            bottom: 10px;
+            right: 5px;
+            background-color: rgb(0,0,0,0.6);
+            color: #FFFFFF;
+            width: 100%;
+            text-align: center;
+        }
+
     </style>
 </head>
 <body class="pear-container">
@@ -80,22 +89,14 @@
             <div class="layui-col-xs4 layui-col-md2 layui-col-sm3" style="max-height: 100%">
                 <div class="layui-card">
                     <div class="layui-card-body" style="overflow: hidden">
-                        <div class="layui-row">
-                            <a href="{{ url_for('comics.chapter.show',comic_id=chapter.comicId,chapter_number=chapter.id) }}">
+                        <div class="layui-row image-with-label" style="overflow: hidden;">
+                            <a style="display: block" href="{{ url_for('comics.chapter.show',comic_id=chapter.comicId,chapter_number=chapter.id) }}">
                                 <img src="{{ chapter.coverUrl }}"
                                      width="100%">
-
+                                 <div class="chapter-name">{{ chapter.name }}</div>
                             </a>
                             <div class="label-tag">第{{ chapter.chapterNumber }}话</div>
                         </div>
-
-                        <div class="layui-card-footer">
-
-                            <ul>
-                                <li>{{ chapter.name }}</li>
-                            </ul>
-                        </div>
-
                     </div>
                 </div>
             </div>
