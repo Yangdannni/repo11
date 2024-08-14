@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>动漫后台管理</title>
-    {% include 'system/common/header.html' %} {% include 'system/common/header.html' %}
+    {% include 'system/common/header.html' %}
 </head>
 <body class="pear-container">
 <div class="layui-card">
@@ -233,6 +233,13 @@
                                 time: 1000
                             })
                         }
+                    } 
+                    ,error:function(res){
+                        layer.close(loading);
+                        layer.msg("删除失败", {
+                                icon: 2,
+                                time: 1000
+                        });
                     }
                 })
             })
