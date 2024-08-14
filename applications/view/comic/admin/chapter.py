@@ -5,6 +5,7 @@ from flask import Blueprint, abort, render_template, request
 from sqlalchemy import func
 
 from applications import logger
+from applications.common import curd
 from applications.common.utils import http
 from applications.common.utils.rights import authorize
 from applications.extensions import db
@@ -160,4 +161,8 @@ def delete(comic_id, chapter_number):
     chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
     if chapter is None:
         abort(404)
-
+    r = curd.delete_one_by_id(Chapter,chapter.id)
+    if r is None:
+        return http.fail_api(msg="删除失败")
+    return http.success_api(msg="删除成功")
+    
