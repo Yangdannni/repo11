@@ -189,6 +189,9 @@
                 maxmin: true, // 允许全屏最小化
                 area: ['1000px', '600px'],
                 content: "{{url_for('admin.comics.chapter.add',comic_id=comic.id)}}"
+                ,end:function(){
+                   window.refresh();
+                }
             })
         }
         window.edit = function (obj) {
@@ -199,6 +202,9 @@
                 area: ['1000px', '600px'],
                 maxmin: true, // 允许全屏最小化
                 content: MODULE_PATH +"/"+obj.data['id']
+                ,end:function(){
+                   window.refresh();
+                }
             })
         }
         window.remove = function (obj) {

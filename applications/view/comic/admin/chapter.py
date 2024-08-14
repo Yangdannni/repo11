@@ -138,7 +138,6 @@ def update(comic_id, chapter_number):
     comic = Comic.query.filter_by(id=comic_id).first()
     chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
     if chapter is None or comic is None:
-        abort(404)
         return http.fail_api(msg="章节不存在")
     user_id = current_user.id
     if comic.author_id != user_id:

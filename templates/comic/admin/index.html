@@ -177,21 +177,27 @@
             table.reload('table')
         }
         window.add = function () {
-            layer.open({
+             parent.layer.open({
                 type: 2,
                 title: '新增漫画',
                 shade: 0.1,
                 area: ['550px', '550px'],
                 content: MODULE_PATH + 'add'
+                ,end:function(){
+                   window.refresh();
+                }
             })
         }
         window.edit = function (obj) {
-            layer.open({
+            parent.layer.open({
                 type: 2,
                 title: '编辑漫画',
                 shade: 0.1,
                 area: ['550px', '550px'],
                 content: MODULE_PATH +obj.data['id']
+                ,end:function(){
+                   window.refresh();
+                }
             })
         }
         window.remove = function (obj) {
@@ -230,6 +236,9 @@
                 title: '章节管理',
                 url: '/admin/comics/' +obj.data.id+'/chapters',
                 close: true
+                ,end:function(){
+                   window.refresh();
+                }
             })
 
         }
