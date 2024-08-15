@@ -106,14 +106,52 @@
         });
 
 
+        const imageUrls = {{ chapter.imageUrls | safe }};
+        const imageUrlsLength = imageUrls===undefined ? 0:imageUrls.length;
         flow.load({
             elem: '#content', // 流加载容器
-            done: function (page, next) { // 执行下一页的回调
+            isLazyimg:true,
+            done: function (page, next) {
+                console.log(imageUrls);
+                console.log("page: " ,page);
+                let nextChapterId = {{ chapter.nextChapterId }}
+                if (imageUrlsLength > 0){
+                    let divs = [];
+                    let index = page;
+                    for (let i = 0; i < 3; i++) {
+                        index =  (page-1)*3 + i;
+                        console.log("index:",index);
+                        if(index >= imageUrlsLength){
+                            break;
+                        }
+                        const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
+                                                <img id="`+imageUrls[index ].imageId+ `" lay-src="`+imageUrls[index].imageUrl + `" width="100%" >
+                                        </div>`;
+                        console.log((imageUrls[index].imageId));
+                        divs.push(div);
+                    }
+                    if (index == imageUrlsLength){
+                        if (chapterId >= total) {
+                            layer.msg("已经是最后一页",{icon: 5});
+                            next(divs.join(''),index < imageUrlsLength );
+                            return;
+                        }
+                        window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}?page=1&limit=12";
+                    }
+                    next(divs.join(''), index < imageUrlsLength);
+                }else {
+                    getNext(page,nextChapterId,next)
+                }
+
+            }
+        });
+        function getNext(page,nextChapterId ,next){
+             // 执行下一页的回调
                 $.get(MODULE_PATH + "?page=" + page + "&limit=12", function (response, status) {
                     console.log(response);
                     if (response.code === 0) {
                         let divs = [];
-                        let nextChapterId = {{ chapter.nextChapterId }}
+
                         $.each(response.data, function (index, data) {
                             const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
                                                 <img src="/comics/images/`+data.chapterId +"/"+ data.md5 + `" width="100%" >
@@ -138,8 +176,7 @@
                         layer.msg("加载失败!");
                     }
                 });
-            }
-        });
+        }
 
     });
 

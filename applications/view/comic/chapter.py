@@ -40,7 +40,8 @@ def index(comic_id):
 @authorize("comic:chapter:show")
 def show(comic_id, chapter_number):
     comic_name = comic.name if (comic := get_comic(comic_id)) else None
-    chapter_name = chapter.name if (chapter := Chapter.query.filter_by(chapter_number=chapter_number).first()) else None
+    chapter = Chapter.query.filter_by(comic_id=comic_id,chapter_number=chapter_number).first()
+    chapter_name = chapter.name if chapter else None
     last_chapter_number, next_chapter_number, count = get_chapter_navigation(comic_id, chapter_number)
     if comic is None or chapter is None:
         abort(404)
@@ -53,6 +54,7 @@ def show(comic_id, chapter_number):
             "chapterName": chapter_name,
             "nextChapterId": next_chapter_number,
             "lastChapterId": last_chapter_number,
+            "imageUrls": chapter.image_urls,
             "total": count
         })
 
