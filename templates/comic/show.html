@@ -168,7 +168,7 @@
 
                          let isNext = page < response.count / response.limit +1;
                          if (!isNext) {
-                            if (chapterId >= total) {
+                            if (chapterId >= nextChapterId) {
                                 layer.msg("已经是最后一页",{icon: 5});
                                 next(divs.join(''),isNext );
                                 return;
