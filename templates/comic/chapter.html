@@ -9,24 +9,35 @@
     <style>
         @media (max-width: 450px) {
             .layui-card-body .layui-row, img {
-                height: 140px;
+                /* height: 140px;*/
                 border: none;
+            }
+            .layui-card-body{
+                height: 140px;
+                overflow: hidden;
             }
         }
 
         @media (min-width: 450px) and (max-width: 1200px) {
             .layui-card-body .layui-row, img {
-                height: 221px;
+               /* height: 221px; */
                 overflow: hidden;
                 border: none;
+            }
+            .layui-card-body{
+                height: 221px;
+                overflow: hidden;
             }
         }
 
         @media (min-width: 1200px) {
             .layui-card-body .layui-row, img {
-                height: 233.74px;
                 overflow: hidden;
                 border: none;
+            }
+            .layui-card-body{
+                height: 233.74px;
+                overflow: hidden;
             }
         }
 
@@ -52,7 +63,7 @@
             .label-tag {
                 font-size: 2vw;
             }
-
+            
         }
 
         .label-tag {
@@ -71,7 +82,7 @@
         }
         .chapter-name{
             position: absolute;
-            bottom: 10px;
+            bottom: 0;
             right: 5px;
             background-color: rgb(0,0,0,0.6);
             color: #FFFFFF;

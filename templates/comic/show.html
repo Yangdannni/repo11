@@ -173,7 +173,7 @@
                                 next(divs.join(''),isNext );
                                 return;
                             }
-                             window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}?page=1&limit=12";
+                             window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}";
                          }
                         next(divs.join(''),isNext ); // 此处假设总页数为 10
                     } else {
