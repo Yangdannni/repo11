@@ -39,6 +39,7 @@
         const util = layui.util;
         const chapterId = {{ chapter.chapterId }};
         const total = {{ chapter.total }};
+        let nextChapterId = {{ chapter.nextChapterId }};
         util.fixbar({
             bars: [{ // 定义可显示的 bar 列表信息 -- v2.8.0 新增
                 type: 'lastPage',
@@ -89,7 +90,7 @@
                     }
                 }
                 if (type === 'nextPage') {
-                    if (chapterId >= total) {
+                    if (chapterId >= nextChapterId) {
                         layer.msg("已经是最后一页",{icon: 5});
                         {#console.log($("li[lay-type='lastPage']").text("上一页"))#}
                     } else {
@@ -114,7 +115,6 @@
             done: function (page, next) {
                 console.log(imageUrls);
                 console.log("page: " ,page);
-                let nextChapterId = {{ chapter.nextChapterId }}
                 if (imageUrlsLength > 0){
                     let divs = [];
                     let index = page;
@@ -130,11 +130,15 @@
                         console.log((imageUrls[index].imageId));
                         divs.push(div);
                     }
-                    if (index == imageUrlsLength){
-                        if (chapterId >= total) {
-                            layer.msg("已经是最后一页",{icon: 5});
-                            next(divs.join(''),index < imageUrlsLength );
+                    if (index >= imageUrlsLength){
+                        if (divs.length > 0) {
+                            next(divs.join(''),true );
                             return;
+                        }
+                        if (chapterId >= nextChapterId) {
+                                layer.msg("已经是最后一页",{icon: 5});
+                                next(divs.join(''),false );
+                                return;
                         }
                         window.location.href = "{{ url_for('comics.chapter.show' ,comic_id=chapter.comicId,chapter_number=chapter.nextChapterId ) }}?page=1&limit=12";
                     }
