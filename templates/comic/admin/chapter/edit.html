@@ -401,6 +401,7 @@
                 });
                 const index = layer.confirm('确定要更换吗？', {icon: 3}, function () {
                     $("#input-" + imageId).trigger('click');
+                    layer.close(index);
                 }, function () {
                     layer.msg('取消更改');
                 });
