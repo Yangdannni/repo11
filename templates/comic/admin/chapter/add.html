@@ -5,13 +5,14 @@
     <title>新增章节</title>
     {% include 'system/common/header.html' %}
     <style>
-          @media (max-width: 450px) {
+        @media (max-width: 450px) {
             .layui-upload-drag img {
                 height: 140px;
                 border: none;
             }
+
             .layui-upload-drag i img {
-                 height: 140px;
+                height: 140px;
             }
         }
 
@@ -21,8 +22,9 @@
                 overflow: hidden;
                 border: none;
             }
+
             .layui-upload-drag i img {
-                 height: 221px;
+                height: 221px;
             }
         }
 
@@ -33,12 +35,13 @@
                 overflow: hidden;
                 border: none;
             }
+
             .layui-upload-drag i img {
-                 height: 300px;
+                height: 300px;
             }
         }
 
-    
+
         /* 遮罩层样式 */
         .mask {
             position: absolute;
@@ -49,12 +52,13 @@
             background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
             display: none; /* 默认隐藏 */
             padding-top: 10px;
-             padding-bottom: 5px;
+            padding-bottom: 5px;
         }
+
         .msg-box {
             position: absolute;
             bottom: 50px;
-            display: display; /* 默认隐藏 */
+            display: block; /* 默认隐藏 */
             padding-top: 10px;
         }
 
@@ -75,7 +79,7 @@
             <div class="layui-form-item">
                 <div class="">
                     <input type="text" name="comicId"
-                        class="layui-input layui-hide" value="{{ comic.id }}">
+                           class="layui-input layui-hide" value="{{ comic.id }}">
                 </div>
             </div>
             <div class="layui-form-item">
@@ -98,9 +102,9 @@
                 <div class="layui-form-item">
                     <label class="layui-form-label">封面</label>
                     <div class="layui-input-block">
-                        <input type="radio" name="cover-image-radio" value="1" checked
+                        <input type="radio" name="coverImageRadio" value="1" checked
                                lay-filter="cover-image-radio" title="上传图片">
-                        <input type="radio" name="cover-image-radio" value="2" lay-filter="cover-image-radio"
+                        <input type="radio" name="coverImageRadio" value="2" lay-filter="cover-image-radio"
                                title="链接">
                     </div>
                 </div>
@@ -109,9 +113,10 @@
                     <div class="layui-input-block">
                         <input type="text" id="cover-image" name="coverUrl" lay-verify="coverUrl"
                                autocomplete="off"
+                               value=""
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
-                   </div>
+                    </div>
                 </div>
                 <div class="">
                     <div class="">
@@ -133,30 +138,23 @@
             </fieldset>
             <fieldset class="layui-elem-field">
                 <legend>章节图片</legend>
-                 <input type="text" name="imageUrls" lay-verify="imageUrls"
-                               autocomplete="off"
-                               placeholder="请输入封面图片链接"
-                               class="layui-input layui-hide">
+                <input type="text" name="imageUrls" lay-verify="imageUrls"
+                       autocomplete="off"
+                       placeholder="请输入封面图片链接"
+                       class="layui-input layui-hide">
                 <div class="layui-field-box">
-                        <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
-                             id="chapter-img-upload">
-                            <i class="layui-icon layui-icon-upload">
-                                <img class="layui-upload-img" id="chapter-img-upload-preview">
-                            </i>
-                            <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
-                            <hr>
-                            <div class="layui-progress layui-progress" lay-showPercent="yes"
-                                 lay-filter="filter-chapter">
-                                <div class="layui-progress-bar" lay-percent=""></div>
-                            </div>
-                            <!-- 添加遮罩层 -->
-                            <div class="mask">
-                                <div class="pear-btn-group">
-                                    <button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>
-                                <button type="button" class="pear-btn pear-btn-xs pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>
-                                </div>
-                            </div>
+                    <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
+                         id="chapter-img-upload">
+                        <i class="layui-icon layui-icon-upload">
+                            <img class="layui-upload-img" id="chapter-img-upload-preview">
+                        </i>
+                        <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
+                        <hr>
+                        <div class="layui-progress layui-progress" lay-showPercent="yes"
+                             lay-filter="chapter-img-upload-progress">
+                            <div class="layui-progress-bar" lay-percent=""></div>
                         </div>
+                    </div>
                 </div>
             </fieldset>
             <div class="layui-form-item">
@@ -182,13 +180,74 @@
 {% include 'system/common/footer.html' %}
 <script>
     const MODULE_PATH = "{{ url_for('admin.comics.chapter.save', comic_id=comic.id) }}";
-    layui.use(['form', 'layer', 'jquery', 'laydate', 'upload'], function () {
+    layui.use(['form', 'layer', 'jquery', 'laydate', 'upload', 'util'], function () {
         const form = layui.form;
         const laydate = layui.laydate;
         const layer = layui.layer;
         const upload = layui.upload;
         const element = layui.element;
         const $ = layui.jquery;
+        const util = layui.util;
+        window.uploadImage = function (selector, url, successFunc) {
+            // console.log("selector:", selector)
+            const progress_selector = selector.replace("#", "") + "-progress"
+            const editUpload = upload.render({
+                elem: selector
+                , url: url
+                , auto: false
+                , exts: 'jpg|png|gif|bmp|jpeg'
+                , size: 20000
+                , choose: function (obj) {
+                    obj.preview(function (index, file, result) {
+                        // console.log(result);
+                        window.checkImage(file, function () {
+                            // console.log("校验通过: ", index)
+                            obj.upload(index, file);
+                        })
+                    });
+                }
+                , done: function (response) {
+                    if (response.success) {
+                        // console.log(response);
+                        successFunc(response);
+                    } else {
+                        element.progress(progress_selector, '0%'); // 进度条复位
+                        layer.msg(response.msg, {icon: 2});
+                    }
+                },
+                // 进度条
+                progress: function (n, elem, e) {
+                    element.progress(progress_selector, n + '%'); // 可配合 layui 进度条元素使用
+                    if (n === 100) {
+                        layer.msg('上传完毕', {icon: 1});
+                    }
+                }
+            });
+        }
+        // 加载图片预览
+        window.loadPhotos = function () {
+            $(".chapter-upload-image").on("click", function () {
+                // 获取图片链接
+                let img_src = $(this).attr('alt');
+                let src = $(this).attr('src');
+                let pid = $(this).attr('id');
+                layer.photos({
+                    photos: {
+                        "title": "{{comic.name}}",
+                        "start": 0,
+                        "data": [
+                            {
+                                "alt": "{{comic.name}}",
+                                "pid": pid,
+                                "src": img_src,
+                            }
+                        ]
+                    },
+                    footer: false // 是否显示底部栏 --- 2.8.16+
+                });
+            });
+        }
+
         form.on('radio(cover-image-radio)', function (data) {
             var elem = data.elem; // 获得 radio 原始 DOM 对象
             var checked = elem.checked; // 获得 radio 选中状态
@@ -202,6 +261,10 @@
                 $('#cover-image').removeClass('layui-hide');
             }
         });
+
+
+        // 加载
+        window.loadPhotos();
 
         upload.render({
             elem: '#cover-img-upload'
@@ -222,7 +285,7 @@
                 if (res.success) {
                     $('#cover-image').val(res.data.src);
                     $('#cover-image-msg').text("点击更换封面");
-                    
+
                     layer.msg(res.msg, {icon: 1});
                 } else {
                     layer.msg(res.msg, {icon: 2});
@@ -236,118 +299,114 @@
                 }
             }
         });
+
         // 章节图片上传
-        upload.render({
-            elem: '#chapter-img-upload'
-            , url: "{{ url_for('images.upload') }}"
-            , auto: false
-            , exts: 'jpg|png|gif|bmp|jpeg'
-            , size: 20000
-            , choose: function (obj) {
-                obj.preview(function(index,file,result){
-                    // 校验图片宽高
-                    var img = new Image();
-                    img.src = URL.createObjectURL(file);
-                    img.onload = function () {
-                        const width = this.width;
-                        const height = this.height;
-                        console.log('图片尺寸:', width, 'x', height);
-                        if (width === 630 || width === 640 || width === 720 || width === 1200 || width ===1280 || width === 1400) {
-                            obj.upload(index, file);
-                             return;
-                        }
-                         $('#chapter-img-upload-preview').addClass('layui-gray');
-                        layer.open({
-                            title:"错误信息",
-                            content:'图片尺寸: '+width+ 'x'+ height+"不符合要求",
-                            icon:2
-                        });
-                    };
-                });
-                
-            }
-            , done: function (res) {
-                if (res.success) {
-                    let img_src=res.data.thumbnail_url;
-                    console.log(res)
-                   const div = '<div class="">'+
-                        '<div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">'+
-                            '<input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">'+
-                            '<img class="layui-upload-img chapter-upload-image" src="'+img_src+'" alt="'+res.data.url+'" id='+res.data.id+'>'+
-                            '<div class="mask">  ' +
-                                '<div class="pear-btn-group">'+
-                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-primary"><i class="pear-icon pear-icon-edit"></i>更换</button>'+
-                                   '<button type="button" class="pear-btn pear-btn-xs pear-btn-danger"><i class="pear-icon pear-icon-delete"></i>删除</button>'+
-                                '</div>'+
-                            '</div>'+
-                            '<hr>'+
-                            '<div class="layui-progress" lay-filter="img-upload-template-progress">'+
-                                '<div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>'+
-                            '</div>'+
-                        '</div>'+
-                    '</div>';
-                    $("#chapter-img-upload").before(div);
-                    $('#chapter-img-upload>i').addClass('layui-icon-upload');
-                    $('#chapter-img-upload-preview').attr('src', ""); // 图片链接（base64）
-                    element.progress('filter-chapter', '0%'); // 进度条复位
-                    element.progress('img-upload-template-progress', '100%'); // 进度条复位
-                    layer.msg(res.msg, {icon: 1});
-                    form.render();
-                    $(".chapter-upload-image").on("click",function (){
-                         // 获取图片链接
-                        let img_src =$(this).attr('alt') ;
-                        let src =$(this).attr('alt') ;
-                        let pid =$(this).attr('id') ;
-                        layer.photos({
-                            photos: {
-                              "title": "{{comic.name}}",
-                              "start": 0,
-                              "data": [
-                                {
-                                  "alt": "{{comic.name}}",
-                                  "pid": pid,
-                                  "src": img_src,
-                                }
-                              ]
-                            },
-                            footer: false // 是否显示底部栏 --- 2.8.16+
-                          });
-                    });
-                } else {
-                    layer.msg(res.msg, {icon: 2});
-                }
-            },
-            // 进度条
-            progress: function (n, elem, e) {
-                element.progress('filter-chapter', n + '%'); // 可配合 layui 进度条元素使用
-                if (n === 100) {
-                    layer.msg('上传完毕', {icon: 1});
-                }
-            }
+        window.uploadImage("#chapter-img-upload", "{{ url_for('images.upload') }}", function (response) {
+            let img_src = response.data.thumbnail_url;
+            let img_alt = response.data.url;
+            let img_id = response.data.id;
+            // // console.log(response)
+            const div = `<div class="">
+                        <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">
+                            <input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">
+                            <img class="layui-upload-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">
+                            <div class="mask">
+                                <div class="pear-btn-group">
+                                   <button type="button" class="pear-btn pear-btn-xs pear-btn-primary" lay-on="changeImage" img-id="` + img_id + `" id="changeImage-` + img_id + `"><i class="pear-icon pear-icon-edit"></i>更换</button>
+                                   <button type="button" class="pear-btn pear-btn-xs pear-btn-danger" lay-on="deleteImage" img-id="` + img_id + `" id="deleteImage-` + img_id + `"><i class="pear-icon pear-icon-delete"></i>删除</button>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="layui-progress" lay-filter="img-upload-template-progress">
+                                <div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>
+                            </div>
+                        </div>
+                    </div>`;
+            $("#chapter-img-upload").before(div);
+            $('#chapter-img-upload>i').addClass('layui-icon-upload');
+            $('#chapter-img-upload-preview').attr('src', ""); // 图片链接（base64）
+            element.progress('chapter-img-upload-progress', '0%'); // 进度条复位
+            element.progress('img-upload-template-progress', '100%'); // 进度条复位
+            // layer.msg(response.msg, {icon: 1});
+            form.render();
+            window.loadPhotos();
         });
 
+
+        // 遮罩上的删除按钮
+        util.on("lay-on", {
+            changeImage: function () {
+                // console.log(this);
+                const imageId = $(this).attr("img-id");
+                const input = `<input type="file" name="file" id="input-` + imageId + `" class="layui-hide">`
+                $(this).after(input);
+                const url = "{{ url_for('images.upload') }}/" + imageId;
+                const index = layer.confirm('确定要更换吗？', {icon: 3},
+                    function () {
+                        $("#input-" + imageId).trigger('click');
+                    }, function () {
+                        layer.msg('取消更改');
+                    });
+                window.uploadImage("#input-" + imageId, url, function (response) {
+                    let img_src = response.data.thumbnail_url;
+                    let img_alt = response.data.url;
+                    let img_id = response.data.id;
+                    // // console.log("img_id",img_id);
+                    $("#" + imageId).attr("src", img_src);
+                    $("#" + imageId).attr("alt", img_alt);
+                    form.render();
+                    window.loadPhotos();
+                    layer.close(index);
+                });
+            },
+            deleteImage: function () {
+                const imagId = $(this).attr("img-id");
+                // console.log("imagId", imagId)
+                const index = layer.confirm('确定要删除吗？删除后不可恢复！', {icon: 3}, function () {
+                    $.ajax({
+                        url: "/images/" + imagId,
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        type: 'delete',
+                        success: function (result) {
+                            if (result.success) {
+                                layer.msg(result.msg, {icon: 1, time: 1000}, function () {
+                                    $("#" + imagId).parent(".layui-upload-drag").remove();
+                                })
+                            } else {
+                                layer.msg(result.msg, {icon: 2, time: 1000})
+                            }
+                        },
+                        error: function (response) {
+                            layer.msg("删除失败！", {icon: 2, time: 1000})
+                        }
+                    })
+                }, function () {
+                    layer.msg('取消更改');
+                });
+            }
+        });
 
 
         laydate.render({
             elem: "#releaseDate"
         })
         form.on('submit(save)', function (data) {
-            let imageUrls =[]
+            let imageUrls = []
             // 禁用按钮
             data.elem.disabled = true;
             $(".layui-upload-drag .chapter-upload-image").each(function (index, item) {
-                console.log(index);
-                console.log(item);
-                 console.log(item.src,item.alt,item.id);
+                // console.log(index);
+                // console.log(item);
+                // console.log(item.src, item.alt, item.id);
                 imageUrls.push({
                     "imageUrl": item.alt,
                     "imageId": item.id
                 });
 
             })
-            data.field.imageUrls=imageUrls;
-            console.log(data)
-
+            data.field.imageUrls = imageUrls;
+            // console.log(data);
             $.ajax({
                 url: MODULE_PATH,
                 data: JSON.stringify(data.field),
@@ -373,18 +432,54 @@
         // 自定义验证规则
         form.verify({
             name: function (value, elem) {
-                if (value.length < 6) {
-                    return '章节名称不能少于6个字符';
+                // console.log(value);
+                if (value.length < 1) {
+                    return '章节名称不能少于1个字符';
                 }
             },
-            coverUrl: function (value, elen) {
+            coverUrl: function (value, elem) {
+                const coverImageRadio = $('input[name="coverImageRadio"]:checked').val();
                 if (value.length < 3) {
-                    return '封面必须有';
+                    // console.log(coverImageRadio)
+                    if (coverImageRadio === "1") {
+                        layer.msg("封面必须上传", {icon: 2, timeout: 1000});
+                        return '封面必须上传';
+                    } else {
+                        layer.msg("请输入链接", {icon: 2, timeout: 1000});
+                        return '请输入链接';
+                    }
                 }
             }
         });
-        
-       
+
+
+        window.checkImage = function (file, successfunc) {
+            if (file == null) {
+                layer.open({
+                    title: "错误信息",
+                    content: "未选择图片",
+                    icon: 2
+                });
+            }
+            // 校验图片宽高
+            var img = new Image();
+            img.src = URL.createObjectURL(file);
+            img.onload = function () {
+                const width = this.width;
+                const height = this.height;
+                // console.log('图片尺寸:', width, 'x', height);
+                if (width === 630 || width === 640 || width === 720 || width === 1200 || width === 1280 || width === 1400) {
+                    successfunc()
+                    return;
+                }
+                layer.open({
+                    title: "错误信息",
+                    content: '图片尺寸: ' + width + 'x' + height + "不符合要求",
+                    icon: 2
+                });
+            };
+        }
+
 
     })
 
