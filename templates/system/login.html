@@ -80,7 +80,14 @@
                     btn.stop(function () {
                         if (result.success) {
                             popup.success(result.msg, function () {
-                                location.href = "{{ url_for('index.index') }}";
+                                const redirect_url = result.data?.redirect_url
+                                console.log(redirect_url);
+                                if (redirect_url!==undefined){
+                                    location.href = redirect_url;
+                                }else {
+                                     location.href = "{{ url_for('index.index') }}";
+                                }
+
                             })
                         } else {
                             popup.failure(result.msg, function () {

@@ -1,9 +1,10 @@
 from flask import Blueprint, session, redirect, url_for, render_template, request, current_app
 from flask_login import current_user, login_user, login_required, logout_user
 
+from applications import logger
 from applications.common import admin as index_curd
 from applications.common.admin_log import login_log
-from applications.common.utils.http import fail_api, success_api
+from applications.common.utils.http import fail_api, success_api, table_api
 from applications.models import User
 
 bp = Blueprint('passport', __name__, url_prefix='/passport')
@@ -21,7 +22,7 @@ def get_captcha():
 @bp.get('/login')
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('system.index'))
+        return redirect(url_for('index.index'))
     systemName = current_app.config.get("SYSTEM_NAME")
     return render_template('system/login.html', systemName=systemName)
 
@@ -74,8 +75,8 @@ def login_post():
         # for role in current_user.role.all():
         #     roles.append(role.id)
         # session['role'] = [roles]
-
-        return success_api(msg="登录成功")
+        redirect_url = request.args.get("next")
+        return table_api(msg="登录成功", data={"redirect_url":redirect_url})
     login_log(request, uid=user.id, is_access=False)
     return fail_api(msg="用户名或密码错误")
 
