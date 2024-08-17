@@ -105,9 +105,10 @@
                 }
             }
         });
-
-
-        const imageUrls = {{ chapter.imageUrls | safe }};
+        let imageUrls = [] ;
+        {%  if chapter.imageUrls %}
+            imageUrls = {{chapter.imageUrls | safe}} ;
+        {% endif %}
         const imageUrlsLength = imageUrls===undefined ? 0:imageUrls.length;
         flow.load({
             elem: '#content', // 流加载容器
