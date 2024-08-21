@@ -130,8 +130,8 @@ powerdata = [
         parent_id=61,
         icon="layui-icon layui-icon layui-icon-note",
         sort=0,
-        create_time=datetime.datetime(2024, 8, 8, 11, 57, 7, 383530),
-        update_time=datetime.datetime(2024, 8, 21, 13, 2, 17, 380713),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -144,8 +144,8 @@ powerdata = [
         parent_id=61,
         icon="layui-icon layui-icon-edit",
         sort=3,
-        create_time=datetime.datetime(2024, 8, 21, 11, 16, 37, 934872),
-        update_time=datetime.datetime(2024, 8, 21, 11, 16, 37, 934872),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -158,8 +158,8 @@ powerdata = [
         parent_id=61,
         icon="layui-icon layui-icon-delete",
         sort=4,
-        create_time=datetime.datetime(2024, 8, 21, 11, 17, 24, 677754),
-        update_time=datetime.datetime(2024, 8, 21, 11, 17, 41, 373910),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -172,8 +172,8 @@ powerdata = [
         parent_id=60,
         icon="layui-icon layui-icon layui-icon layui-icon layui-icon-component",
         sort=2,
-        create_time=datetime.datetime(2024, 8, 21, 11, 29, 2, 203171),
-        update_time=datetime.datetime(2024, 8, 21, 13, 1, 56, 281485),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -186,8 +186,8 @@ powerdata = [
         parent_id=74,
         icon="layui-icon layui-icon layui-icon layui-icon layui-icon-add-circle",
         sort=0,
-        create_time=datetime.datetime(2024, 8, 21, 11, 30, 19, 737587),
-        update_time=datetime.datetime(2024, 8, 21, 13, 2, 52, 553386),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -200,8 +200,8 @@ powerdata = [
         parent_id=74,
         icon="layui-icon layui-icon-edit",
         sort=1,
-        create_time=datetime.datetime(2024, 8, 21, 11, 30, 20, 247640),
-        update_time=datetime.datetime(2024, 8, 21, 11, 31, 14, 17713),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     ),
     Power(
@@ -214,8 +214,8 @@ powerdata = [
         parent_id=74,
         icon="layui-icon layui-icon-delete",
         sort=3,
-        create_time=datetime.datetime(2024, 8, 21, 12, 1, 43, 543752),
-        update_time=datetime.datetime(2024, 8, 21, 12, 1, 43, 543752),
+        create_time=now_time,
+        update_time=now_time,
         enable=True
     )
 ]
