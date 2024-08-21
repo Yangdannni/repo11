@@ -23,7 +23,7 @@ def get():
 
 
 @bp.post("/")
-@authorize("system:image:add", log=True)
+@authorize("admin:image:add", log=True)
 def upload():
     if 'file' in request.files:
         file = request.files['file']
@@ -46,7 +46,7 @@ def upload():
 
 
 @bp.post("/<int:image_id>")
-@authorize("system:image:edit", log=True)
+@authorize("admin:image:edit", log=True)
 def edit(image_id):
     if 'file' in request.files:
         file = request.files['file']
@@ -85,7 +85,7 @@ def edit(image_id):
 
 
 @bp.delete("/<int:image_id>")
-@authorize("system:image:delete", log=True)
+@authorize("admin:image:delete", log=True)
 def delete(image_id):
     image = image_upload.delete_image_by_id(image_id)
     return http.success_api(msg="删除成功")

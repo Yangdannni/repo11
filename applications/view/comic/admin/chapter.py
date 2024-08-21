@@ -79,7 +79,7 @@ def save(comic_id):
         return http.fail_api(msg="漫画不存在")
     user_id = current_user.id
     if comic.author_id != user_id:
-        return http.fail_api(msg="您不是漫画作者，无法添加章节"), 403
+        return http.fail_api(msg="您不是漫画作者，无法添加章节")
 
     # 获取当前最大的章节号
     chapter_number = (

@@ -13,6 +13,7 @@
                     <label class="layui-form-label">名称</label>
                     <div class="layui-input-block">
                         <input type="text" name="name" autocomplete="off" placeholder="请输入名称"
+                               lay-verify="required|name" lay-reqText="名称不能为空"
                                class="layui-input" required>
                     </div>
                 </div>
@@ -47,15 +48,16 @@
                 <div class="layui-form-item">
                     <label class="layui-form-label">封面</label>
                     <div class="layui-input-block">
-                        <input type="radio" name="conver-image-radio" value="1" checked
-                               lay-filter="conver-image-radio" title="上传图片">
-                        <input type="radio" name="conver-image-radio" value="2" lay-filter="conver-image-radio"
+                        <input type="radio" name="coverImageRadio" value="1" checked
+                               lay-filter="cover-image-radio" title="上传图片">
+                        <input type="radio" name="coverImageRadio" value="2" lay-filter="cover-image-radio"
                                title="链接">
                     </div>
                 </div>
                 <div class="layui-form-item">
                     <div class="layui-input-block">
-                        <input type="text" id="cover-image" name="coverImage" lay-verify="title"
+                        <input type="text" id="cover-image" name="coverImage" lay-verify="required|coverImage"
+                               lay-reqtext="封面图片不能为空"
                                autocomplete="off"
                                placeholder="请输入封面图片链接"
                                class="layui-input layui-hide">
@@ -80,7 +82,7 @@
     </div>
     <div class="bottom">
         <div class="button-container">
-            <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
+            <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" id="comic-save" lay-submit=""
                     lay-filter="comic-save">
                 <i class="layui-icon layui-icon-ok"></i>
                 提交
@@ -95,13 +97,14 @@
 </body>
 {% include 'system/common/footer.html' %}
 <script>
-    layui.use(['form', 'jquery', 'laydate'], function () {
+    layui.use(['form', 'jquery', 'laydate', 'button'], function () {
         const form = layui.form
         const $ = layui.jquery
         const laydate = layui.laydate
         const upload = layui.upload;
         const element = layui.element;
-        form.on('radio(conver-image-radio)', function (data) {
+        const button = layui.button;
+        form.on('radio(cover-image-radio)', function (data) {
             var elem = data.elem; // 获得 radio 原始 DOM 对象
             var checked = elem.checked; // 获得 radio 选中状态
             var value = elem.value; // 获得 radio 值
@@ -126,6 +129,8 @@
             "status": {{comic.status|default(0,true)}}
         })
         form.on('submit(comic-save)', function (data) {
+            let loader = layer.load();
+            let btn = button.load({elem: '#comic-save'});
             $.ajax({
                 url: '{{url_for('admin.comics.update',id=comic.id)}}',
                 data: JSON.stringify(data.field),
@@ -133,6 +138,7 @@
                 contentType: 'application/json',
                 type: 'patch',
                 success: function (result) {
+                    layer.close(loader);
                     if (result.success) {
                         layer.msg(result.msg, {icon: 1, time: 1000}, function () {
                             parent.layer.close(parent.layer.getFrameIndex(window.name))//关闭当前页
@@ -140,6 +146,10 @@
                     } else {
                         layer.msg(result.msg, {icon: 2, time: 1000})
                     }
+                }
+                , error: function (result) {
+                    layer.close(loader);
+                    layer.msg(result.msg, {icon: 2, time: 1000})
                 }
             })
             return false
@@ -174,6 +184,26 @@
                 element.progress('filter-demo', n + '%'); // 可配合 layui 进度条元素使用
                 if (n === 100) {
                     layer.msg('上传完毕', {icon: 1});
+                }
+            }
+        });
+        form.verify({
+            name: function (value, elem) {
+                if (value.length < 1) {
+                    return '漫画名称不能为空';
+                }
+            }
+            , coverImage: function (value, elem) {
+                const coverImageRadio = $('input[name="coverImageRadio"]:checked').val();
+                if (value.length < 3) {
+                    console.log(coverImageRadio)
+                    if (coverImageRadio === "1") {
+                        layer.msg("封面必须上传", {icon: 2, timeout: 1000});
+                        return '封面必须上传';
+                    } else {
+                        layer.msg("请输入链接", {icon: 2, timeout: 1000});
+                        return '请输入链接';
+                    }
                 }
             }
         });
