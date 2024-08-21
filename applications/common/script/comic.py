@@ -217,6 +217,62 @@ powerdata = [
         create_time=now_time,
         update_time=now_time,
         enable=True
+    ),
+    Power(
+        id=78,
+        name="图片管理",
+        type="2",
+        code="admin:image:index",
+        url="",
+        open_type="",
+        parent_id=60,
+        icon="layui-icon layui-icon-app",
+        sort=3,
+        create_time=now_time,
+        update_time=now_time,
+        enable=1
+    ),
+    Power(
+        id=79,
+        name="新增图片",
+        type="2",
+        code="admin:image:add",
+        url="",
+        open_type="",
+        parent_id=78,
+        icon="layui-icon layui-icon-add-1",
+        sort=2,
+        create_time=now_time,
+        update_time=now_time,
+        enable=1
+    ),
+    Power(
+        id=80,
+        name="编辑图片",
+        type="2",
+        code="admin:image:edit",
+        url="",
+        open_type="",
+        parent_id=78,
+        icon="layui-icon layui-icon-edit",
+        sort=3,
+        create_time=now_time,
+        update_time=now_time,
+        enable=1
+    ),
+    Power(
+        id=81,
+        name="删除图片",
+        type="2",
+        code="admin:image:delete",
+        url="",
+        open_type="",
+        parent_id=78,
+        icon="layui-icon layui-icon-delete",
+        sort=3,
+        create_time=now_time,
+        update_time=now_time,
+        enable=1
     )
 ]
 
