@@ -51,7 +51,7 @@
 
 {# 表格操作 #}
 <script type="text/html" id="user-toolbar">
-    {% if authorize("admin:comic:add") %}
+    {% if authorize("admin:chapter:add") %}
         <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
             <i class="pear-icon pear-icon-add"></i>
             新增
@@ -65,12 +65,12 @@
 {# 用户修改操作 #}
 <script type="text/html" id="user-bar">
 
-    {% if authorize("admin:comic:edit") %}
+    {% if authorize("admin:chapter:edit") %}
         <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit"><i class="pear-icon pear-icon-edit">
             编辑</i>
         </button>
     {% endif %}
-    {% if authorize("admin:comic:remove") %}
+    {% if authorize("admin:chapter:delete") %}
         <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
                 class="pear-icon pear-icon-ashbin"> 删除</i>
         </button>

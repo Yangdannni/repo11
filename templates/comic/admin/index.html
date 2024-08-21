@@ -64,12 +64,12 @@
             编辑</i>
         </button>
     {% endif %}
-      {% if authorize("comic:chapter:add") %}
+      {% if authorize("admin:chapter:add") %}
         <button class="pear-btn pear-btn-warming pear-btn-sm" lay-event="add-chapter"><i class="pear-icon pear-icon-add">
             章节编辑</i>
         </button>
     {% endif %}
-    {% if authorize("admin:comic:remove") %}
+    {% if authorize("admin:comic:delete") %}
         <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
                 class="pear-icon pear-icon-ashbin"> 删除</i>
         </button>
