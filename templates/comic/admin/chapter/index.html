@@ -76,7 +76,7 @@
             }
 
             .chapter-drag i img {
-               /** height: 221px; **/
+                /** height: 221px; **/
             }
         }
 
@@ -89,7 +89,7 @@
             }
 
             .chapter-drag i img {
-               /** height: 300px; */
+                /** height: 300px; */
             }
         }
     </style>
@@ -164,15 +164,19 @@
 </script>
 {# 用户修改操作 #}
 <script type="text/html" id="operate-bar">
-
+    {% if authorize("admin:chapter:index") %}
+        <button class="pear-btn pear-btn-success pear-btn-sm" lay-event="show">
+            <i class="layui-icon layui-icon-eye"> 预览</i>
+        </button>
+    {% endif %}
     {% if authorize("admin:chapter:edit") %}
-        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit"><i class="pear-icon pear-icon-edit">
-            编辑</i>
+        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit">
+            <i class="pear-icon pear-icon-edit"> 编辑</i>
         </button>
     {% endif %}
     {% if authorize("admin:chapter:delete") %}
-        <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
-                class="pear-icon pear-icon-ashbin"> 删除</i>
+        <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove">
+            <i class="pear-icon pear-icon-ashbin"> 删除</i>
         </button>
     {% endif %}
 </script>
@@ -224,7 +228,7 @@
                     }
                 },
                 {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
-                {title: '操作', toolbar: '#operate-bar', align: 'center', width: 300, fixed: 'right'}
+                {title: '操作', toolbar: '#operate-bar', align: 'center', width: 300 }
             ]
         ]
 
@@ -255,6 +259,8 @@
         table.on('tool(table)', function (obj) {
             if (obj.event === 'coverUrl') {
                 window.photo(obj)
+            } else if (obj.event === 'show') {
+                window.show(obj)
             } else if (obj.event === 'edit') {
                 window.edit(obj)
             } else if (obj.event === 'remove') {
@@ -308,10 +314,10 @@
             // 菜单栏渲染
             dtree.on('node(\'chapter-tree\')', function (obj) {
                 console.log(obj);
-                 let field = form.val('query-form') /*用户账号查询*/
-                 field.chapterNumber = obj.param.nodeId
-                 window.refresh(field);
-                 $.get(MODULE_PATH + "?chapterNumber=" + obj.param.nodeId, function (datas, status) {
+                let field = form.val('query-form') /*用户账号查询*/
+                field.chapterNumber = obj.param.nodeId
+                window.refresh(field);
+                $.get(MODULE_PATH + "?chapterNumber=" + obj.param.nodeId, function (datas, status) {
                     console.log(datas);
                     console.log(status);
                     console.log(datas.data.chapters);
@@ -349,6 +355,26 @@
 
         window.refresh = function (param) {
             table.reload('table', {where: param});
+        }
+        window.show = function (obj) {
+            console.log(obj.data);
+            const chapterName = obj.data.name;
+            let divs = [];
+            $.each(JSON.parse(obj.data.imageUrls), function (index, item) {
+                const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
+                                    <img id="` + item.imageId + `" src="` + item.imageUrl + `" width="100%" >
+                            </div>`;
+                divs.push(div);
+            })
+            parent.layer.open({
+                type: 1,
+                area: ['400px', '600px'],
+                resize: true,
+                shadeClose: true,
+                maxmin: true,
+                title: chapterName,
+                content: divs.join("")
+            });
         }
         window.add = function () {
             parent.layer.open({
