@@ -18,8 +18,7 @@ bp = Blueprint('chapter', __name__, url_prefix='')
 @bp.get("/<int:comic_id>/chapters")
 @authorize("admin:chapter:index")
 def index(comic_id):
-    filters = []
-    filters.append(Chapter.comic_id == comic_id)
+    filters = [Chapter.comic_id == comic_id]
     name = request.args.get('name')
     chapter_number = request.args.get('chapterNumber')
     if name:
@@ -44,6 +43,7 @@ def index(comic_id):
             'chapterNumber': chapterItem.chapter_number,
             'releaseDate': chapterItem.release_date,
             'coverUrl': chapterItem.cover_url,
+            'imageUrls': chapterItem.image_urls,
             'createdAt': chapterItem.created_at,
             'updatedAt': chapterItem.updated_at,
         } for chapterItem in chapters.items],
@@ -83,11 +83,11 @@ def save(comic_id):
 
     # 获取当前最大的章节号
     chapter_number = (
-             Chapter.query
-             .with_entities(func.max(Chapter.chapter_number))
-             .filter_by(comic_id=comic_id)
-             .scalar() or 0
-     ) + 1
+                             Chapter.query
+                             .with_entities(func.max(Chapter.chapter_number))
+                             .filter_by(comic_id=comic_id)
+                             .scalar() or 0
+                     ) + 1
     name = request_json.get('name')
     release_date = request_json.get('releaseDate')
     image_urls = request_json.get('imageUrls')
@@ -130,6 +130,7 @@ def edit(comic_id, chapter_number):
         }
     )
 
+
 @bp.patch("/<int:comic_id>/chapters/<int:chapter_number>")
 @authorize("admin:chapter:edit", log=True)
 def update(comic_id, chapter_number):
@@ -161,8 +162,24 @@ def delete(comic_id, chapter_number):
     chapter = Chapter.query.filter_by(comic_id=comic_id, chapter_number=chapter_number).first()
     if chapter is None:
         abort(404)
-    r = curd.delete_one_by_id(Chapter,chapter.id)
+    r = curd.delete_one_by_id(Chapter, chapter.id)
     if r is None:
         return http.fail_api(msg="删除失败")
     return http.success_api(msg="删除成功")
-    
+
+
+@bp.get("/<int:comic_id>/chapters/tree")
+@authorize("admin:chapter:index")
+def tree(comic_id):
+    comic = Comic.query.filter_by(id=comic_id).first()
+    chapters = Chapter.query.filter_by(comic_id=comic_id).all()
+    if chapters is None or comic is None:
+        abort(404)
+    return {
+        "status": {"code": 200, "message": "默认"},
+        "data": [{
+            "name": chapter.name,
+            "chapterNumber": chapter.chapter_number,
+            "imageUrls": json.loads(chapter.image_urls) if chapter.image_urls else []
+        } for chapter in chapters]
+    }

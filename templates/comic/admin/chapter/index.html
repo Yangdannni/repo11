@@ -4,6 +4,95 @@
     <meta charset="UTF-8">
     <title>动漫后台管理</title>
     {% include 'system/common/header.html' %}
+    <style>
+        .chapter-main {
+            width: calc(100% - 312px);
+            float: right;
+        }
+
+        .chapter-left {
+            width: 300px;
+            float: left;
+        }
+
+        .chapter-collasped.chapter-main {
+            width: 100%;
+        }
+
+        .chapter-collasped.chapter-left {
+            width: 0px;
+        }
+
+        .chapter-collasped.chapter-left .chapter-group {
+            display: none;
+        }
+
+        .chapter-tree {
+            width: 100%;
+            height: -webkit-calc(100vh - 247px);
+            height: -moz-calc(100vh - 247px);
+            height: calc(100vh - 247px);
+            margin-top: 20px;
+        }
+
+        .chapter-laySimple-item-this {
+            background-color: transparent !important;
+        }
+
+        .chapter-nav-div:hover {
+            background-color: transparent !important;
+        }
+
+        .layui-table-testcss .layui-table-header,
+        .layui-table-testcss thead tr {
+            background-color: #F8FCF9;
+            color: #16BAAA;
+        }
+
+        ul > li {
+            text-align: left;
+        }
+
+        .layui-form-testcss > div {
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 450px) {
+            .chapter-drag img {
+                /** height: 140px; **/
+                border: none;
+            }
+
+            .chapter-drag i img {
+                /** height: 140px; **/
+            }
+        }
+
+        @media (min-width: 450px) and (max-width: 1200px) {
+            .chapter-drag img {
+                /** height: 221px; **/
+                overflow: hidden;
+                border: none;
+            }
+
+            .chapter-drag i img {
+               /** height: 221px; **/
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .chapter-drag img {
+                max-width: 100%;
+                /**height: 300px;*/
+                overflow: hidden;
+                border: none;
+            }
+
+            .chapter-drag i img {
+               /** height: 300px; */
+            }
+        }
+    </style>
 </head>
 <body class="pear-container">
 <div class="layui-card">
@@ -36,8 +125,19 @@
         </form>
     </div>
 </div>
+
+<div class="chapter-left chapter-collasped">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="pear-btn pear-btn-primary chapter-group" style="width: 100%"> 全部章节</div>
+            <div style="overflow: auto">
+                <ul id="chapter-tree" class="chapter-tree" data-id="0"></ul>
+            </div>
+        </div>
+    </div>
+</div>
 {# 漫画表格 #}
-<div class="user-main user-collasped">
+<div class="chapter-main chapter-collasped">
     <div class="layui-card">
         <div class="layui-card-body">
             <table id="table" lay-filter="table"></table>
@@ -63,7 +163,7 @@
     </button>
 </script>
 {# 用户修改操作 #}
-<script type="text/html" id="user-bar">
+<script type="text/html" id="operate-bar">
 
     {% if authorize("admin:chapter:edit") %}
         <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit"><i class="pear-icon pear-icon-edit">
@@ -76,6 +176,7 @@
         </button>
     {% endif %}
 </script>
+
 
 {% raw %}
     <script type="text/html" id="user-enable">
@@ -102,15 +203,17 @@
 {% endraw %}
 
 <script>
-    layui.use(['table', 'form', 'jquery', 'layer'], function () {
+
+    layui.use(['table', 'form', 'jquery', 'layer', 'dtree'], function () {
         const table = layui.table;
         const $ = layui.jquery
         const form = layui.form;
         const layer = layui.layer;
+        const dtree = layui.dtree;
         const MODULE_PATH = "{{ url_for('admin.comics.chapter.index',comic_id=comic.id) }}"
         let cols = [
             [
-                {title: '章节ID', field: 'chapterNumber', align: 'center',width: 80},
+                {title: '章节ID', field: 'chapterNumber', align: 'center', width: 80},
                 {title: '名称', field: 'name', align: 'center', width: 150},
                 {
                     title: '封面', field: 'coverUrl', align: 'center', width: 120,
@@ -120,42 +223,43 @@
                             '  cursor: pointer;" lay-event="coverUrl" src="' + d.coverUrl + '"></i>'
                     }
                 },
-                {title: '发布时间', field: 'releaseDate', templet: '#comic-releaseDate', align: 'center', width: 180},
                 {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
-                {title: '更新时间', field: 'updatedAt', templet: '#comic-updateTime', align: 'center', width: 180},
-                {title: '操作', toolbar: '#user-bar', align: 'center', width: 300 , fixed: 'right'}
+                {title: '操作', toolbar: '#operate-bar', align: 'center', width: 300, fixed: 'right'}
             ]
         ]
 
         // 渲染表格数据
-        table.render({
-            elem: '#table',
-            url: MODULE_PATH,
-            page: true,
-            cols: cols,
-            skin: 'line',
-            height: 'full-148',
-            toolbar: '#user-toolbar', /*工具栏*/
-            parseData: function (res) {
-                return {
-                    "code": res.code,
-                    "msg": res.msg,
-                    "count":res.count,
-                    "data": res.data.chapters
-                };
-            },
-            text: {none: '暂无漫画信息'},
-            defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
-        })
+        window.tableRender = function () {
+            table.render({
+                elem: '#table',
+                url: MODULE_PATH,
+                page: true,
+                cols: cols,
+                skin: 'line',
+                height: 'full-148',
+                toolbar: '#user-toolbar', /*工具栏*/
+                parseData: function (res) {
+                    return {
+                        "code": res.code,
+                        "msg": res.msg,
+                        "count": res.count,
+                        "data": res.data.chapters
+                    };
+                },
+                text: {none: '暂无漫画信息'},
+                defaultToolbar: [{layEvent: 'refresh', icon: 'layui-icon-refresh'}, 'filter', 'print', 'exports'] /*默认工具栏*/
+            })
+        }
+        window.tableRender();
 
         table.on('tool(table)', function (obj) {
             if (obj.event === 'coverUrl') {
                 window.photo(obj)
             } else if (obj.event === 'edit') {
                 window.edit(obj)
-            }else if (obj.event === 'remove') {
+            } else if (obj.event === 'remove') {
                 window.remove(obj)
-            }else if (obj.event === 'add-chapter') {
+            } else if (obj.event === 'add-chapter') {
                 window.addChapter(obj)
             }
         });
@@ -167,30 +271,95 @@
             } else if (obj.event === 'batchRemove') {
                 window.batchRemove(obj)
             } else if (obj.event === 'collasped') {
-                $('.user-left').toggleClass('user-collasped')
-                $('.user-main').toggleClass('user-collasped')
+                window.tableRender();
+                $('.chapter-left').toggleClass('chapter-collasped')
+                $('.chapter-main').toggleClass('chapter-collasped')
                 table.resize()
             }
         })
 
-         form.on('submit(btn-query)', function (data) {
-              table.reload('table', { where: data.field })
-              return false
-         })
+        form.on('submit(btn-query)', function (data) {
+            table.reload('table', {where: data.field})
+            return false
+        })
 
-        window.refresh = function () {
-            table.reload('table')
+        let data = [];
+        $.get("{{ url_for('admin.comics.chapter.tree',comic_id=comic.id) }}", function (datas, status) {
+            console.log(datas);
+            if (status === 'success') {
+                const chapters = datas.data;
+                for (let i = 0; i < chapters.length; i++) {
+                    data.push({
+                        id: chapters[i].chapterNumber,
+                        parentId: 0,
+                        title: chapters[i].name,
+                        imageUrls: chapters[i].imageUrls
+                    })
+                }
+            }
+            dtree.render({
+                elem: '#chapter-tree',
+                dataFormat: 'list',
+                line: true,
+                data: data,
+                skin: 'laySimple',
+                icon: '-1',
+            });
+            // 菜单栏渲染
+            dtree.on('node(\'chapter-tree\')', function (obj) {
+                console.log(obj);
+                 let field = form.val('query-form') /*用户账号查询*/
+                 field.chapterNumber = obj.param.nodeId
+                 window.refresh(field);
+                 $.get(MODULE_PATH + "?chapterNumber=" + obj.param.nodeId, function (datas, status) {
+                    console.log(datas);
+                    console.log(status);
+                    console.log(datas.data.chapters);
+                    if (status === 'success') {
+                        const chapters = datas.data.chapters;
+                        const comic = datas.data["comic"];
+                        if (chapters.length > 0) {
+                            $(".layui-table-column").remove();
+                            $.each(chapters, function (index, item) {
+                                console.log(item);
+                                let imageUrls = JSON.parse(item.imageUrls);
+                                const dStart = `<div class="">
+                                                        <div class="chapter-drag layui-col-md2" style="padding:10px;">`;
+                                const dEnd = `</div>
+                                                    </div>`;
+                                let div = [];
+                                $.each(imageUrls, function (index, item) {
+                                    console.log(item)
+                                    const img_src = item.imageUrl;
+                                    const img_alt = item.imageUrl;
+                                    const img_id = item.imageId;
+                                    const divTemp = `<img class="chapter-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">
+                                                        `;
+                                    div.push(divTemp);
+                                })
+                                $(".layui-table-body").append(dStart);
+                                $(".layui-table-body").append(div.join(""));
+                                $(".layui-table-body").append(dEnd);
+                            })
+                        }
+                    }
+                }, 'json');
+            })
+        })
+
+        window.refresh = function (param) {
+            table.reload('table', {where: param});
         }
         window.add = function () {
-             parent.layer.open({
+            parent.layer.open({
                 type: 2,
                 title: '新增漫画章节',
                 shade: 0.1,
                 maxmin: true, // 允许全屏最小化
                 area: ['1000px', '600px'],
                 content: "{{url_for('admin.comics.chapter.add',comic_id=comic.id)}}"
-                ,end:function(){
-                   window.refresh();
+                , end: function () {
+                    window.refresh();
                 }
             })
         }
@@ -201,9 +370,9 @@
                 shade: 0.1,
                 area: ['1000px', '600px'],
                 maxmin: true, // 允许全屏最小化
-                content: MODULE_PATH +"/"+obj.data['id']
-                ,end:function(){
-                   window.refresh();
+                content: MODULE_PATH + "/" + obj.data['id']
+                , end: function () {
+                    window.refresh();
                 }
             })
         }
@@ -215,7 +384,7 @@
                 layer.close(index)
                 let loading = layer.load()
                 $.ajax({
-                    url: MODULE_PATH+"/" +obj.data['id'],
+                    url: MODULE_PATH + "/" + obj.data['id'],
                     dataType: 'json',
                     type: 'delete',
                     success: function (res) {
@@ -233,18 +402,18 @@
                                 time: 1000
                             })
                         }
-                    } 
-                    ,error:function(res){
+                    }
+                    , error: function (res) {
                         layer.close(loading);
                         layer.msg("删除失败", {
-                                icon: 2,
-                                time: 1000
+                            icon: 2,
+                            time: 1000
                         });
                     }
                 })
             })
         }
-        window.addChapter= function (obj){
+        window.addChapter = function (obj) {
             layer.msg("暂未开放")
         }
         // 查看大图

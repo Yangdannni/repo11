@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 
 from .init_logging import init_logging, logger
 from .init_sqlalchemy import db, ma, init_databases
@@ -22,3 +22,7 @@ def init_plugs(app: Flask) -> None:
     init_upload(app)
     init_migrate(app)
     init_session(app)
+    #
+    # @app.before_request
+    # def before_request():
+    #     logger.info(f"Request Path:{request.path}")
