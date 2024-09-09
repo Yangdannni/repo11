@@ -361,7 +361,6 @@
             let divs = [];
             const imageUrls = parseJson(obj.data.imageUrls);
             $.each(imageUrls, function (index, item) {
-                console.log(item['imageUrl']);
                 const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
                                     <img id="` + item.imageId + `" src="` + item.imageUrl + `" width="100%" >
                             </div>`;
