@@ -122,7 +122,7 @@ def edit(comic_id, chapter_number):
             'chapterNumber': chapter.chapter_number,
             'releaseDate': chapter.release_date,
             'coverUrl': chapter.cover_url or "",
-            'imageUrls': json.loads(chapter.image_urls) if chapter.image_urls else []
+            'imageUrls': chapter.image_urls if chapter.image_urls else [],
         },
         comic={
             'name': comic.name,
@@ -180,6 +180,6 @@ def tree(comic_id):
         "data": [{
             "name": chapter.name,
             "chapterNumber": chapter.chapter_number,
-            "imageUrls": json.loads(chapter.image_urls) if chapter.image_urls else []
+            "imageUrls": chapter.image_urls if chapter.image_urls else []
         } for chapter in chapters]
     }

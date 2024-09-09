@@ -328,7 +328,7 @@
                             $(".layui-table-column").remove();
                             $.each(chapters, function (index, item) {
                                 console.log(item);
-                                let imageUrls = JSON.parse(item.imageUrls);
+                                const imageUrls = parseJson(obj.data.imageUrls);
                                 const dStart = `<div class="">
                                                         <div class="chapter-drag layui-col-md2" style="padding:10px;">`;
                                 const dEnd = `</div>
@@ -360,7 +360,9 @@
             console.log(obj.data);
             const chapterName = obj.data.name;
             let divs = [];
-            $.each(JSON.parse(obj.data.imageUrls), function (index, item) {
+            const imageUrls = parseJson(obj.data.imageUrls);
+            $.each(imageUrls, function (index, item) {
+                console.log(item['imageUrl']);
                 const div = `<div class="layui-col-xs12 layui-col-md6 layui-col-md-offset3 layui-col-sm6 layui-col-sm-offset3 ">
                                     <img id="` + item.imageId + `" src="` + item.imageUrl + `" width="100%" >
                             </div>`;
@@ -441,6 +443,12 @@
         }
         window.addChapter = function (obj) {
             layer.msg("暂未开放")
+        }
+        function parseJson(jsonString) {
+            if ( jsonString !== null && typeof jsonString  === "string"){
+               return JSON.parse(jsonString);
+            }
+            return jsonString;
         }
         // 查看大图
         window.photo = function (obj) {

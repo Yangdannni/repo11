@@ -11,6 +11,8 @@ from marshmallow.validate import (
     Predicate, NoneOf, OneOf, ContainsOnly
 )
 
+from applications.extensions import logger
+
 URL.default_message = '无效的链接'
 Email.default_message = '无效的邮箱地址'
 Range.message_min = '不能小于{min}'
@@ -93,6 +95,8 @@ ma = Marshmallow()
 def init_databases(app: Flask):
     db.init_app(app)
     ma.init_app(app)
+    # 打印db连接信息
+    logger.info(f"数据库连接信息: {app.config['SQLALCHEMY_DATABASE_URI']}")
     if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
         with app.app_context():
             try:
