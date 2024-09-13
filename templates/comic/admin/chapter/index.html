@@ -228,7 +228,7 @@
                     }
                 },
                 {title: '创建时间', field: 'createdAt', templet: '#comic-createTime', align: 'center', width: 180},
-                {title: '操作', toolbar: '#operate-bar', align: 'center', width: 300 }
+                {title: '操作', toolbar: '#operate-bar', align: 'center', width: 300}
             ]
         ]
 
@@ -326,20 +326,16 @@
                         const comic = datas.data["comic"];
                         if (chapters.length > 0) {
                             $(".layui-table-column").remove();
-                            $.each(chapters, function (index, item) {
-                                const imageUrls = parseJson(obj.data.imageUrls);
-                                const dStart = `<div class="">
-                                                        <div class="chapter-drag layui-col-md2" style="padding:10px;">`;
-                                const dEnd = `</div>
-                                                    </div>`;
+                            $.each(chapters, function (index, chapter) {
+                                const imageUrls = parseJson(chapter.imageUrls);
+                                const dStart = `<div class=""><div class="chapter-drag layui-col-md2" style="padding:10px;">`;
+                                const dEnd = `</div></div>`;
                                 let div = [];
-                                $.each(imageUrls, function (index, item) {
-                                    console.log(item)
-                                    const img_src = item.imageUrl;
-                                    const img_alt = item.imageUrl;
-                                    const img_id = item.imageId;
-                                    const divTemp = `<img class="chapter-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">
-                                                        `;
+                                $.each(imageUrls, function (index, image) {
+                                    const img_src = image.imageUrl;
+                                    const img_alt = image.imageUrl;
+                                    const img_id = image.imageId;
+                                    const divTemp = `<img class="chapter-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">`;
                                     div.push(divTemp);
                                 })
                                 $(".layui-table-body").append(dStart);
@@ -442,12 +438,16 @@
         window.addChapter = function (obj) {
             layer.msg("暂未开放")
         }
+
         function parseJson(jsonString) {
-            if ( jsonString !== null && typeof jsonString  === "string"){
-               return JSON.parse(jsonString);
+            console.log(jsonString);
+            console.log(typeof jsonString);
+            if (jsonString !== null && typeof jsonString === "string") {
+                return JSON.parse(jsonString);
             }
             return jsonString;
         }
+
         // 查看大图
         window.photo = function (obj) {
             console.log(obj)
