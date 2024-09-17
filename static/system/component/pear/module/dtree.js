@@ -43,9 +43,9 @@ layui.define(['jquery','layer','form'], function(exports) {
         LI_DIV_MENUBAR_SEARCH = "dtree-icon-search_list_light",		//menubar的搜索图标
         LI_DIV_TOOLBAR_PULLDOWN = "dtree-icon-pulldown", 			//toolbar的展开图标
         LI_DIV_TOOLBAR_PULLUP = "dtree-icon-pullup", 				//toolbar的收缩图标
-        LI_DIV_TOOLBAR_ADD = "dtree-icon-roundadd", 				//toolbar的新增图标
+        LI_DIV_TOOLBAR_ADD = "dtree-icon-add-circle", 				//toolbar的新增图标
         LI_DIV_TOOLBAR_EDIT = "dtree-icon-bianji", 					//toolbar的编辑图标
-        LI_DIV_TOOLBAR_DEL = "dtree-icon-roundclose";				//toolbar的删除图标
+        LI_DIV_TOOLBAR_DEL = "dtree-icon-delete1";				//toolbar的删除图标
 
     // 树的非叶子节点图标集合
     var nodeIconArray = {
@@ -4207,7 +4207,7 @@ layui.define(['jquery','layer','form'], function(exports) {
                     {"type": "submit", "value": "确认添加", "defElem": "btn", "filter": "dtree_addNode_" + _this.obj[0].id + "_form"}];
 
                 //2. 用户自定义的节点内容
-                var addNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form layui-form-pane" lay-filter="dtree_addNode_' + _this.obj[0].id + '_form">'];
+                var addNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form" lay-filter="dtree_addNode_' + _this.obj[0].id + '_form">'];
 
                 if(nodeBarContents != null && nodeBarContents.length > 0){
                     if(nodeBarContents[0] != null && nodeBarContents[0] != undefined && nodeBarContents[0].length > 0){

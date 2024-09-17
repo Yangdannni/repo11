@@ -1,11 +1,14 @@
 import os
 from flask import Blueprint, request, render_template, jsonify, current_app
 
+from applications.common.curd import model_to_dicts
 from applications.common.utils.http import fail_api, success_api, table_api
 from applications.common.utils.rights import authorize
 from applications.extensions import db
 from applications.models import Photo
 from applications.common.utils import upload as upload_curd
+from applications.models.admin_photo import FileGroup
+from applications.schemas.admin_photo import FileGroupOutSchema
 
 bp = Blueprint('adminFile', __name__, url_prefix='/file')
 
@@ -81,3 +84,43 @@ def batch_remove():
         return success_api(msg="删除成功")
     else:
         return fail_api(msg="删除失败")
+
+
+@bp.get("/add")
+def add():
+    return render_template("system/photo/add.html")
+
+
+@bp.get("/group")
+def group():
+    filters = []
+    group_id = request.args.get("group_id")
+    if group_id:
+        filters.append(FileGroup.id == group_id)
+    group_type = request.args.get("groupType")
+    if group_type:
+        filters.append(FileGroup.group_type == group_type)
+    file_group = FileGroup.query.filter(*filters).order_by(FileGroup.id.asc()).layui_paginate()
+    tree_data = build_tree(model_to_dicts(schema=FileGroupOutSchema, data=file_group.items))
+    return table_api(data=tree_data, count=file_group.total)
+
+
+def build_tree(data):
+    # 构建映射表
+    node_map = {node['id']: node for node in data}
+    root_nodes = []
+
+    # 构建树形结构
+    for node in data:
+        parent_id = node['parentId']
+        if parent_id == 0:
+            root_nodes.append(node)
+        else:
+            if parent_id not in node_map:
+                print(f"Warning: Parent ID {parent_id} not found")
+                continue
+            if 'children' not in node_map[parent_id]:
+                node_map[parent_id]['children'] = []
+            node_map[parent_id]['children'].append(node)
+
+    return root_nodes

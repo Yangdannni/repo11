@@ -17,11 +17,6 @@ from applications.models import Image
 bp = Blueprint('images', __name__, url_prefix='/images')
 
 
-@bp.get("/")
-def get():
-    return http.success_api("images注册成功!")
-
-
 @bp.post("/")
 @authorize("admin:image:add", log=True)
 def upload():
@@ -89,3 +84,19 @@ def edit(image_id):
 def delete(image_id):
     image = image_upload.delete_image_by_id(image_id)
     return http.success_api(msg="删除成功")
+
+
+@bp.get("/")
+def index():
+    filters = []
+    org_name = request.args.get("orgName")
+    if org_name:
+        filters.append(Image.org_name.contains(org_name))
+    group_id = request.args.get("groupId")
+    if group_id:
+        filters.append(Image.group_id == group_id)
+    image_id = request.args.get("imageId", type=int)
+    if image_id:
+        filters.append(Image.id > image_id)
+    image_record = Image.query.filter(*filters).order_by(Image.id.desc()).layui_paginate()
+    return http.table_api("查询成功", count=image_record.total, data=[i.to_json() for i in image_record.items])

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    {% include 'system/common/header.html' %}
+    <style>
+
+        .user-collasped.user-main {
+            width: 100%;
+        }
+
+        .user-collasped.user-left {
+            width: 0px;
+        }
+
+        .user-collasped.user-left .user-group {
+            display: none;
+        }
+    </style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" action="{{ url_for('images.index') }}" lay-filter="form">
+            <div class="layui-form-item">
+                <label class="layui-form-label">文件名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="orgName" placeholder="" class="layui-input">
+                </div>
+                <button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="btn-submit">
+                    <i class="layui-icon layui-icon-search"></i>
+                    查询
+                </button>
+                <button type="reset" class="pear-btn pear-btn-md">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{# 用户表格 #}
+<div class="layui-row layui-col-space10">
+    <div class="user-left  layui-col-md3 layui-col-sm4 layui-col-xs12">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <div class="layui-tab layui-tab-brief" lay-filter="tab" id="tab">
+                    <ul class="layui-tab-title">
+                        <li class="layui-this" lay-id="1">图片</li>
+                        <li lay-id="2">视频</li>
+                        <li lay-id="3">文件</li>
+                    </ul>
+                    <div class="layui-tab-content">
+                        <div class="layui-tab-item layui-show">
+                            <div class="layui-card">
+                                <div class="layui-card-heading">
+                                    图片内容-1
+                                </div>
+                                <div class="layui-card-body">
+                                    <div style="overflow: auto">
+                                        <ul id="dept-tree" class="dept-tree" data-id="0"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-tab-item">视频内容-2</div>
+                        <div class="layui-tab-item">文件信息-3</div>
+                    </div>
+                </div>
+                <div id="">
+                    <ul id="tab-dtree" name="parentId" class="dtree" data-id="-1"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="user-main layui-col-md9 layui-col-sm8 layui-col-xs12">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <div id="table" lay-filter="table"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<script type="text/html" id="toolbar">
+    <div class="pear-btn-group">
+        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="collasped">
+            <i class="pear-icon pear-icon-modular"></i>
+            高级
+        </button>
+
+        <button class="pear-btn pear-btn-sm pear-btn-success" lay-event="add">
+            <i class="layui-icon layui-icon-add-1"></i>
+            新增
+        </button>
+        <button class="pear-btn pear-btn-sm" lay-event="batchRemove">
+            <i class="layui-icon layui-icon-delete"></i>
+            删除
+        </button>
+    </div>
+</script>
+
+<script type="text/html" id="user-bar">
+
+    <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
+            class="layui-icon layui-icon-delete"></i></button>
+
+</script>
+<script type="text/html" id="file-uploadTime">
+    {{ '  {{layui.util.toDateString(d.create_time,  "yyyy-MM-dd HH:mm:ss")}' |safe }}}
+</script>
+{% include 'system/common/footer.html' %}
+<script>
+    layui.use(['table', 'dtree', 'form', 'jquery', 'popup', 'common', 'element'], function () {
+        const table = layui.table;
+        const $ = layui.jquery;
+        const element = layui.element;
+        const dtree = layui.dtree;
+        const form = layui.form;
+        let cols = [
+            [
+                {
+                    type: 'checkbox'
+                },
+                {
+                    field: 'id',
+                    title: 'ID',
+                    sort: true,
+                    align: 'center',
+                    unresize: true,
+                    width: 80
+                },
+                {
+                    field: 'org_name',
+                    title: '文件名称',
+                    unresize: true,
+                    align: 'center'
+                },
+                {
+                    field: 'url',
+                    title: '图片',
+                    unresize: true,
+                    align: 'center',
+                    templet: function (d) {
+                        return `<img class="photo" style="max-width: 100%;height: 100%;cursor: pointer;" lay-event="url" src="`
+                            + d.url + `"></i>`
+                    }
+
+                },
+                {
+                    field: 'mime',
+                    title: 'mime类型',
+                    unresize: true,
+                    align: 'center'
+                },
+                {
+                    field: 'md5',
+                    title: 'md5',
+                    unresize: true,
+                    align: 'center'
+                },
+                {
+                    field: 'size',
+                    title: '文件大小',
+                    unresize: true,
+                    align: 'center'
+                },
+                {
+                    field: 'create_time',
+                    title: '创建时间',
+                    templet: '#file-uploadTime',
+                    unresize: true,
+                    align: 'center'
+                },
+                {
+                    title: '操作',
+                    toolbar: '#user-bar',
+                    align: 'center',
+                    unresize: true,
+                    width: 200
+                }
+            ]
+        ]
+        table.render({
+            elem: '#table',
+            url: '{{url_for('images.index')}}',
+            page: true,
+            toolbar: '#toolbar',
+            cols: cols
+        })
+        form.on('submit(btn-submit)', function (data) {
+            table.reload('table', {where: data.field})
+            return false
+        })
+        table.on('tool(table)', function (obj) {
+            if (obj.event === 'remove') {
+                window.remove(obj)
+            } else if (obj.event === 'url') {
+                window.photoPreview(obj)
+            }
+        })
+        table.on('toolbar(table)', function (obj) {
+            if (obj.event === 'add') {
+                window.add()
+            } else if (obj.event === 'refresh') {
+                window.refresh()
+            } else if (obj.event === 'batchRemove') {
+                window.batchRemove(obj)
+            } else if (obj.event === 'collasped') {
+                $('.user-left').toggleClass('user-collasped')
+                $('.user-main').toggleClass('user-collasped')
+                $('.layui-row').toggleClass('layui-col-space10')
+                table.resize()
+            }
+        })
+
+
+        // 查看大图
+        window.photoPreview = function (obj) {
+            const tableData = table.getData(obj.config.id);
+            console.log(tableData)
+            const url = obj.data[obj.event];
+            if (!url || url === '') {
+                layer.msg('图片地址错误！')
+                return
+            }
+            const data = [];
+            let start = 0;
+            $.each(tableData, function (index, item) {
+                data.push({
+                    "alt": item.org_name,
+                    "pid": index,
+                    "src": item.url
+                });
+                if (item.id === obj.data.id) {
+                    start = index;
+                }
+            })
+            layer.photos({
+                photos: {
+                    "title": obj.data.org_name,
+                    "start": start,
+                    "data": data
+                },
+                footer: false // 是否显示底部栏 --- 2.8.16+
+            });
+        }
+        window.renderDtree = function (layid) {
+            if (layid === '' || (layid && layid.startsWith("#"))) {
+                layid = 1;
+            }
+            dtree.render({
+                elem: '#tab-dtree',
+                method: 'get',
+                url: "{{ url_for('system.adminFile.group') }}?groupType=" + layid,
+                dataStyle: 'layuiStyle',
+                line: true,
+                skin: '',
+                initLevel: 1,
+                toolbar:true,
+                toolbarWay:'contextmenu',
+                icon: '0',
+                toolbarStyle: {  // 工具栏弹出层的自定义样式
+                    title: "节点",
+                    area: ["60%","50%"]
+                },
+                toolbarBtn:[[
+                    {"label": "节点类型", "name": "groupType", "type": "hide", "value": "", "defElem": "input", "verify": "required"}
+                ]],
+                toolbarFun: {
+                  addTreeNode:function(param,elem){
+                      console.log(param,elem)
+                  }
+                },
+                toolbarShow:["add","edit","delete"],
+                response: {statusCode: 0, treeId: 'id', parentId: 'parentId', title: 'name', basicData: "groupType"},
+            });
+            // 菜单栏渲染
+            dtree.on('node(\'tab-dtree\')', function (obj) {
+                {#console.log("obj", obj);#}
+
+                let field = form.val('form');
+                field.groupId = obj.param.nodeId;
+                {#console.log(field);#}
+                window.refresh(field)
+            })
+        }
+        // hash 地址定位
+        const hashName = 'tabid'; // hash 名称
+        const layid = location.hash.replace(new RegExp('^#' + hashName + '='), ''); // 获取 lay-id 值
+        console.log("layid:", layid)
+        // 初始切换
+        element.tabChange('tab', layid);
+        window.renderDtree(layid);
+        // 切换事件
+        element.on('tab(tab)', function (obj) {
+            // console.log(obj);
+            const label = obj.id;
+            const layId = this.getAttribute('lay-id');
+            window.renderDtree(layId);
+            location.hash = hashName + '=' + layId;
+            let field = form.val('form')
+            field.groupId = layId;
+            window.refresh(field);
+        });
+        window.refresh = function (param) {
+            table.reload('table', {where: param});
+        }
+    });
+
+
+</script>
+</html>
