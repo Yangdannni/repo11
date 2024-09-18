@@ -4,7 +4,7 @@ from flask import Blueprint, request, render_template, jsonify, current_app
 from applications.common.curd import model_to_dicts
 from applications.common.utils.http import fail_api, success_api, table_api
 from applications.common.utils.rights import authorize
-from applications.extensions import db
+from applications.extensions import db,logger
 from applications.models import Photo
 from applications.common.utils import upload as upload_curd
 from applications.models.admin_photo import FileGroup
@@ -104,6 +104,24 @@ def group():
     tree_data = build_tree(model_to_dicts(schema=FileGroupOutSchema, data=file_group.items))
     return table_api(data=tree_data, count=file_group.total)
 
+
+@bp.post("/group")
+def new_group():
+    req_json = request.get_json(force=True)
+    logger.info("req_json:{}",req_json)
+    name = req_json.get("name")
+    if not name: return fail_api(msg="分组名称不能为空")
+    parent_id = req_json.get("parentId")
+    if not parent_id: return fail_api(msg="父级分组不能为空")
+    group_type = req_json.get("groupType")
+    if not group_type: return fail_api(msg="分组类型不能为空")
+    first = FileGroup.query.filter(FileGroup.name==name,FileGroup.parent_id==parent_id,FileGroup.group_type==group_type).count()
+    if first > 0: 
+        return fail_api(msg="分组已存在")
+    file_group = FileGroup(name=name,parent_id=parent_id,group_type=group_type)
+    db.session.add(file_group)
+    db.session.commit()
+    return table_api(data=FileGroupOutSchema().dumps(file_group))
 
 def build_tree(data):
     # 构建映射表

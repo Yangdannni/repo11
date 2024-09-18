@@ -51,7 +51,7 @@ class Image(db.Model):
     filename = db.Column(db.String(255), comment='图片文件名')
     org_name = db.Column(db.String(255), comment='源图片文件名')
     is_local = db.Column(db.Integer, default=1, comment="是否本地资源 0-否 1-是")
-    group_id = db.Column(db.Integer, comment='分组ID')
+    group_id = db.Column(db.Integer, default=1,comment='分组ID')
     is_deleted = db.Column(db.Integer, default=1, comment='是否删除：0-删除，1-正常')
     created_at = db.Column(db.DateTime, default=datetime.datetime.now, comment='创建时间')
     updated_at = db.Column(db.DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now,
