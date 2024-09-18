@@ -3731,7 +3731,7 @@ layui.define(['jquery','layer','form'], function(exports) {
                     {"type": "submit", "value": "确认添加", "defElem": "btn", "filter": "dtree_addNode_form"}];
 
                 //2. 用户自定义的节点内容
-                var addNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form layui-form-pane" lay-filter="dtree_addNode_form">'];
+                var addNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form" lay-filter="dtree_addNode_form">'];
 
                 if(nodeBarContents != null && nodeBarContents.length > 0){
                     if(nodeBarContents[0] != null && nodeBarContents[0] != undefined && nodeBarContents[0].length > 0){
@@ -3802,7 +3802,7 @@ layui.define(['jquery','layer','form'], function(exports) {
                     {"label": "编辑"+_this.toolbarStyle.title, "name": "editNodeName", "type": "text", "value": "", "defElem": "nowChange", "verify": "required"},
                     {"type": "submit", "value": "确认编辑", "defElem": "btn", "filter": "dtree_editNode_form"}];
 
-                var editNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form layui-form-pane" lay-filter="dtree_editNode_form">'];
+                var editNodeBar = ['<div class="'+TOOLBAR_TOOL+'"><form class="layui-form" lay-filter="dtree_editNode_form">'];
                 //2. 用户自定义的节点内容
                 if(nodeBarContents != null && nodeBarContents.length > 0){
 

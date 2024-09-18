@@ -4,8 +4,8 @@ from flask import Blueprint, request, render_template, jsonify, current_app
 from applications.common.curd import model_to_dicts
 from applications.common.utils.http import fail_api, success_api, table_api
 from applications.common.utils.rights import authorize
-from applications.extensions import db,logger
-from applications.models import Photo
+from applications.extensions import db, logger
+from applications.models import Photo, Image
 from applications.common.utils import upload as upload_curd
 from applications.models.admin_photo import FileGroup
 from applications.schemas.admin_photo import FileGroupOutSchema
@@ -94,7 +94,7 @@ def add():
 @bp.get("/group")
 def group():
     filters = []
-    group_id = request.args.get("group_id")
+    group_id = request.args.get("groupId")
     if group_id:
         filters.append(FileGroup.id == group_id)
     group_type = request.args.get("groupType")
@@ -108,20 +108,51 @@ def group():
 @bp.post("/group")
 def new_group():
     req_json = request.get_json(force=True)
-    logger.info("req_json:{}",req_json)
+    logger.info("req_json:{}", req_json)
     name = req_json.get("name")
     if not name: return fail_api(msg="分组名称不能为空")
     parent_id = req_json.get("parentId")
     if not parent_id: return fail_api(msg="父级分组不能为空")
     group_type = req_json.get("groupType")
     if not group_type: return fail_api(msg="分组类型不能为空")
-    first = FileGroup.query.filter(FileGroup.name==name,FileGroup.parent_id==parent_id,FileGroup.group_type==group_type).count()
-    if first > 0: 
+    first = FileGroup.query.filter(FileGroup.name == name, FileGroup.parent_id == parent_id,
+                                   FileGroup.group_type == group_type).count()
+    if first > 0:
         return fail_api(msg="分组已存在")
-    file_group = FileGroup(name=name,parent_id=parent_id,group_type=group_type)
+    file_group = FileGroup(name=name, parent_id=parent_id, group_type=group_type)
     db.session.add(file_group)
     db.session.commit()
-    return table_api(data=FileGroupOutSchema().dumps(file_group))
+    return table_api(msg="新增成功", data=FileGroupOutSchema().dump(file_group))
+
+
+@bp.delete("/group/<int:group_id>")
+def delete_group(group_id):
+    if FileGroup.query.filter(FileGroup.parent_id == group_id).count() > 0:
+        return fail_api(msg="分组下有子分组，无法删除")
+    if Image.query.filter(Image.group_id == group_id).count() > 0:
+        return fail_api(msg="分组下有图片，无法删除")
+    file_group = FileGroup.query.filter(FileGroup.id == group_id).first_or_404()
+    db.session.delete(file_group)
+    db.session.commit()
+    return success_api(msg="删除成功")
+
+
+@bp.patch("/group/<int:group_id>")
+def update_group(group_id):
+    req_json = request.get_json(force=True)
+    name = req_json.get("name")
+    parent_id = req_json.get("parentId")
+    group_type = req_json.get("groupType")
+    file_group = FileGroup.query.filter(FileGroup.id == group_id).first_or_404()
+    # 判断有值再更新 否则不更新
+    if name: file_group.name = name
+    if parent_id: file_group.parent_id = parent_id
+    if group_type: file_group.group_type = group_type
+    if not name and not parent_id and not group_type:
+        return fail_api(msg="修改内容不能为空")
+    db.session.commit()
+    return table_api(msg="修改成功", data=FileGroupOutSchema().dump(file_group))
+
 
 def build_tree(data):
     # 构建映射表
