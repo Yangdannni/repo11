@@ -130,84 +130,41 @@
         const dtree = layui.dtree;
         const form = layui.form;
         const layer = layui.layer;
+
+        let cols = [
+            [
+                {type: 'checkbox'},
+                {field: 'id', title: 'ID', sort: true, align: 'center', unresize: true, width: 80},
+                {field: 'org_name', title: '文件名称', unresize: true, align: 'center'},
+                {
+                    field: 'url', title: '图片', unresize: true, align: 'center',
+                    templet: function (d) {
+                        return `<img class="photo" style="max-width: 100%;height: 100%;cursor: pointer;" lay-event="url" src="`
+                            + d.url + `"></i>`
+                    }
+                },
+                {field: 'mime', title: 'mime类型', unresize: true, align: 'center'},
+                {field: 'md5', title: 'md5', unresize: true, align: 'center'},
+                {field: 'size', title: '文件大小', unresize: true, align: 'center'},
+                {field: 'create_time', title: '创建时间', templet: '#file-uploadTime',unresize: true, align: 'center'},
+                {title: '操作', toolbar: '#user-bar', align: 'center', unresize: true, width: 200}
+            ]
+        ]
         // hash 地址定位
         const hashName = 'tabid'; // hash 名称
         const layid = location.hash.replace(new RegExp('^#' + hashName + '='), ''); // 获取 lay-id 值
         // 初始切换
         element.tabChange('tab', layid);
-        let cols = [
-            [
-                {
-                    type: 'checkbox'
-                },
-                {
-                    field: 'id',
-                    title: 'ID',
-                    sort: true,
-                    align: 'center',
-                    unresize: true,
-                    width: 80
-                },
-                {
-                    field: 'org_name',
-                    title: '文件名称',
-                    unresize: true,
-                    align: 'center'
-                },
-                {
-                    field: 'url',
-                    title: '图片',
-                    unresize: true,
-                    align: 'center',
-                    templet: function (d) {
-                        return `<img class="photo" style="max-width: 100%;height: 100%;cursor: pointer;" lay-event="url" src="`
-                            + d.url + `"></i>`
-                    }
 
-                },
-                {
-                    field: 'mime',
-                    title: 'mime类型',
-                    unresize: true,
-                    align: 'center'
-                },
-                {
-                    field: 'md5',
-                    title: 'md5',
-                    unresize: true,
-                    align: 'center'
-                },
-                {
-                    field: 'size',
-                    title: '文件大小',
-                    unresize: true,
-                    align: 'center'
-                },
-                {
-                    field: 'create_time',
-                    title: '创建时间',
-                    templet: '#file-uploadTime',
-                    unresize: true,
-                    align: 'center'
-                },
-                {
-                    title: '操作',
-                    toolbar: '#user-bar',
-                    align: 'center',
-                    unresize: true,
-                    width: 200
-                }
-            ]
-        ]
         table.render({
             elem: '#table',
-            url: '{{url_for('images.index')}}',
+            url: "{{url_for('images.index')}}?groupId=" + layid,
             page: true,
             toolbar: '#toolbar',
             cols: cols
         })
         form.on('submit(btn-submit)', function (data) {
-            table.reload('table', {where: data.field})
+            window.refresh(data);
             return false
         })
         table.on('tool(table)', function (obj) {
@@ -232,8 +189,10 @@
             }
         })
 
-
-        // 查看大图
+        /**
+         * 图片预览
+         * @param obj
+         */
         window.photoPreview = function (obj) {
             const tableData = table.getData(obj.config.id);
             console.log(tableData)
@@ -263,6 +222,11 @@
                 footer: false // 是否显示底部栏 --- 2.8.16+
             });
         }
+
+        /**
+         * 渲染dtree
+         * @param layid 菜单分组id
+         */
         window.renderDtree = function (layid) {
             if (layid === '' || layid === null || layid === undefined || (typeof layid === 'string' && layid.startsWith("#"))) {
                 layid = 1;
@@ -386,8 +350,15 @@
             field.groupId = layId;
             window.refresh(field);
         });
+        /**
+         * 刷新表格
+         * @param param 请求参数
+         */
         window.refresh = function (param) {
-            table.reload('table', {where: param});
+            table.reload('table', {
+                url: "{{url_for('images.index')}}",
+                where: param
+            });
         }
         /**
          * $ajax请求
