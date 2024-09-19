@@ -111,8 +111,9 @@ def new_group():
     logger.info("req_json:{}", req_json)
     name = req_json.get("name")
     if not name: return fail_api(msg="分组名称不能为空")
-    parent_id = req_json.get("parentId")
-    if not parent_id: return fail_api(msg="父级分组不能为空")
+    parent_id = req_json.get("parentId", int)
+    if parent_id is None:
+        return fail_api(msg="父级分组不能为空")
     group_type = req_json.get("groupType")
     if not group_type: return fail_api(msg="分组类型不能为空")
     first = FileGroup.query.filter(FileGroup.name == name, FileGroup.parent_id == parent_id,

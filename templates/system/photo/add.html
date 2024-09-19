@@ -14,6 +14,7 @@
 
         .user-collasped.user-left {
             width: 0px;
+            overflow: hidden;
         }
 
         .user-collasped.user-left .user-group {
@@ -77,7 +78,7 @@
                         </div>
                     </div>
                 </div>
-                <div>
+                <div class="user-left">
                     <ul id="tab-dtree" name="parentId" class="dtree" data-id="-1">
                     </ul>
                 </div>
@@ -129,6 +130,11 @@
         const dtree = layui.dtree;
         const form = layui.form;
         const layer = layui.layer;
+        // hash 地址定位
+        const hashName = 'tabid'; // hash 名称
+        const layid = location.hash.replace(new RegExp('^#' + hashName + '='), ''); // 获取 lay-id 值
+        // 初始切换
+        element.tabChange('tab', layid);
         let cols = [
             [
                 {
@@ -258,7 +264,7 @@
             });
         }
         window.renderDtree = function (layid) {
-            if (layid === '' || (layid && layid.startsWith("#"))) {
+            if (layid === '' || layid === null || layid === undefined || (typeof layid === 'string' && layid.startsWith("#"))) {
                 layid = 1;
             }
             dtree.render({
@@ -268,7 +274,7 @@
                 dataStyle: 'layuiStyle',
                 line: true,
                 skin: '',
-                initLevel: 1,
+                initLevel: 2,
                 toolbar: true,
                 toolbarWay: 'contextmenu',
                 icon: '0',
@@ -281,6 +287,22 @@
                     title: '添加根目录',
                     icon: 'layui-icon layui-icon-add-circle-fine',
                     handler: function (param, elem) {
+                        layer.prompt({title: '添加根目录'}, function (value, index, elem) {
+                            console.log(value)
+                            if (value === '') return elem.focus();
+                            const data = JSON.stringify({
+                                "groupType": layid,
+                                "parentId": 0,
+                                "name": value
+                            });
+                            window.groupRequest("post", data,
+                                "{{ url_for('system.adminFile.new_group') }}",
+                                function (result) {
+                                    window.renderDtree(layid);
+                                });
+                            // 关闭 prompt
+                            layer.close(index);
+                        });
                         console.log(param, elem)
                     }
                 }],
@@ -294,7 +316,11 @@
                             "name": name,
                             "groupType": groupType
                         });
-                        window.groupRequest("post", data, groupType, "{{ url_for('system.adminFile.new_group') }}");
+                        window.groupRequest("post", data,
+                            "{{ url_for('system.adminFile.new_group') }}",
+                            function (result) {
+                                window.renderDtree(groupType);
+                            });
                     },
                     editTreeNode: function (param, $div) {	//编辑树节点后调用的函数，用于用户自定义，如未指定则树不会发生变化
                         console.log(param);
@@ -305,7 +331,10 @@
                             "name": param.context,
                             "groupId": groupId
                         });
-                        window.groupRequest("patch", data, groupType, "/system/file/group/" + groupId);
+                        window.groupRequest("patch", data,
+                            "/system/file/group/" + groupId, function (result) {
+                                window.renderDtree(groupType);
+                            });
                     },
                     delTreeNode: function (param, $div) {
                         console.log(param);
@@ -317,15 +346,17 @@
                             "name": name,
                             "groupType": groupType
                         });
-                        window.groupRequest("delete", data, groupType, "/system/file/group/" + groupId);
+                        window.groupRequest("delete", data,
+                            "/system/file/group/" + groupId, function (result) {
+                                window.renderDtree(groupType);
+                            });
 
                     },
-                    loadToolbarBefore: function (buttons,param, $div) {
-                        // TODO
+                    loadToolbarBefore: function (buttons, param, $div) {
                         const parentId = param.parentId;
-                         console.log(buttons,param)
-                        if (parentId === "-1"){
-                            param.addRootGroup="";
+                        // console.log(buttons,param)
+                        if (parentId !== "-1") {
+                            buttons.addRootGroup = "";
                         }
                         return buttons;
                     }
@@ -343,12 +374,6 @@
                 window.refresh(field)
             })
         }
-        // hash 地址定位
-        const hashName = 'tabid'; // hash 名称
-        const layid = location.hash.replace(new RegExp('^#' + hashName + '='), ''); // 获取 lay-id 值
-        console.log("layid:", layid)
-        // 初始切换
-        element.tabChange('tab', layid);
         window.renderDtree(layid);
         // 切换事件
         element.on('tab(tab)', function (obj) {
@@ -368,8 +393,10 @@
          * $ajax请求
          * @param type POST,GET,DELETE,PUT,PATCH
          * @param data json 数据
+         * @param url url
+         * @param callBack function(result,xhr)
          */
-        window.groupRequest = function (type, data, groupType, url) {
+        window.groupRequest = function (type, data, url, callBack) {
             $.ajax({
                 url: url,
                 type: type,
@@ -377,12 +404,12 @@
                 data: data,
                 success: function (result) {
                     if (result.success) {
-                        layer.msg(result.msg, {icon: 1, time: 1000}, function () {
-                            window.renderDtree(groupType);
+                        layer.msg(result.msg, {icon: 1, time: 2000}, function () {
+                            callBack(result);
                         })
                     } else {
-                        layer.msg(result.msg, {icon: 2, time: 1000}, function () {
-                            window.renderDtree(groupType);
+                        layer.msg(result.msg, {icon: 2, time: 2000}, function () {
+                            callBack(result);
                         })
                     }
                 }
@@ -408,7 +435,7 @@
                         msg = xhr.responseJSON.message;
                     }
                     layer.msg(msg, {icon: 5}, function () {
-                        window.renderDtree(groupType);
+                        callBack(xhr);
                     });
                 }
             }, "json");
