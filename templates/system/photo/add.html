@@ -8,17 +8,27 @@
     {% include 'system/common/header.html' %}
     <style>
 
-        .user-collasped.user-main {
+        .user-collapsed.user-main {
             width: 100%;
         }
 
-        .user-collasped.user-left {
+        .user-collapsed.user-left {
             width: 0px;
             overflow: hidden;
         }
 
-        .user-collasped.user-left .user-group {
+        .user-collapsed.user-left .user-group {
             display: none;
+        }
+
+        @media (max-width: 768px) {
+            .pear-btn span {
+                display: none;
+            }
+
+            .pear-btn .layui-icon {
+                margin-right: 0;
+            }
         }
     </style>
 </head>
@@ -78,8 +88,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="user-left">
-                    <ul id="tab-dtree" name="parentId" class="dtree" data-id="-1">
+                <div class="">
+                    <ul id="tab-dtree" name="parentId" class="dtree" style="width: 100%" data-id="-1">
                     </ul>
                 </div>
             </div>
@@ -96,24 +106,22 @@
 </body>
 <script type="text/html" id="toolbar">
     <div class="pear-btn-group">
-        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="collasped">
+        <button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="collapsed">
             <i class="pear-icon pear-icon-modular"></i>
-            高级
+            <span>高级</span>
         </button>
-
         <button class="pear-btn pear-btn-sm pear-btn-success" lay-event="add">
             <i class="layui-icon layui-icon-add-1"></i>
-            新增
+            <span>新增</span>
         </button>
-        <button class="pear-btn pear-btn-sm" lay-event="batchRemove">
+        <button class="pear-btn pear-btn-sm pear-btn-danger" lay-event="batchRemove">
             <i class="layui-icon layui-icon-delete"></i>
-            删除
+            <span>删除</span>
         </button>
     </div>
 </script>
 
 <script type="text/html" id="user-bar">
-
     <button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove"><i
             class="layui-icon layui-icon-delete"></i></button>
 
@@ -123,7 +131,7 @@
 </script>
 {% include 'system/common/footer.html' %}
 <script>
-    layui.use(['table', 'dtree', 'form', 'jquery', 'popup', 'layer', 'element'], function () {
+    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element'], function () {
         const table = layui.table;
         const $ = layui.jquery;
         const element = layui.element;
@@ -146,7 +154,7 @@
                 {field: 'mime', title: 'mime类型', unresize: true, align: 'center'},
                 {field: 'md5', title: 'md5', unresize: true, align: 'center'},
                 {field: 'size', title: '文件大小', unresize: true, align: 'center'},
-                {field: 'create_time', title: '创建时间', templet: '#file-uploadTime',unresize: true, align: 'center'},
+                {field: 'create_time', title: '创建时间', templet: '#file-uploadTime', unresize: true, align: 'center'},
                 {title: '操作', toolbar: '#user-bar', align: 'center', unresize: true, width: 200}
             ]
         ]
@@ -160,11 +168,25 @@
             elem: '#table',
             url: "{{url_for('images.index')}}?groupId=" + layid,
             page: true,
+            before: function (options) {
+
+            },
             toolbar: '#toolbar',
+            defaultToolbar: [
+                {
+                    // 扩展工具
+                    title: '平铺', // 标题
+                    name: 'tableType', // name
+                    layEvent: 'tableType', // 事件标识
+                    icon: 'layui-icon-slider'
+                },
+                'filter',
+                'exports', 'print', // 内置工具
+            ],
             cols: cols
         })
         form.on('submit(btn-submit)', function (data) {
-            window.refresh(data);
+            window.refresh(data.field);
             return false
         })
         table.on('tool(table)', function (obj) {
@@ -181,14 +203,68 @@
                 window.refresh()
             } else if (obj.event === 'batchRemove') {
                 window.batchRemove(obj)
-            } else if (obj.event === 'collasped') {
-                $('.user-left').toggleClass('user-collasped')
-                $('.user-main').toggleClass('user-collasped')
-                $('.layui-row').toggleClass('layui-col-space10')
+            } else if (obj.event === 'collapsed') {
+                window.reToggle();
                 table.resize()
-            }
-        })
+            } else if (obj.event === 'tableType') {
+                const tableType = window.tableType();
+                console.log("  fileTableType.tableType",);
+                obj.before = function (options) {
+                    if (tableType === 'picture') {
+                        window.cardPicture(options, obj.config.id);
+                        window.tableType("table")
+                        return;
+                    }
+                     window.tableType("picture")
+                }
+                let icon = 'layui-icon-picture layui-font-primary';
+                if (tableType === 'table') {
+                    icon = 'layui-icon-slider layui-font-primary';
+                    window.tableType("picture");
+                }
+                // 由默认表格转换为平铺预览
+                obj.config.defaultToolbar[0].icon = icon;
+                table.reload("table", obj);
 
+                console.log(obj)
+
+            }
+        });
+        /**
+         * 缓存
+         * @param type 表格缓存类型 picture-照片，table-表格
+         * @returns {any}
+         */
+        window.tableType = function (type) {
+            let tableTypeCache = layui.sessionData("fileTableType")["tableType"];
+            if (tableTypeCache == null || tableTypeCache === undefined) {
+                layui.sessionData("fileTableType", {key: "tableType", value: "picture"});
+                 tableTypeCache = "picture";
+            }
+            if (type !==undefined || type !=null){
+                layui.sessionData("fileTableType", {key: "tableType", value: type});
+                tableTypeCache = type;
+            }
+            return tableTypeCache;
+        }
+        window.cardPicture = function (options, tableId) {
+            console.log(options);
+            const tableData = table.getData(tableId);
+            let divs = []
+            divs.push('<div class="layui-row layui-col-space10">')
+            $.each(tableData, function (index, item) {
+                divs.push(`<div class="layui-col-md3 layui-col-sm4 layui-col-xs6"><img class="photo" style="max-width: 100%;max-height: 300px;cursor: pointer;" lay-event="url" src="`
+                    + item.url + `"></i></div>`)
+            })
+            divs.push('</div>')
+            $('.layui-table-box').empty();
+            $('.layui-table-box').append(divs.join(""));
+        }
+        window.reToggle = function () {
+            $('.user-left').toggleClass('user-collapsed')
+            $('.user-main').toggleClass('user-collapsed')
+            $('.layui-row').toggleClass('layui-col-space10')
+        }
         /**
          * 图片预览
          * @param obj
@@ -412,7 +488,6 @@
             }, "json");
         }
     });
-
 
 </script>
 </html>

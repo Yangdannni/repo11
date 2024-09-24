@@ -86,6 +86,7 @@ layui.define(["jquery","layer"], function (exports) {
 		style += '.layui-laydate .layui-this, .layui-laydate .layui-this>div{background:'+color+'!important}'
 		style += '.dtree-theme-item-this{background-color: '+color+'!important;color:#fff;}'
 		style += '.dtree-theme-item:hover cite{color: '+color+'!important;}'
+		style += '.layui-font-primary{color:'+color+'!important}'
 		if(this.autoHead === true || this.autoHead === "true"){
 			style += '.pear-admin.banner-layout .layui-header .layui-logo,.pear-admin .layui-header{border:none;background-color:' + color + '!important;}.pear-admin.banner-layout .layui-header .layui-logo .title,.pear-admin .layui-header .layui-nav .layui-nav-item>a{color:whitesmoke!important;}';
 			style += '.pear-admin.banner-layout .layui-header{ box-shadow: 2px 0 6px rgb(0 21 41 / 35%) }'
