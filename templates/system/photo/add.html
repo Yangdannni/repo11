@@ -129,15 +129,39 @@
 <script type="text/html" id="file-uploadTime">
     {{ '  {{layui.util.toDateString(d.create_time,  "yyyy-MM-dd HH:mm:ss")}' |safe }}}
 </script>
+<script type="text/html" id="upload-image">
+    <fieldset class="layui-elem-field">
+        <legend>章节图片</legend>
+        <input type="text" name="imageUrls" lay-verify="imageUrls"
+               autocomplete="off"
+               placeholder="请输入封面图片链接"
+               class="layui-input layui-hide">
+        <div class="layui-field-box">
+            <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
+                 id="chapter-img-upload">
+                <i class="layui-icon layui-icon-upload">
+                    <img class="layui-upload-img" id="chapter-img-upload-preview">
+                </i>
+                <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
+                <hr>
+                <div class="layui-progress layui-progress" lay-showPercent="yes"
+                     lay-filter="chapter-img-upload-progress">
+                    <div class="layui-progress-bar" lay-percent=""></div>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+</script>
 {% include 'system/common/footer.html' %}
 <script>
-    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element'], function () {
+    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element','upload'], function () {
         const table = layui.table;
         const $ = layui.jquery;
         const element = layui.element;
         const dtree = layui.dtree;
         const form = layui.form;
         const layer = layui.layer;
+        const upload = layui.upload;
 
         let cols = [
             [
@@ -169,7 +193,7 @@
             url: "{{url_for('images.index')}}?groupId=" + layid,
             page: true,
             before: function (options) {
-
+                console.log(options);
             },
             toolbar: '#toolbar',
             defaultToolbar: [
@@ -215,7 +239,7 @@
                         window.tableType("table")
                         return;
                     }
-                     window.tableType("picture")
+                    window.tableType("picture")
                 }
                 let icon = 'layui-icon-picture layui-font-primary';
                 if (tableType === 'table') {
@@ -486,6 +510,83 @@
                     });
                 }
             }, "json");
+        }
+        window.uploadImage = function (selector, url, successFunc) {
+            // console.log("selector:", selector)
+            const progress_selector = selector.replace("#", "") + "-progress"
+            const editUpload = upload.render({
+                elem: selector
+                , url: url
+                , auto: true
+                , exts: 'jpg|png|gif|bmp|jpeg'
+                , size: 20000
+                , choose: function (obj) {
+
+                }
+                , done: function (response) {
+                    if (response.success) {
+                        // console.log(response);
+                        successFunc(response);
+                    } else {
+                        element.progress(progress_selector, '0%'); // 进度条复位
+                        layer.msg(response.msg, {icon: 2});
+                    }
+                },
+                // 进度条
+                progress: function (n, elem, e) {
+                    element.progress(progress_selector, n + '%'); // 可配合 layui 进度条元素使用
+                    if (n === 100) {
+                        layer.msg('上传完毕', {icon: 1});
+                    }
+                }
+            });
+        }
+
+        window.add = function (){
+             parent.layer.open({
+                type: 1,
+                title: '文件上传',
+                shade: 0.1,
+                maxmin: true, // 允许全屏最小化
+                area: ['1000px', '600px'],
+                content: $("#upload-image").html()
+                 ,success: function (layero, index) {
+                    // 章节图片上传
+                    window.uploadImage("#chapter-img-upload", "{{ url_for('images.upload') }}", function (response) {
+                        let img_src = response.data.thumbnail_url;
+                        let img_alt = response.data.url;
+                        let img_id = response.data.id;
+                        // // console.log(response)
+                        const div = `<div class="">
+                                    <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">
+                                        <input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">
+                                        <img class="layui-upload-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">
+                                        <div class="mask">
+                                            <div class="pear-btn-group">
+                                               <button type="button" class="pear-btn pear-btn-xs pear-btn-primary" lay-on="changeImage" img-id="` + img_id + `" id="changeImage-` + img_id + `"><i class="pear-icon pear-icon-edit"></i>更换</button>
+                                               <button type="button" class="pear-btn pear-btn-xs pear-btn-danger" lay-on="deleteImage" img-id="` + img_id + `" id="deleteImage-` + img_id + `"><i class="pear-icon pear-icon-delete"></i>删除</button>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="layui-progress" lay-filter="img-upload-template-progress">
+                                            <div class="layui-progress-bar layui-bg-primary" lay-percent="100%"></div>
+                                        </div>
+                                    </div>
+                                </div>`;
+                        $("#chapter-img-upload").before(div);
+                        $('#chapter-img-upload>i').addClass('layui-icon-upload');
+                        $('#chapter-img-upload-preview').attr('src', ""); // 图片链接（base64）
+                        element.progress('chapter-img-upload-progress', '0%'); // 进度条复位
+                        element.progress('img-upload-template-progress', '100%'); // 进度条复位
+                        // layer.msg(response.msg, {icon: 1});
+                        form.render();
+                        window.loadPhotos();
+                    });
+                }
+                , end: function () {
+                    window.refresh();
+                }
+            })
         }
     });
 
