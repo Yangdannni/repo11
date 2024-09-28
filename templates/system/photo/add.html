@@ -152,9 +152,29 @@
         </div>
     </fieldset>
 </script>
+{% raw %}
+    <script type="text/html" id="photo-card">
+        <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <div class="layui-form">
+                        <div class="layui-form-item">
+                          <input type="checkbox" name="imageUrl[{{=d.index  }}]" value="1" lay-skin="tag">
+                          <div lay-checkbox>
+                              <i class="layui-icon layui-icon-heart" ></i> 标题模板
+                            </div>
+                      </div>
+                    </div>
+                    <img src="{{= d.url  }}" alt="{{=d.url  }}"
+                         style="max-width: 100%;max-height: 300px;cursor: pointer;">
+                </div>
+            </div>
+        </div>
+    </script>
+{% endraw %}
 {% include 'system/common/footer.html' %}
 <script>
-    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element','upload'], function () {
+    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element', 'upload'], function () {
         const table = layui.table;
         const $ = layui.jquery;
         const element = layui.element;
@@ -162,6 +182,7 @@
         const form = layui.form;
         const layer = layui.layer;
         const upload = layui.upload;
+        const laytpl = layui.laytpl;
 
         let cols = [
             [
@@ -231,20 +252,20 @@
                 window.reToggle();
                 table.resize()
             } else if (obj.event === 'tableType') {
-                const tableType = window.tableType();
-                console.log("  fileTableType.tableType",);
-                obj.before = function (options) {
+                const tableType = window.changeTableType();
+                console.log("fileTableType.tableType:",tableType);
+                obj.done = function (options) {
                     if (tableType === 'picture') {
                         window.cardPicture(options, obj.config.id);
-                        window.tableType("table")
+                        window.changeTableType("table")
                         return;
                     }
-                    window.tableType("picture")
+                    window.changeTableType("picture")
                 }
                 let icon = 'layui-icon-picture layui-font-primary';
                 if (tableType === 'table') {
                     icon = 'layui-icon-slider layui-font-primary';
-                    window.tableType("picture");
+                    window.changeTableType("picture")
                 }
                 // 由默认表格转换为平铺预览
                 obj.config.defaultToolbar[0].icon = icon;
@@ -259,13 +280,13 @@
          * @param type 表格缓存类型 picture-照片，table-表格
          * @returns {any}
          */
-        window.tableType = function (type) {
+        window.changeTableType = function (type) {
             let tableTypeCache = layui.sessionData("fileTableType")["tableType"];
-            if (tableTypeCache == null || tableTypeCache === undefined) {
+            if (tableTypeCache == null || tableTypeCache === undefined ) {
                 layui.sessionData("fileTableType", {key: "tableType", value: "picture"});
-                 tableTypeCache = "picture";
+                tableTypeCache = "picture";
             }
-            if (type !==undefined || type !=null){
+            if (type !== undefined || type != null) {
                 layui.sessionData("fileTableType", {key: "tableType", value: type});
                 tableTypeCache = type;
             }
@@ -276,9 +297,13 @@
             const tableData = table.getData(tableId);
             let divs = []
             divs.push('<div class="layui-row layui-col-space10">')
+            const photoCardDiv = $("#photo-card").html();
             $.each(tableData, function (index, item) {
-                divs.push(`<div class="layui-col-md3 layui-col-sm4 layui-col-xs6"><img class="photo" style="max-width: 100%;max-height: 300px;cursor: pointer;" lay-event="url" src="`
-                    + item.url + `"></i></div>`)
+                item.index=index;
+                laytpl(photoCardDiv).render(item, function (html) {
+                    console.log(html);
+                    divs.push(html)
+                })
             })
             divs.push('</div>')
             $('.layui-table-box').empty();
@@ -542,15 +567,15 @@
             });
         }
 
-        window.add = function (){
-             parent.layer.open({
+        window.add = function () {
+            parent.layer.open({
                 type: 1,
                 title: '文件上传',
                 shade: 0.1,
                 maxmin: true, // 允许全屏最小化
                 area: ['1000px', '600px'],
                 content: $("#upload-image").html()
-                 ,success: function (layero, index) {
+                , success: function (layero, index) {
                     // 章节图片上传
                     window.uploadImage("#chapter-img-upload", "{{ url_for('images.upload') }}", function (response) {
                         let img_src = response.data.thumbnail_url;
