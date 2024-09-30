@@ -79,6 +79,18 @@ def edit(image_id):
         })
 
 
+@bp.delete("/")
+@authorize("admin:image:delete", log=True)
+def batch_delete():
+    req_json = request.get_json(force=True)
+    image_ids = req_json.get("imageIds")
+    logger.info("image_ids: {}", image_ids)
+    for image_id in image_ids:
+        image = image_upload.delete_image_by_id(image_id)
+    return http.success_api(msg="删除成功")
+
+
+
 @bp.delete("/<int:image_id>")
 @authorize("admin:image:delete", log=True)
 def delete(image_id):

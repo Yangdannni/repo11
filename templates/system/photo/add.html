@@ -30,6 +30,67 @@
                 margin-right: 0;
             }
         }
+
+        @media (max-width: 450px) {
+            .layui-upload-drag img {
+                height: 140px;
+                border: none;
+            }
+
+            .layui-upload-drag i img {
+                height: 140px;
+            }
+        }
+
+        @media (min-width: 450px) and (max-width: 1200px) {
+            .layui-upload-drag img {
+                height: 221px;
+                overflow: hidden;
+                border: none;
+            }
+
+            .layui-upload-drag i img {
+                height: 221px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .layui-upload-drag img {
+                max-width: 100%;
+                height: 300px;
+                overflow: hidden;
+                border: none;
+            }
+
+            .layui-upload-drag i img {
+                height: 300px;
+            }
+        }
+
+        /* 遮罩层样式 */
+        .mask {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10%;
+            background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
+            display: none; /* 默认隐藏 */
+            padding-top: 10px;
+            padding-bottom: 5px;
+        }
+
+        .msg-box {
+            position: absolute;
+            bottom: 50px;
+            display: block; /* 默认隐藏 */
+            padding-top: 10px;
+        }
+
+        /* 当鼠标悬停在 .layui-upload-drag 上时显示遮罩层 */
+        .layui-upload-drag:hover .mask {
+            display: block;
+        }
     </style>
 </head>
 <body class="pear-container">
@@ -129,28 +190,21 @@
 <script type="text/html" id="file-uploadTime">
     {{ '  {{layui.util.toDateString(d.create_time,  "yyyy-MM-dd HH:mm:ss")}' |safe }}}
 </script>
-<script type="text/html" id="upload-image">
-    <fieldset class="layui-elem-field">
-        <legend>章节图片</legend>
-        <input type="text" name="imageUrls" lay-verify="imageUrls"
-               autocomplete="off"
-               placeholder="请输入封面图片链接"
-               class="layui-input layui-hide">
-        <div class="layui-field-box">
-            <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;"
-                 id="chapter-img-upload">
-                <i class="layui-icon layui-icon-upload">
-                    <img class="layui-upload-img" id="chapter-img-upload-preview">
-                </i>
-                <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
-                <hr>
-                <div class="layui-progress layui-progress" lay-showPercent="yes"
-                     lay-filter="chapter-img-upload-progress">
-                    <div class="layui-progress-bar" lay-percent=""></div>
-                </div>
+<script type="text/html" id="upload-file-html">
+    <div class="layui-field-box">
+        <div class="layui-upload-drag layui-col-md3 layui-col-sm4 layui-col-xs12" style="display: block; padding:10px;"
+             id="upload-file">
+            <i class="layui-icon layui-icon-upload">
+                <img class="layui-upload-img" id="upload-file-preview" height="200px">
+            </i>
+            <div id="chapter-image-msg" class="msg-box">点击上传，或将文件拖拽到此处</div>
+            <hr>
+            <div class="layui-progress layui-progress" lay-showPercent="yes"
+                 lay-filter="upload-file-progress">
+                <div class="layui-progress-bar" lay-percent=""></div>
             </div>
         </div>
-    </fieldset>
+    </div>
 </script>
 {% raw %}
     <script type="text/html" id="photo-card">
@@ -159,11 +213,11 @@
                 <div class="layui-card-body">
                     <div class="layui-form">
                         <div class="layui-form-item">
-                          <input type="checkbox" name="imageUrl[{{=d.index  }}]" value="1" lay-skin="tag">
-                          <div lay-checkbox>
-                              <i class="layui-icon layui-icon-heart" ></i> 标题模板
+                            <input type="checkbox" name="imageUrl[{{=d.index  }}]" value="1" lay-skin="tag">
+                            <div lay-checkbox>
+                                <i class="layui-icon layui-icon-heart"></i> 标题模板
                             </div>
-                      </div>
+                        </div>
                     </div>
                     <img src="{{= d.url  }}" alt="{{=d.url  }}"
                          style="max-width: 100%;max-height: 300px;cursor: pointer;">
@@ -174,7 +228,7 @@
 {% endraw %}
 {% include 'system/common/footer.html' %}
 <script>
-    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element', 'upload'], function () {
+    layui.use(['table', 'dtree', 'form', 'jquery', 'layer', 'element', 'upload', 'util'], function () {
         const table = layui.table;
         const $ = layui.jquery;
         const element = layui.element;
@@ -183,6 +237,11 @@
         const layer = layui.layer;
         const upload = layui.upload;
         const laytpl = layui.laytpl;
+        const util = layui.util;
+
+        // 照片上传路径
+        const MODULE_IMAGES_PATH = "{{ url_for('images.index') }}";
+        const MODULE_GROUP_PATH = "{{ url_for('system.adminFile.group') }}";
 
         let cols = [
             [
@@ -211,7 +270,7 @@
 
         table.render({
             elem: '#table',
-            url: "{{url_for('images.index')}}?groupId=" + layid,
+            url: MODULE_IMAGES_PATH + "?groupId=" + layid,
             page: true,
             before: function (options) {
                 console.log(options);
@@ -253,7 +312,6 @@
                 table.resize()
             } else if (obj.event === 'tableType') {
                 const tableType = window.changeTableType();
-                console.log("fileTableType.tableType:",tableType);
                 obj.done = function (options) {
                     if (tableType === 'picture') {
                         window.cardPicture(options, obj.config.id);
@@ -282,7 +340,7 @@
          */
         window.changeTableType = function (type) {
             let tableTypeCache = layui.sessionData("fileTableType")["tableType"];
-            if (tableTypeCache == null || tableTypeCache === undefined ) {
+            if (tableTypeCache == null || tableTypeCache === undefined) {
                 layui.sessionData("fileTableType", {key: "tableType", value: "picture"});
                 tableTypeCache = "picture";
             }
@@ -299,7 +357,7 @@
             divs.push('<div class="layui-row layui-col-space10">')
             const photoCardDiv = $("#photo-card").html();
             $.each(tableData, function (index, item) {
-                item.index=index;
+                item.index = index;
                 laytpl(photoCardDiv).render(item, function (html) {
                     console.log(html);
                     divs.push(html)
@@ -338,7 +396,7 @@
                     start = index;
                 }
             })
-            layer.photos({
+            parent.layer.photos({
                 photos: {
                     "title": obj.data.org_name,
                     "start": start,
@@ -359,7 +417,7 @@
             dtree.render({
                 elem: '#tab-dtree',
                 method: 'get',
-                url: "{{ url_for('system.adminFile.group') }}?groupType=" + layid,
+                url: MODULE_GROUP_PATH + "?groupType=" + layid,
                 dataStyle: 'layuiStyle',
                 line: true,
                 skin: '',
@@ -384,8 +442,8 @@
                                 "parentId": 0,
                                 "name": value
                             });
-                            window.groupRequest("post", data,
-                                "{{ url_for('system.adminFile.new_group') }}",
+                            window.ajaxRequest("post", data,
+                                MODULE_GROUP_PATH,
                                 function (result) {
                                     window.renderDtree(layid);
                                 });
@@ -405,8 +463,8 @@
                             "name": name,
                             "groupType": groupType
                         });
-                        window.groupRequest("post", data,
-                            "{{ url_for('system.adminFile.new_group') }}",
+                        window.ajaxRequest("post", data,
+                            MODULE_GROUP_PATH,
                             function (result) {
                                 window.renderDtree(groupType);
                             });
@@ -420,8 +478,8 @@
                             "name": param.context,
                             "groupId": groupId
                         });
-                        window.groupRequest("patch", data,
-                            "/system/file/group/" + groupId, function (result) {
+                        window.ajaxRequest("patch", data,
+                            MODULE_GROUP_PATH + "/" + groupId, function (result) {
                                 window.renderDtree(groupType);
                             });
                     },
@@ -435,8 +493,8 @@
                             "name": name,
                             "groupType": groupType
                         });
-                        window.groupRequest("delete", data,
-                            "/system/file/group/" + groupId, function (result) {
+                        window.ajaxRequest("delete", data,
+                            MODULE_GROUP_PATH + "/" + groupId, function (result) {
                                 window.renderDtree(groupType);
                             });
 
@@ -481,7 +539,7 @@
          */
         window.refresh = function (param) {
             table.reload('table', {
-                url: "{{url_for('images.index')}}",
+                url: MODULE_IMAGES_PATH,
                 where: param
             });
         }
@@ -492,7 +550,7 @@
          * @param url url
          * @param callBack function(result,xhr)
          */
-        window.groupRequest = function (type, data, url, callBack) {
+        window.ajaxRequest = function (type, data, url, callBack) {
             $.ajax({
                 url: url,
                 type: type,
@@ -536,6 +594,7 @@
                 }
             }, "json");
         }
+        // 文件上传
         window.uploadImage = function (selector, url, successFunc) {
             // console.log("selector:", selector)
             const progress_selector = selector.replace("#", "") + "-progress"
@@ -544,7 +603,6 @@
                 , url: url
                 , auto: true
                 , exts: 'jpg|png|gif|bmp|jpeg'
-                , size: 20000
                 , choose: function (obj) {
 
                 }
@@ -566,24 +624,49 @@
                 }
             });
         }
+        // 加载图片预览
+        window.loadPhotos = function () {
+            $(".chapter-upload-image").on("click", function () {
+                // 获取图片链接
+                let img_src = $(this).attr('alt');
+                let src = $(this).attr('src');
+                let pid = $(this).attr('id');
+                parent.layer.photos({
+                    photos: {
+                        "title": img_src,
+                        "start": 0,
+                        "data": [
+                            {
+                                "alt": src,
+                                "pid": pid,
+                                "src": img_src,
+                            }
+                        ]
+                    },
+                    footer: false
+                });
+            });
+        }
 
+        // 新增操作
         window.add = function () {
-            parent.layer.open({
+            layer.open({
                 type: 1,
                 title: '文件上传',
                 shade: 0.1,
                 maxmin: true, // 允许全屏最小化
-                area: ['1000px', '600px'],
-                content: $("#upload-image").html()
+                area: ['600px', '500px'],
+                content: $("#upload-file-html").html()
                 , success: function (layero, index) {
+                    layer.full(index);
                     // 章节图片上传
-                    window.uploadImage("#chapter-img-upload", "{{ url_for('images.upload') }}", function (response) {
+                    window.uploadImage("#upload-file", MODULE_IMAGES_PATH, function (response) {
                         let img_src = response.data.thumbnail_url;
                         let img_alt = response.data.url;
                         let img_id = response.data.id;
                         // // console.log(response)
                         const div = `<div class="">
-                                    <div class="layui-upload-drag layui-col-md2" style="display: block; padding:10px;">
+                                    <div class="layui-upload-drag layui-col-md3 layui-col-sm4 layui-col-xs12" style="display: block; padding:10px;">
                                         <input type="text" name="chapterImageUrl" value="'+res.data.url+'" class="layui-hide" lay-verify="chapterImageUrl">
                                         <img class="layui-upload-img chapter-upload-image" src="` + img_src + `" alt="` + img_alt + `" id="` + img_id + `">
                                         <div class="mask">
@@ -598,10 +681,10 @@
                                         </div>
                                     </div>
                                 </div>`;
-                        $("#chapter-img-upload").before(div);
-                        $('#chapter-img-upload>i').addClass('layui-icon-upload');
-                        $('#chapter-img-upload-preview').attr('src', ""); // 图片链接（base64）
-                        element.progress('chapter-img-upload-progress', '0%'); // 进度条复位
+                        $("#upload-file").before(div);
+                        $('#upload-file>i').addClass('layui-icon-upload');
+                        $('#upload-file-preview').attr('src', ""); // 图片链接（base64）
+                        element.progress('upload-file-progress', '0%'); // 进度条复位
                         element.progress('img-upload-template-progress', '100%'); // 进度条复位
                         // layer.msg(response.msg, {icon: 1});
                         form.render();
@@ -613,6 +696,114 @@
                 }
             })
         }
+        /**
+         * 批量删除
+         */
+        window.batchRemove = function (obj) {
+            let data = table.checkStatus(obj.config.id).data
+            if (data.length === 0) {
+                layer.msg('未选中数据', {
+                    icon: 3,
+                    time: 1000
+                })
+                return false
+            }
+            let imageIds = []
+            const hasCheck = table.checkStatus('table')
+            const hasCheckData = hasCheck.data
+            if (hasCheckData.length > 0) {
+                $.each(hasCheckData, function (index, element) {
+                    imageIds.push(element.id)
+                })
+            }
+            layer.confirm('确定要删除这些图片', {
+                icon: 3,
+                title: '提示'
+            }, function (index) {
+                console.log("ids:", imageIds)
+                layer.close(index)
+                let loading = layer.load()
+                const data = JSON.stringify({
+                    "imageIds": imageIds
+                });
+                window.ajaxRequest('delete', data, MODULE_IMAGES_PATH, function (result) {
+                    layer.close(loading);
+                    let field = form.val('form');
+                    window.refresh(field);
+                })
+            })
+        }
+        /**
+         * 删除
+         * @param obj
+         */
+        window.remove = function (obj) {
+            layer.confirm('确定要删除?', {
+                icon: 3,
+                title: '提示'
+            }, function (index) {
+                layer.close(index)
+                let loading = layer.load()
+                window.ajaxRequest('delete', null, MODULE_IMAGES_PATH + "/" + obj.data['id'], function (result) {
+                    layer.close(loading);
+                    let field = form.val('form');
+                    window.refresh(field);
+                })
+            })
+        }
+        // 遮罩上的删除按钮
+        util.on("lay-on", {
+            changeImage: function () {
+                // console.log(this);
+                const imageId = $(this).attr("img-id");
+                const input = `<input type="file" name="file" id="input-` + imageId + `" class="layui-hide">`
+                $(this).after(input);
+                const url = MODULE_IMAGES_PATH + "/" + imageId;
+                const index = layer.confirm('确定要更换吗？', {icon: 3},
+                    function () {
+                        $("#input-" + imageId).trigger('click');
+                        layer.close(index);
+                    }, function () {
+                        layer.msg('取消更改');
+                    });
+                window.uploadImage("#input-" + imageId, url, function (response) {
+                    let img_src = response.data.thumbnail_url;
+                    let img_alt = response.data.url;
+                    let img_id = response.data.id;
+                    // // console.log("img_id",img_id);
+                    $("#" + imageId).attr("src", img_src);
+                    $("#" + imageId).attr("alt", img_alt);
+                    form.render();
+                    window.loadPhotos();
+                });
+            },
+            deleteImage: function () {
+                const imagId = $(this).attr("img-id");
+                // console.log("imagId", imagId)
+                const index = layer.confirm('确定要删除吗？删除后不可恢复！', {icon: 3}, function () {
+                    $.ajax({
+                        url: MODULE_IMAGES_PATH + "/" + imagId,
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        type: 'delete',
+                        success: function (result) {
+                            if (result.success) {
+                                layer.msg(result.msg, {icon: 1, time: 1000}, function () {
+                                    $("#" + imagId).parent(".layui-upload-drag").remove();
+                                })
+                            } else {
+                                layer.msg(result.msg, {icon: 2, time: 1000})
+                            }
+                        },
+                        error: function (response) {
+                            layer.msg("删除失败！", {icon: 2, time: 1000})
+                        }
+                    })
+                }, function () {
+                    layer.msg('取消更改');
+                });
+            }
+        });
     });
 
 </script>
