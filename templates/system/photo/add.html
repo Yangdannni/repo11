@@ -91,6 +91,16 @@
         .layui-upload-drag:hover .mask {
             display: block;
         }
+
+        .checkbox-right-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .layui-card-body-img {
+            overflow: hidden;
+        }
     </style>
 </head>
 <body class="pear-container">
@@ -210,17 +220,13 @@
     <script type="text/html" id="photo-card">
         <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
             <div class="layui-card">
-                <div class="layui-card-body">
-                    <div class="layui-form">
-                        <div class="layui-form-item">
-                            <input type="checkbox" name="imageUrl[{{=d.index  }}]" value="1" lay-skin="tag">
-                            <div lay-checkbox>
-                                <i class="layui-icon layui-icon-heart"></i> 标题模板
-                            </div>
-                        </div>
+                <div class="layui-card-body layui-card-body-img" style="padding: 0px;">
+                    <div class="image-container">
+                        <img src="{{= d.url  }}" alt="{{=d.url  }}" style="max-height: 300px;cursor: pointer;">
                     </div>
-                    <img src="{{= d.url  }}" alt="{{=d.url  }}"
-                         style="max-width: 100%;max-height: 300px;cursor: pointer;">
+                    <div class="checkbox-right-top">
+                        <input type="checkbox" name="imags[{{ d.index }}]" data-id="{{ d.index }}">
+                    </div>
                 </div>
             </div>
         </div>
@@ -272,8 +278,9 @@
             elem: '#table',
             url: MODULE_IMAGES_PATH + "?groupId=" + layid,
             page: true,
+            cellExpandedMode: 'tips',
             before: function (options) {
-                console.log(options);
+                // console.log(options);
             },
             toolbar: '#toolbar',
             defaultToolbar: [
@@ -328,24 +335,24 @@
                 // 由默认表格转换为平铺预览
                 obj.config.defaultToolbar[0].icon = icon;
                 table.reload("table", obj);
-
-                console.log(obj)
-
             }
         });
+        window.renderCardTable = function () {
+
+        }
         /**
          * 缓存
          * @param type 表格缓存类型 picture-照片，table-表格
          * @returns {any}
          */
         window.changeTableType = function (type) {
-            let tableTypeCache = layui.sessionData("fileTableType")["tableType"];
+            let tableTypeCache = localStorage.getItem("upload-tableType");
             if (tableTypeCache == null || tableTypeCache === undefined) {
-                layui.sessionData("fileTableType", {key: "tableType", value: "picture"});
+                localStorage.setItem("upload-tableType", "picture");
                 tableTypeCache = "picture";
             }
             if (type !== undefined || type != null) {
-                layui.sessionData("fileTableType", {key: "tableType", value: type});
+                localStorage.setItem("upload-tableType", type);
                 tableTypeCache = type;
             }
             return tableTypeCache;
@@ -354,23 +361,61 @@
             console.log(options);
             const tableData = table.getData(tableId);
             let divs = []
-            divs.push('<div class="layui-row layui-col-space10">')
+            divs.push('<div class="layui-card"><div class="layui-card-body"> <div class="layui-row layui-col-space10 layui-bg-gray">')
             const photoCardDiv = $("#photo-card").html();
             $.each(tableData, function (index, item) {
                 item.index = index;
                 laytpl(photoCardDiv).render(item, function (html) {
-                    console.log(html);
+                    // console.log(html);
                     divs.push(html)
                 })
             })
-            divs.push('</div>')
+            divs.push('</div></div></div>')
             $('.layui-table-box').empty();
             $('.layui-table-box').append(divs.join(""));
+            form.render('checkbox');
+            $('.layui-card-body-img').on({
+                click: function () {
+                    // 获取兄弟节点checkbox-right-top
+                    const checkbox = $(this).children('.checkbox-right-top').find('input[type=checkbox]');
+                    // 切换复选框状态
+                    checkbox.prop('checked', !checkbox.prop('checked'));
+                },
+                contextmenu: function (event) {
+                    event.preventDefault(); // 阻止默认上下文菜单
+                    const checkbox = $(this).children('.checkbox-right-top').find('input[type=checkbox]');
+                    const id = $(checkbox).attr('data-id');
+                    window.preview(options.data, id)
+                }
+            });
+
         }
         window.reToggle = function () {
             $('.user-left').toggleClass('user-collapsed')
             $('.user-main').toggleClass('user-collapsed')
             $('.layui-row').toggleClass('layui-col-space10')
+        }
+        window.preview = function (urls, startIndex) {
+            const data = [];
+            let start = startIndex;
+            $.each(urls, function (index, item) {
+                data.push({
+                    "alt": item.org_name,
+                    "pid": index,
+                    "src": item.url
+                });
+                if (item.id === startIndex) {
+                    start = index;
+                }
+            })
+            parent.layer.photos({
+                photos: {
+                    "title": startIndex,
+                    "start": start,
+                    "data": data
+                },
+                footer: false // 是否显示底部栏 --- 2.8.16+
+            });
         }
         /**
          * 图片预览
@@ -378,32 +423,13 @@
          */
         window.photoPreview = function (obj) {
             const tableData = table.getData(obj.config.id);
-            console.log(tableData)
+            // console.log(tableData)
             const url = obj.data[obj.event];
             if (!url || url === '') {
                 layer.msg('图片地址错误！')
                 return
             }
-            const data = [];
-            let start = 0;
-            $.each(tableData, function (index, item) {
-                data.push({
-                    "alt": item.org_name,
-                    "pid": index,
-                    "src": item.url
-                });
-                if (item.id === obj.data.id) {
-                    start = index;
-                }
-            })
-            parent.layer.photos({
-                photos: {
-                    "title": obj.data.org_name,
-                    "start": start,
-                    "data": data
-                },
-                footer: false // 是否显示底部栏 --- 2.8.16+
-            });
+            window.preview(tableData, obj.data.id);
         }
 
         /**
@@ -435,7 +461,7 @@
                     icon: 'layui-icon layui-icon-add-circle-fine',
                     handler: function (param, elem) {
                         layer.prompt({title: '添加根目录'}, function (value, index, elem) {
-                            console.log(value)
+                            /** console.log(value) **/
                             if (value === '') return elem.focus();
                             const data = JSON.stringify({
                                 "groupType": layid,
@@ -450,7 +476,7 @@
                             // 关闭 prompt
                             layer.close(index);
                         });
-                        console.log(param, elem)
+                        /** console.log(param, elem) **/
                     }
                 }],
                 toolbarFun: {
@@ -470,7 +496,7 @@
                             });
                     },
                     editTreeNode: function (param, $div) {	//编辑树节点后调用的函数，用于用户自定义，如未指定则树不会发生变化
-                        console.log(param);
+                        /** console.log(param); **/
                         const groupId = param.nodeId;
                         const parentId = param.parentId;
                         const groupType = layid;
@@ -484,7 +510,7 @@
                             });
                     },
                     delTreeNode: function (param, $div) {
-                        console.log(param);
+                        /** console.log(param); **/
                         const groupId = param.nodeId;
                         const parentId = param.parentId;
                         const groupType = layid;
@@ -512,12 +538,9 @@
                 response: {statusCode: 0, treeId: 'id', parentId: 'parentId', title: 'name', basicData: "groupType"},
             });
             // 菜单栏渲染
-            dtree.on('node(\'tab-dtree\')', function (obj) {
-                {#console.log("obj", obj);#}
-
+            dtree.on("node('tab-dtree')", function (obj) {
                 let field = form.val('form');
                 field.groupId = obj.param.nodeId;
-                {#console.log(field);#}
                 window.refresh(field)
             })
         }
