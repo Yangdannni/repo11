@@ -105,5 +105,8 @@ def delete_image_by_id(_id):
     image = Image.query.filter_by(id=_id).delete()
     db.session.commit()
     upload_url = current_app.config.get("UPLOADED_IMAGES_DEST")
-    os.remove(upload_url + '/' + filename)
+    try:
+        os.remove(upload_url + '/' + filename)
+    except FileNotFoundError:
+        pass
     return image
