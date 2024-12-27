@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,56 +8,57 @@
 <form class="layui-form" action="">
     <div class="mainBox">
         <div class="main-container">
-            <div class="main-container">
-                <div class="layui-form-item">
-                    <label class="layui-form-label">ID标识</label>
-                    <div class="layui-input-block">
-                        <input type="text" name="id" lay-verify="title" autocomplete="off" placeholder="请输入任务id"
-                               class="layui-input">
-                    </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">ID标识</label>
+                <div class="layui-input-block">
+                    <input type="text" name="id" lay-verify="title" autocomplete="off" placeholder="请输入任务id"
+                            class="layui-input" required>
                 </div>
-                <div class="layui-form-item">
-                    <label class="layui-form-label">名称</label>
-                    <div class="layui-input-block">
-                        <input type="text" name="name" lay-verify="title" autocomplete="off" placeholder="请输入名称"
-                               class="layui-input">
-                    </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" lay-verify="title" autocomplete="off" placeholder="请输入名称"
+                            class="layui-input" required>
                 </div>
-                <div class="layui-form-item">
-                    <label class="layui-form-label">任务类型</label>
-                    <div class="layui-input-block">
-                        <select name="type" lay-filter="type" lay-verify="required" lay-search>
-                            <option value="date">date 一次性指定固定时间，只执行一次</option>
-                            <option value="interval">interval 间隔调度，隔多长时间执行一次</option>
-                            <option value="cron">cron 指定相对时间执行</option>
-                        </select>
-                    </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">任务类型</label>
+                <div class="layui-input-block">
+                    <select name="type" lay-filter="type" lay-verify="required" lay-search>
+                        <option value="date">date 一次性指定固定时间，只执行一次</option>
+                        <option value="interval">interval 间隔调度，隔多长时间执行一次</option>
+                        <option value="cron">cron 指定相对时间执行</option>
+                    </select>
                 </div>
-                <div class="layui-form-item">
-                    <label class="layui-form-label">函数</label>
-                    <div class="layui-input-block">
-                        <select name="functions" lay-verify="required" lay-search>
-                            {% for task in task_list %}
-                                <option value="{{ task }}">{{ task }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">函数</label>
+                <div class="layui-input-block">
+                    <select name="functions" lay-verify="required" lay-search>
+                        {% for task in task_list %}
+                            <option value="{{ task }}">{{ task }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
-                <div class="layui-form-item" id="datetimeItem">
-                    <label class="layui-form-label">固定时间</label>
-                    <div class="layui-input-block">
-                        <input name="datetime" type="text" class="layui-input" id="datetime">
-                    </div>
+            </div>
+            <div class="layui-form-item" id="datetimeItem" style="display: none">
+                <label class="layui-form-label">固定时间</label>
+                <div class="layui-input-block">
+                    <input name="datetime" type="datetime" class="layui-input" id="datetime">
                 </div>
-                <div class="layui-form-item" style="display: none" id="timeItem">
-                    <label class="layui-form-label">时间</label>
-                    <div class="layui-input-block">
-                        <input name="time"  type="text" class="layui-input" id="time">
-                    </div>
+            </div>
+            <div class="layui-form-item" id="intervalItem" style="display: none">
+                <label class="layui-form-label">间隔时间</label>
+                <div class="layui-input-block">
+                    <input name="interval" type="text" class="layui-input" placeholder="秒、分钟、小时、天（如: 30 秒）" id="interval">
                 </div>
-
-
-                </select>
+            </div>
+            <div class="layui-form-item" id="cronItem" style="display: none">
+                <label class="layui-form-label">Cron 表达式</label>
+                <div class="layui-input-block">
+                    <input name="cron" type="text" class="layui-input" placeholder="Cron表达式: 15 10 * * 1-5 解释:每周一至周五的10:15" id="cron">
+                </div>
             </div>
         </div>
     </div>
@@ -64,7 +66,7 @@
     </div>
     <div class="bottom">
         <div class="button-container">
-            <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" lay-filter="role-save">
+            <button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" lay-filter="task-save">
                 <i class="layui-icon layui-icon-ok"></i>
                 提交
             </button>
@@ -82,59 +84,62 @@
         let form = layui.form
         let $ = layui.jquery
         var laydate = layui.laydate;
-
-        laydate.render({
-            elem: '#datetime'
-            , type: 'datetime'
-        });
-         laydate.render({
-            elem: '#time'
-            , type: 'time'
-        });
-
+        let MODULE_PATH = "{{ url_for('system.adminTask.main') }}"
+        // laydate.render({
+        //     elem: '#datetime',
+        //     type: 'datetime'
+        // });
 
         form.on('select(type)', function (data) {
             if (data.value === 'date') {
-                $('#timeItem').hide()
-                $('#datetimeItem').show()
+                $('#intervalItem').hide();
+                $('#cronItem').hide();
+                $('#datetimeItem').show();
+                laydate.render({
+                    elem: '#datetime'
+                    , type: 'datetime'
+                });
             } else if (data.value === 'interval') {
-                console.log('interval')
-                 $('#datetimeItem').hide()
-                $('#timeItem').show()
-                 $('#timeItem').val('')
+                $('#datetimeItem').hide();
+                $('#cronItem').hide();
+                $('#intervalItem').show();
 
             } else if (data.value === 'cron') {
-                console.log('cron')
-                 $('#datetimeItem').hide()
-                $('#timeItem').show()
-                $('#timeItem').val('')
+                $('#datetimeItem').hide();
+                $('#intervalItem').hide();
+                $('#cronItem').show();
+            }
+        });
 
+        form.on('submit(task-save)', function (data) {
+            // Prepare data based on type
+            let requestData = { ...data.field };
+            if (requestData.type === 'interval') {
+                requestData.interval = $('#interval').val();
+            } else if (requestData.type === 'cron') {
+                requestData.cron = $('#cron').val();
             }
 
-        })
-
-
-        form.on('submit(role-save)', function (data) {
             $.ajax({
-                url: '/admin/task/save',
-                data: JSON.stringify(data.field),
+                url: MODULE_PATH + 'save',
+                data: JSON.stringify(requestData),
                 dataType: 'json',
                 contentType: 'application/json',
                 type: 'post',
                 success: function (result) {
                     if (result.success) {
                         layer.msg(result.msg, {icon: 1, time: 1000}, function () {
-                            parent.layer.close(parent.layer.getFrameIndex(window.name))//关闭当前页
-                            parent.layui.table.reload('role-table')
-                        })
+                            parent.layer.close(parent.layer.getFrameIndex(window.name)) //关闭当前页
+                            parent.layui.table.reload('task-table')
+                        });
                     } else {
-                        layer.msg(result.msg, {icon: 2, time: 1000})
+                        layer.msg(result.msg, {icon: 2, time: 1000});
                     }
                 }
-            })
-            return false
-        })
-    })
+            });
+            return false;
+        });
+    });
 </script>
 </body>
 </html>

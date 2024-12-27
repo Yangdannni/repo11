@@ -1,9 +1,9 @@
 import logging
 from datetime import timedelta
 
-
 # from urllib.parse import quote_plus as urlquote
 
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 
 class BaseConfig:
     SUPERADMIN = 'admin'
@@ -47,6 +47,9 @@ class BaseConfig:
     # 数据库的配置信息
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
     # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{urlquote(MYSQL_PASSWORD)}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
+    SCHEDULER_JOBSTORES = {
+        'default': SQLAlchemyJobStore(url='sqlite:///./jobs.sqlite')  # 使用 SQLite 数据库存储任务
+    }
 
     # 默认日志等级
     LOG_LEVEL = logging.WARN
