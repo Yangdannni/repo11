@@ -5,6 +5,8 @@ from applications.config import BaseConfig
 from applications.extensions import init_plugs
 from applications.view import init_bps
 
+from applications.extensions.init_apscheduler import init_scheduler
+
 
 def create_app():
     app = Flask(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -13,6 +15,9 @@ def create_app():
 
     # 注册flask组件
     init_plugs(app)
+
+    # 初始化任务调度器
+    init_scheduler(app)
 
     # 注册蓝图
     init_bps(app)
