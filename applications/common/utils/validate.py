@@ -2,7 +2,15 @@
 import validators
 from markupsafe import escape
 from validators import validator
+import html
 
+def xss_escape(s):
+    """
+    XSS防护
+    """
+    if s is None:
+        return None
+    return html.escape(str(s))
 
 def str_escape(s):
     if not s:
