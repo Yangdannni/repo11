@@ -24,7 +24,7 @@ def get_disk_partitions_list():
         disk_partitions = psutil.disk_partitions()
         for i in disk_partitions:
             try:
-                a = psutil.disk_usage(i.device)
+                a = psutil.disk_usage(i.mountpoint)
             except PermissionError:
                 continue
 
