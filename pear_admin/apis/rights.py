@@ -3,6 +3,7 @@ from copy import deepcopy
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
+from pear_admin.common.utils.responses import JsonResponse
 from pear_admin.extensions import db
 from pear_admin.orms import RightsORM
 
@@ -38,7 +39,8 @@ def rights_list():
             else:
                 tree_dict[rights_dict["pid"]].append(rights_dict)
 
-        return {"code": 0, "data": tree_dict.get(0)}
+        return JsonResponse().set_body(tree_dict.get(0)).ok()
+
     if t == "treetable":  # tree table 数据
         page = request.args.get("page", type=int, default=1)
         per_page = request.args.get("per_page", type=int, default=10)
@@ -63,8 +65,8 @@ def rights_list():
                 data["children"].append(child_data)
                 data["isParent"] = True
             ret.append(data)
-        return {"code": 0, "msg": "请求权限数据成功", "count": pages.total, "data": ret}
-    return {"code": 0, "msg": "请求权限数据成功，"}
+        return JsonResponse().set_msg("请求权限数据成功").set_body(ret).ok()
+    return JsonResponse().set_msg("请求权限数据成功").ok()
 
 
 @rights_api.post("/rights")
@@ -77,7 +79,7 @@ def create_rights():
         data["sort"] = int(data["sort"])
     rights_obj = RightsORM(**data)
     rights_obj.save()
-    return {"code": 0, "msg": "新增权限数据成功"}
+    return JsonResponse().set_msg("新增权限数据成功").ok()
 
 
 @rights_api.put("/rights/<int:rid>")
@@ -90,7 +92,7 @@ def change_rights(rid):
     for key, value in data.items():
         setattr(rights_obj, key, value)
     rights_obj.save()
-    return {"code": 0, "msg": "修改权限数据成功"}
+    return JsonResponse().set_msg("修改权限数据成功").ok()
 
 
 @rights_api.delete("/rights/<int:rid>")
@@ -98,4 +100,4 @@ def change_rights(rid):
 def delete_rights(rid):
     rights_obj = RightsORM.query.get(rid)
     rights_obj.delete()
-    return {"code": 0, "msg": "删除权限数据成功"}
+    return JsonResponse().set_msg("删除权限数据成功").ok()

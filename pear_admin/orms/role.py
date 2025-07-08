@@ -13,18 +13,9 @@ class RoleORM(BaseORM):
 
     rights_ids = db.Column(
         db.String(512),
-        comment="权限ids,1,2,5。冗余字段，用户缓存用户权限",
+        comment="权限 ids,1,2,5。冗余字段，用户缓存用户权限",
     )
 
     rights_list = db.relationship(
         "RightsORM", secondary="ums_role_rights", backref=db.backref("role")
     )
-
-    def json(self):
-        return {
-            "id": self.id,
-            "name": self.name,
-            "code": self.code,
-            "desc": self.desc,
-            "rights_ids": self.rights_ids,
-        }

@@ -84,7 +84,7 @@
         </div>
       </div>
       <div class="layui-form-item">
-        <label class="layui-form-label">上级部门ID</label>
+        <label class="layui-form-label">上级部门 ID</label>
         <div class="layui-input-block">
           <input
             type="text"
@@ -145,7 +145,7 @@
           elem: "#department-table",
           id: "department-table",
           url: "/api/v1/department?type=tree", // 此处为静态模拟数据，实际使用时需换成真实接口
-          height: "full-35", // 最大高度减去其他容器已占有的高度差
+          height: "full", // 最大高度减去其他容器已占有的高度差
           toolbar: "#department-toolbar",
           page: true,
           cols: [
