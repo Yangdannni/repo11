@@ -6,6 +6,7 @@ from applications.common.utils.http import success_api, fail_api, table_api
 from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
 from applications.extensions import db
+from applications.extensions.init_limit import limiter
 from applications.models import Dept, User
 from applications.schemas import DeptSchema
 
@@ -18,6 +19,7 @@ def main():
 
 
 @bp.post('/data')
+@limiter.limit("60 per minute")
 @authorize("system:dept:main", log=True)
 def data():
     dept = Dept.query.order_by(Dept.sort).all()

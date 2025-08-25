@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import render_template, jsonify
 
 
 def init_error_views(app):
@@ -13,3 +13,9 @@ def init_error_views(app):
     @app.errorhandler(500)
     def internal_server_error(e):
         return render_template('errors/500.html'), 500
+
+    @app.errorhandler(429)
+    def ratelimit_exceeded(e):
+        return jsonify(
+            success=False, msg="请求频率超限，请稍后再试。"
+        )

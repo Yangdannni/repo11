@@ -6,6 +6,7 @@ from applications.common.utils.http import table_api, success_api, fail_api
 from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
 from applications.extensions import db
+from applications.extensions.init_limit import limiter
 from applications.models import Role, Power, User
 from applications.schemas import RoleOutSchema, PowerOutSchema2
 
@@ -20,6 +21,7 @@ def main():
 
 # 表格数据
 @bp.get('/data')
+@limiter.limit("60 per minute")
 @authorize("system:role:main")
 def table():
     role_name = str_escape(request.args.get('roleName', type=str))

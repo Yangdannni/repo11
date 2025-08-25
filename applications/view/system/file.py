@@ -4,6 +4,7 @@ from flask import Blueprint, request, render_template, jsonify, current_app
 from applications.common.utils.http import fail_api, success_api, table_api
 from applications.common.utils.rights import authorize
 from applications.extensions import db
+from applications.extensions.init_limit import limiter
 from applications.models import Photo
 from applications.common.utils import upload as upload_curd
 
@@ -19,6 +20,7 @@ def index():
 
 #  图片数据
 @bp.get('/table')
+@limiter.limit("60 per minute")
 @authorize("system:file:main")
 def table():
     page = request.args.get('page', type=int)

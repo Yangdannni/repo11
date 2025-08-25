@@ -8,6 +8,7 @@ from applications.common.utils.http import table_api, fail_api, success_api
 from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
 from applications.extensions import db
+from applications.extensions.init_limit import limiter
 from applications.models import Role, Dept
 from applications.models import User, AdminLog
 
@@ -23,6 +24,7 @@ def main():
 
 #   用户分页查询
 @bp.get('/data')
+@limiter.limit("60 per minute")
 @authorize("system:user:main")
 def data():
     # 获取请求参数
