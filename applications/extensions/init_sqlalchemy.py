@@ -64,7 +64,7 @@ class Query(BaseQuery):
         if page is None:
             page = request.args.get('page', type=int)
         if limit is None:
-            limit = request.args.get('limit', type=int)
+            limit = min(request.args.get('limit', default=10, type=int), 90)
 
         return self.paginate(page=page,
                              per_page=limit,

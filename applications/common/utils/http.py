@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request
 
 
 def success_api(msg: str = "成功"):
@@ -36,6 +36,6 @@ def table_api(msg: str = "", count=0, data=None, limit=10):
         'code': 0,
         'data': data,
         'count': count,
-        'limit': limit
+        'limit': min(request.args.get('limit', default=10, type=int), 90)
     }
     return jsonify(res)
