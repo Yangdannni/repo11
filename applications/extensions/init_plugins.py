@@ -6,7 +6,7 @@ from flask import Blueprint
 import json
 import importlib
 
-plugin_bp = Blueprint('plugin', __name__, url_prefix='/plugin')
+# plugin_bp = Blueprint('plugin', __name__, url_prefix='/plugin')
 
 PLUGIN_ENABLE_FOLDERS = []
 PLUGIN_IMPORTLIB = []
@@ -17,7 +17,6 @@ def register_plugin(app: Flask):
     获取所有插件并加载
     """
     global PLUGIN_ENABLE_FOLDERS
-    app.register_blueprint(plugin_bp)
     # 载入插件过程
     # plugin_folder 配置的是插件的文件夹名
     PLUGIN_ENABLE_FOLDERS = app.config['PLUGIN_ENABLE_FOLDERS']
@@ -34,14 +33,15 @@ def register_plugin(app: Flask):
                     plugin_info = json.loads(f.read())
 
             # 将插件全部载入
-            PLUGIN_IMPORTLIB.append(importlib.import_module('plugins.' + plugin_folder))
+            plugin_module = importlib.import_module('plugins.' + plugin_folder)
+            if plugin_module not in PLUGIN_IMPORTLIB:
+                PLUGIN_IMPORTLIB.append(plugin_module)
 
             print(f" * Plugin: Loaded plugin: {plugin_info['plugin_name']} .")
         except BaseException as e:
             info = f" * Plugin: Crash a error when loading {plugin_info['plugin_name'] if len(plugin_info) != 0 else 'plugin'} :" + "\n"
             app.logger.error(info)
             app.logger.exception(e)
-
 
 def broadcast_execute(app: Flask, function_name):
     for plugin in PLUGIN_IMPORTLIB:
