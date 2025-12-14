@@ -1,0 +1,6 @@
+{
+    "plugin_name": "task",
+	"author": "laok",
+    "version": "1.0.1",
+    "description": "计划任务管理插件"
+}

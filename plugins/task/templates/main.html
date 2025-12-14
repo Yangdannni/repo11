@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>任务管理</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+  <div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" action="">
+            <div class="layui-form-item">
+                <label class="layui-form-label">搜索</label>
+                <div class="layui-input-inline">
+                    <input type="text" id="selectname" name="selectname" placeholder="" class="layui-input">
+                </div>
+                <button class="layui-btn layui-btn-md" lay-submit lay-filter="db-query">
+                    <i class="layui-icon layui-icon-search"></i>
+                    查询
+                </button>
+                <button type="reset" class="layui-btn layui-btn-primary layui-btn-md">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+<div class="layui-card">
+    <div class="layui-card-body">
+        <table id="task-table" lay-filter="task-table"></table>
+    </div>
+</div>
+<style>
+  .crontab-format {
+      font-family: monospace;
+      white-space: pre; /* 确保空格和换行被保留 */
+      padding: 10px;
+      background: #f4f4f4;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+  }
+</style>
+<div class="layui-card">
+    <div class="layui-card-header">
+        <h3>📋 计划任务使用指南</h3>
+    </div>
+    <div class="layui-card-body">
+        <div class="layui-collapse">
+            <!-- 自定义任务文件 -->
+            <div class="layui-colla-item">
+                <h2 class="layui-colla-title">
+                    <i class="layui-icon layui-icon-file"></i> 添加自定义任务文件
+                </h2>
+                <div class="layui-colla-content layui-show">
+                    <div class="layui-text">
+                        <p>在插件目录 <code>plugins/task/tasks/</code> 下添加 Python 文件，文件名必须以 <code>.py</code> 为后缀，如 <code>my_task.py</code>。</p>
+                        <p>文件内容需确保可独立运行，否则会导致任务执行失败。</p>
+                        <pre class="crontab-format">
+# 示例：创建一个简单的任务函数
+
+def hello_world():
+    print('Hello, World! 这是一个计划任务')
+    
+def test_task(a, b):
+    print(f'Task executed with params: {a}, {b}')
+
+# 可选：添加主函数用于测试
+if __name__ == '__main__':
+    hello_world()
+    test_task('param1', 'param2')
+                        </pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务类型说明 -->
+            <div class="layui-colla-item">
+                <h2 class="layui-colla-title">
+                    <i class="layui-icon layui-icon-timer"></i> 任务类型说明
+                </h2>
+                <div class="layui-colla-content">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>类型</th>
+                                <th>描述</th>
+                                <th>适用场景</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>date</td>
+                                <td>一次性指定固定时间，只执行一次</td>
+                                <td>特定时间点执行的任务，如定时备份</td>
+                            </tr>
+                            <tr>
+                                <td>interval</td>
+                                <td>间隔调度，每隔指定时间执行一次</td>
+                                <td>定期执行的任务，如每30秒检查一次状态</td>
+                            </tr>
+                            <tr>
+                                <td>cron</td>
+                                <td>基于Cron表达式的相对时间执行</td>
+                                <td>复杂时间规则的任务，如每天早上9点执行</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cron表达式说明 -->
+            <div class="layui-colla-item">
+                <h2 class="layui-colla-title">
+                    <i class="layui-icon layui-icon-code"></i> Cron表达式格式
+                </h2>
+                <div class="layui-colla-content">
+                    <h5>基本格式</h5>
+                    <pre class="crontab-format">
+*  *  *  *  *
+│ │ │ │ │
+│ │ │ │ └─── 星期 (0-7)，0和7都表示星期日
+│ │ │ └───── 月份 (1-12)
+│ │ └─────── 日期 (1-31)
+│ └───────── 小时 (0-23)
+└─────────── 分钟 (0-59)
+                    </pre>
+                    
+                    <h5>特殊符号</h5>
+                    <div class="layui-row layui-col-space15">
+                        <div class="layui-col-md6">
+                            <ul class="layui-timeline">
+                                <li class="layui-timeline-item">
+                                    <i class="layui-icon layui-timeline-axis">*</i>
+                                    <div class="layui-timeline-content layui-text">
+                                        <h6 class="layui-timeline-title">星号 (*)</h6>
+                                        <p>表示该字段可以是任何值，如 <code>* * * * *</code> 表示每分钟执行</p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <i class="layui-icon layui-timeline-axis">,</i>
+                                    <div class="layui-timeline-content layui-text">
+                                        <h6 class="layui-timeline-title">逗号 (,)</h6>
+                                        <p>用于指定多个值，如 <code>0 9,18 * * *</code> 表示每天9点和18点执行</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="layui-col-md6">
+                            <ul class="layui-timeline">
+                                <li class="layui-timeline-item">
+                                    <i class="layui-icon layui-timeline-axis">-</i>
+                                    <div class="layui-timeline-content layui-text">
+                                        <h6 class="layui-timeline-title">连字符 (-)</h6>
+                                        <p>用于指定范围，如 <code>0 9-17 * * *</code> 表示每天9点到17点每分钟执行</p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <i class="layui-icon layui-timeline-axis">/</i>
+                                    <div class="layui-timeline-content layui-text">
+                                        <h6 class="layui-timeline-title">斜杠 (/) </h6>
+                                        <p>用于表示步长，如 <code>*/5 * * * *</code> 表示每5分钟执行一次</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h5>常用示例</h5>
+                    <div class="layui-row layui-col-space15">
+                        <div class="layui-col-md6">
+                            <ul class="layui-timeline">
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>* * * * *</code> - 每分钟执行一次
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>0 12 * * *</code> - 每天中午12点执行
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>0 9 * * 1-5</code> - 每周一至周五早上9点执行
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="layui-col-md6">
+                            <ul class="layui-timeline">
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>0 0 1 * *</code> - 每月1号零点执行
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>*/30 * * * *</code> - 每30分钟执行一次
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="layui-timeline-item">
+                                    <div class="layui-timeline-content">
+                                        <p class="layui-timeline-title">
+                                            <code>0 0 * * 0</code> - 每周日零点执行
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 注意事项 -->
+            <div class="layui-colla-item">
+                <h2 class="layui-colla-title">
+                    <i class="layui-icon layui-icon-warning"></i> 注意事项
+                </h2>
+                <div class="layui-colla-content">
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <div class="layui-timeline-content">
+                                <p class="layui-timeline-title">
+                                    <i class="layui-icon layui-icon-tips" style="color: #FFB800;"></i> 
+                                    任务函数名必须唯一，不能与其他文件中的函数名重复
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <div class="layui-timeline-content">
+                                <p class="layui-timeline-title">
+                                    <i class="layui-icon layui-icon-tips" style="color: #FFB800;"></i> 
+                                    新增任务文件后，需重新加载任务列表才能看到新的函数
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <div class="layui-timeline-content">
+                                <p class="layui-timeline-title">
+                                    <i class="layui-icon layui-icon-tips" style="color: #FFB800;"></i> 
+                                    一次性任务执行完成后会自动暂停，状态变为"已暂停"
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <div class="layui-timeline-content">
+                                <p class="layui-timeline-title">
+                                    <i class="layui-icon layui-icon-tips" style="color: #FFB800;"></i> 
+                                    任务执行日志可在控制台查看，生产环境建议配置日志文件
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+</div>
+<script type="text/html" id="task-toolbar">
+    {% if authorize("system:task:add") %}
+        <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="add">
+            <i class="layui-icon layui-icon-add-1"></i>
+            新增
+        </button>
+    {% endif %}
+</script>
+<script type="text/html" id="task-bar">
+    {% if authorize("system:task:edit") %}
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit"><i
+                class="layui-icon layui-icon-edit"> 编辑</i>
+        </button>
+    {% endif %}
+    {% if authorize("system:task:remove") %}
+        <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="remove"><i
+                class="layui-icon layui-icon-delete"> 删除</i>
+        </button>
+    {% endif %}
+</script>
+
+{% raw %}
+<script type="text/html" id="task-status">
+    <input type="checkbox" name="enable" value="{{d.id}}" lay-skin="switch" lay-text="正在运行|已经暂停"
+           lay-filter="task-enable" {{# if(d.next_run_time != null){ }}checked{{# } }}>
+</script>
+{% endraw %}
+
+{% raw %}
+<script type="text/html" id="task-createTime">
+    {{layui.util.toDateString(d.start_date,  "yyyy-MM-dd HH:mm:ss")}}
+</script>
+<script type="text/html" id="task-next_run_time">
+    {{layui.util.toDateString(d.next_run_time,  "yyyy-MM-dd HH:mm:ss")}}
+</script>
+{% endraw %}
+</body>
+{% include 'system/common/footer.html' %}
+<script>
+  layui.use(['table', 'form', 'jquery', 'popup', 'common'], function () {
+    let table = layui.table
+    let form = layui.form
+    let $ = layui.jquery
+    let popup = layui.popup
+    let MODULE_PATH = "/task/"
+    let cols = [
+      [
+        { type: 'checkbox' },
+        { title: 'ID', field: 'id', align: 'center', width: 100 },
+        { title: '函数', field: 'func', align: 'center' },
+        { title: '名称', field: 'name', align: 'center' },
+        { title: '开始时间', field: 'start_date', align: 'center',templet: '#task-createTime'},
+        { title: '是否运行', field: 'next_run_time', align: 'center', templet: '#task-status' },
+        { title:'下一次运行时间', field: 'next_run_time', align: 'center', templet: '#task-next_run_time'},
+        { title: '类型', field: 'trigger', align: 'center' },
+        { title: '操作', toolbar: '#task-bar', align: 'center', width: 195 }
+      ]
+    ]
+    
+    table.render({
+      elem: '#task-table',
+      url: MODULE_PATH + 'data',
+      page: true,
+      cols: cols,
+      skin: 'line',
+      toolbar: '#task-toolbar',
+      defaultToolbar: [{ 
+        layEvent: 'refresh',
+        icon: 'layui-icon-refresh',
+      }, 'filter', 'print', 'exports']
+    })
+
+    // 表单提交事件
+    form.on('submit(db-query)', function(data) {
+      table.reload('task-table', {
+          where: data.field, // 传递查询条件
+          page: { curr: 1 } // 从第一页开始
+      });
+      return false; // 阻止表单默认提交
+    });
+
+    table.on('tool(task-table)', function (obj) {
+      if (obj.event === 'remove') {
+        window.remove(obj)
+      } else if (obj.event === 'edit') {
+        window.edit(obj)
+      }
+    })
+
+    table.on('toolbar(task-table)', function (obj) {
+      if (obj.event === 'add') {
+        window.add()
+      } else if (obj.event === 'refresh') {
+        window.refresh()
+      } else if (obj.event === 'batchRemove') {
+        window.batchRemove(obj)
+      }
+    })
+
+    form.on('submit(task-query)', function (data) {
+      table.reload('task-table', { where: data.field })
+      return false
+    })
+    //弹出窗设置 自己设置弹出百分比
+    function screen () {
+      if (typeof width !== 'number' || width === 0) {
+        width = $(window).width() * 0.5
+      }
+      if (typeof height !== 'number' || height === 0) {
+        height = $(window).height() - 100
+      }
+      return [width + 'px', height + 'px']
+    }
+
+    form.on('switch(task-enable)', function (obj) {
+      let operate
+      if (obj.elem.checked) {
+        operate = 'enable'
+      } else {
+        operate = 'disable'
+      }
+      let loading = layer.load()
+      $.ajax({
+        url: MODULE_PATH + operate,
+        data: JSON.stringify({ id: this.value }),
+        dataType: 'json',
+        contentType: 'application/json',
+        type: 'put',
+        success: function (result) {
+          layer.close(loading)
+          if (result.success) {
+            layer.msg(result.msg, { icon: 1, time: 1000 })
+          } else {
+            layer.msg(result.msg, { icon: 2, time: 1000 })
+          }
+        }
+      })
+    })
+
+    window.add = function () {
+      layer.open({
+        type: 2,
+        title: '新增任务',
+        shade: 0.1,
+        area: ['500px', '500px'],
+        content: MODULE_PATH + 'add'
+      })
+    }
+
+
+
+    window.edit = function (obj) {
+      layer.open({
+        type: 2,
+        title: '修改任务',
+        shade: 0.1,
+        area: ['500px', '500px'],
+        content: MODULE_PATH + 'edit/' + obj.data['id']
+      })
+    }
+
+    window.remove = function (obj) {
+      layer.confirm('确定要移除该任务', { icon: 3, title: '提示' }, function (index) {
+        layer.close(index)
+        let loading = layer.load()
+        // console.log(obj.data)
+        $.ajax({
+          url: MODULE_PATH + 'remove/' + obj.data['id'],
+          dataType: 'json',
+          type: 'delete',
+          success: function (result) {
+            layer.close(loading)
+            if (result.success) {
+              layer.msg(result.msg, { icon: 1, time: 1000 }, function () {
+                obj.del()
+              })
+            } else {
+              layer.msg(result.msg, { icon: 2, time: 1000 })
+            }
+          }
+        })
+      })
+    }
+
+    window.refresh = function () {
+      table.reload('task-table')
+    }
+  })
+</script>
+</html>
