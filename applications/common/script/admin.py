@@ -533,6 +533,45 @@ powerdata = [
         create_time=now_time,
         enable=1,
 
+    ), Power(
+        id=60,
+        name='系统设置',
+        type='1',
+        code='system:settings:main',
+        url='/system/settings/',
+        open_type='_iframe',
+        parent_id='1',
+        icon='layui-icon layui-icon-set',
+        sort=8,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=61,
+        name='系统设置查看',
+        type='2',
+        code='system:settings:view',
+        url='',
+        open_type='',
+        parent_id='60',
+        icon='',
+        sort=1,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=62,
+        name='系统设置更新',
+        type='2',
+        code='system:settings:update',
+        url='',
+        open_type='',
+        parent_id='60',
+        icon='',
+        sort=2,
+        create_time=now_time,
+        enable=1,
+
     )
 
 ]

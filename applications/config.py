@@ -1,5 +1,20 @@
 import logging
+import json
+import os
 from datetime import timedelta
+
+# 配置文件路径
+CONFIG_FILE_PATH = 'applications/config.json'
+
+# 读取JSON配置文件
+def load_json_config():
+    try:
+        if os.path.exists(CONFIG_FILE_PATH):
+            with open(CONFIG_FILE_PATH, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception as e:
+        print(f"加载JSON配置文件失败: {e}")
+    return {}
 
 
 class BaseConfig:
@@ -36,27 +51,9 @@ class BaseConfig:
     # JSON 配置
     JSON_AS_ASCII = False
 
-    # 配置多个数据库连接的连接串写法示例
-    # HOSTNAME: 指数据库的IP地址、USERNAME：指数据库登录的用户名、PASSWORD：指数据库登录密码、PORT：指数据库开放的端口、DATABASE：指需要连接的数据库名称
-    # MSSQL:    f"mssql+pymssql://{USERNAME}:{PASSWORD}@{HOSTNAME}:{PORT}/{DATABASE}?charset=cp936"
-    # MySQL:    f"mysql+pymysql://{USERNAME}:{PASSWORD}@{HOSTNAME}:{PORT}/{DATABASE}?charset=utf8mb4"
-    # Oracle:   f"oracle+cx_oracle://{USERNAME}:{PASSWORD}@{HOSTNAME}:{PORT}/{DATABASE}"
-    # SQLite    "sqlite:/// database.db"
-    # Postgres f"postgresql+psycopg2://{USERNAME}:{PASSWORD}@{HOSTNAME}:{PORT}/{DATABASE}"
-    # Oracle的第二种连接方式
-    # dsnStr = cx_Oracle.makedsn({HOSTNAME}, 1521, service_name='orcl')
-    # connect_str = "oracle://%s:%s@%s" % ('{USERNAME}', ' {PASSWORD}', dsnStr)
-
-    #  在SQLALCHEMY_BINDS 中设置：'{数据库连接别名}': '{连接串}'
-    # 最后在models的数据模型class中，在__tablename__前设置        __bind_key__ = '{数据库连接别名}'  即可，表示该数据模型不使用默认的数据库连接，改用“SQLALCHEMY_BINDS”中设置的其他数据库连接
-    #  SQLALCHEMY_BINDS = {
-    #    'testMySQL': 'mysql+pymysql://test:123456@192.168.1.1:3306/test?charset=utf8',
-    #    'testMsSQL': 'mssql+pymssql://test:123456@192.168.1.1:1433/test?charset=cp936',
-    #    'testOracle': 'oracle+cx_oracle://test:123456@192.168.1.1:1521/test',
-    #    'testSQLite': 'sqlite:///database.db
-    # }
-
     # 数据库的配置信息
+    # 数据库URI，默认使用SQLite数据库，文件路径为项目根目录下的pear.db
+    # 默认地址：SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
 
     # 默认日志等级
@@ -82,3 +79,17 @@ class BaseConfig:
     SESSION_USE_SIGNER = True  # 是否对发送到浏览器上 session 的 cookie 值进行加密
 
     SECRET_KEY = "pear-system-flask"
+    
+    # 从JSON配置文件加载配置，并覆盖默认配置
+    def __init__(self):
+        json_config = load_json_config()
+        for key, value in json_config.items():
+            if hasattr(self, key):
+                # 特殊处理PERMANENT_SESSION_LIFETIME，转换为timedelta对象
+                if key == 'PERMANENT_SESSION_LIFETIME':
+                    setattr(self, key, timedelta(days=value))
+                else:
+                    setattr(self, key, value)
+
+# 实例化BaseConfig，这样其他地方导入时就能使用更新后的配置
+BaseConfig = BaseConfig()
