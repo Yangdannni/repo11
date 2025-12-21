@@ -382,3 +382,41 @@ def remove_job(_id):
     scheduler = get_scheduler()
     scheduler.remove_job(str(_id))
     return success_api(msg="删除成功")
+
+
+@task_blueprint.delete('/uninstall')
+@authorize('system:task:remove', log=True)
+def uninstall():
+    """卸载插件"""
+    try:
+        global _scheduler
+        
+        # 1. 停止并清理调度器
+        if _scheduler:
+            _scheduler.shutdown(wait=True)
+            _scheduler = None
+        
+        # 2. 从权限管理系统中删除计划任务菜单
+        try:
+            from applications.models import Power
+            from applications.extensions import db
+            
+            # 查找计划任务菜单
+            task_menu = Power.query.filter_by(name='计划任务').first()
+            if task_menu:
+                # 删除相关的子权限（如果有）
+                sub_powers = Power.query.filter_by(parent_id=task_menu.id).all()
+                for power in sub_powers:
+                    db.session.delete(power)
+                
+                # 删除计划任务菜单
+                db.session.delete(task_menu)
+                db.session.commit()
+        except Exception as e:
+            print(f"删除菜单时出错: {e}")
+            # 继续执行卸载流程，不中断
+        
+        return success_api(msg="插件卸载成功")
+    except Exception as e:
+        print(f"卸载插件时出错: {e}")
+        return fail_api(msg="插件卸载失败")

@@ -276,6 +276,12 @@ if __name__ == '__main__':
             新增
         </button>
     {% endif %}
+    {% if authorize("system:task:remove") %}
+        <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="uninstall">
+            <i class="layui-icon layui-icon-close"></i>
+            卸载插件
+        </button>
+    {% endif %}
 </script>
 <script type="text/html" id="task-bar">
     {% if authorize("system:task:edit") %}
@@ -365,8 +371,41 @@ if __name__ == '__main__':
         window.refresh()
       } else if (obj.event === 'batchRemove') {
         window.batchRemove(obj)
+      } else if (obj.event === 'uninstall') {
+        window.uninstall()
       }
     })
+
+    window.uninstall = function () {
+      layer.confirm('确定要卸载该插件吗？卸载后将清除所有任务数据和菜单配置。', { 
+        icon: 3, 
+        title: '警告',
+        btn: ['确定卸载', '取消']
+      }, function (index) {
+        layer.close(index)
+        let loading = layer.load()
+        $.ajax({
+          url: MODULE_PATH + 'uninstall',
+          dataType: 'json',
+          type: 'delete',
+          success: function (result) {
+            layer.close(loading)
+            if (result.success) {
+              layer.msg(result.msg, { icon: 1, time: 2000 }, function () {
+                // 卸载成功后刷新页面或跳转到其他页面
+                window.location.href = '/'
+              })
+            } else {
+              layer.msg(result.msg, { icon: 2, time: 2000 })
+            }
+          },
+          error: function () {
+            layer.close(loading)
+            layer.msg('卸载失败，请重试', { icon: 2, time: 2000 })
+          }
+        })
+      })
+    }
 
     form.on('submit(task-query)', function (data) {
       table.reload('task-table', { where: data.field })
