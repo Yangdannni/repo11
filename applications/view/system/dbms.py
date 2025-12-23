@@ -386,7 +386,7 @@ def create_table_post():
             if primary_key:
                 field_def += " PRIMARY KEY"
                 if field_type.lower() == 'integer':
-                    field_def += " AUTOINCREMENT"
+                    field_def += " AUTO_INCREMENT"
             
             # 非空
             if not_null:

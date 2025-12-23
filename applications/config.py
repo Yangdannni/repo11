@@ -55,6 +55,8 @@ class BaseConfig:
     # 数据库URI，默认使用SQLite数据库，文件路径为项目根目录下的pear.db
     # 默认地址：SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../pear.db'
+    # MySQL链接
+    # SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://username:password@localhost:3306/pear_admin?charset=utf8mb4'
 
     # 默认日志等级
     LOG_LEVEL = logging.WARN
