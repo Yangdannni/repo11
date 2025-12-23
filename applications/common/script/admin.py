@@ -196,6 +196,84 @@ powerdata = [
         enable=1,
 
     ), Power(
+        id=14,
+        name='数据管理',
+        type='1',
+        code='system:dbms:main',
+        url='/system/dbms/',
+        open_type='_iframe',
+        parent_id='1',
+        icon='layui-icon layui-icon-database',
+        sort=6,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=63,
+        name='数据添加',
+        type='2',
+        code='system:dbms:add',
+        url='',
+        open_type='',
+        parent_id='14',
+        icon='',
+        sort=1,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=64,
+        name='数据编辑',
+        type='2',
+        code='system:dbms:edit',
+        url='',
+        open_type='',
+        parent_id='14',
+        icon='',
+        sort=2,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=65,
+        name='数据删除',
+        type='2',
+        code='system:dbms:remove',
+        url='',
+        open_type='',
+        parent_id='14',
+        icon='',
+        sort=3,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=66,
+        name='数据保存',
+        type='2',
+        code='system:dbms:save',
+        url='',
+        open_type='',
+        parent_id='14',
+        icon='',
+        sort=4,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
+        id=67,
+        name='数据创建表',
+        type='2',
+        code='system:dbms:create',
+        url='',
+        open_type='',
+        parent_id='14',
+        icon='',
+        sort=5,
+        create_time=now_time,
+        enable=1,
+
+    ), Power(
         id=13,
         name='日志管理',
         type='1',
@@ -588,7 +666,7 @@ def add_user_role():
 
 
 def add_role_power():
-    admin_powers = Power.query.filter(Power.id.in_([1, 3, 4, 9, 12, 13, 17, 18, 44, 48])).all()
+    admin_powers = Power.query.filter(Power.id.in_([1, 3, 4, 9, 12, 13, 14, 17, 18, 44, 48])).all()
     admin_user = Role.query.filter_by(id=2).first()
     for i in admin_powers:
         admin_user.power.append(i)

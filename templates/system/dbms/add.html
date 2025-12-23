@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ dbName }} 添加</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body>
+  <form class="layui-form">
+    <div class="mainBox">
+        <div class="main-container">
+              <input type="hidden" name="dbname" value="{{ dbName }}">
+              {% for column in columns %}
+                  <div class="layui-form-item">
+                      <label class="layui-form-label">
+                          {{ column.name }}
+                          {% if not column.nullable %}<span style="color: red;">*</span>{% endif %}
+                      </label>
+                      <div class="layui-input-block">
+                          <!-- 根据字段类型生成不同控件 -->
+                          {% set type_lower = column.type | lower %}
+                          
+                          <!-- 数字类型 -->
+                          {% if 'int' in type_lower or 'float' in type_lower or 'decimal' in type_lower or 'numeric' in type_lower %}
+                              <input type="number" 
+                                     name="{{ column.name }}" 
+                                     placeholder="{{ column.comment or '请输入数字' }}" 
+                                     {% if not column.nullable %}lay-verify="required"{% endif %} 
+                                     {% if column.default is not none %}value="{{ column.default }}"{% endif %} 
+                                     class="layui-input">
+                          
+                          <!-- 布尔类型 -->
+                          {% elif 'bool' in type_lower or 'boolean' in type_lower %}
+                              <input type="checkbox" 
+                                     name="{{ column.name }}" 
+                                     lay-skin="switch" 
+                                     lay-text="是|否" 
+                                     {% if column.default is not none and column.default in [1, '1', 'true', True] %}checked{% endif %}>
+                          
+                          <!-- 日期时间类型 -->
+                          {% elif 'date' in type_lower or 'time' in type_lower or 'datetime' in type_lower or 'timestamp' in type_lower %}
+                              {% if column.default in ['当前时间', '自动生成'] %}
+                                  <!-- 对于自动生成的日期时间，设置为不可编辑 -->
+                                  <input type="text" 
+                                         name="{{ column.name }}" 
+                                         value="" 
+                                         readonly 
+                                         placeholder="{{ column.default }}" 
+                                         class="layui-input layui-bg-gray auto-datetime" 
+                                         id="{{ column.name }}">
+                              {% else %}
+                                  <input type="text" 
+                                         name="{{ column.name }}" 
+                                         placeholder="{{ column.comment or '请选择日期时间' }}" 
+                                         {% if not column.nullable %}lay-verify="required"{% endif %} 
+                                         {% if column.default is not none %}value="{{ column.default }}"{% endif %} 
+                                         class="layui-input" 
+                                         id="{{ column.name }}">
+                                  <script>layui.laydate.render({elem: '#{{ column.name }}'})</script>
+                              {% endif %}
+                          
+                          <!-- 长文本类型 -->
+                          {% elif 'text' in type_lower or 'clob' in type_lower %}  
+                              <textarea name="{{ column.name }}" 
+                                        placeholder="{{ column.comment or '请输入内容' }}" 
+                                        {% if not column.nullable %}lay-verify="required"{% endif %} 
+                                        class="layui-textarea" 
+                                        rows="5">{% if column.default is not none %}{{ column.default }}{% endif %}</textarea>
+                          
+                          <!-- 字符串类型 -->
+                          {% else %}
+                              <input type="text" 
+                                     name="{{ column.name }}" 
+                                     placeholder="{{ column.comment or '请输入内容' }}" 
+                                     {% if not column.nullable %}lay-verify="required"{% endif %} 
+                                     {% if column.default is not none %}value="{{ column.default }}"{% endif %} 
+                                     class="layui-input">
+                          {% endif %}
+                          
+                          <!-- 默认值提示 -->
+                          {% if column.default is not none %}
+                              <div class="layui-form-mid layui-word-aux">
+                                  默认值: {{ column.default }}
+                              </div>
+                          {% endif %}
+                      </div>
+                  </div>
+              {% endfor %}   
+        </div>
+    </div>
+    <div class="bottom">
+      <div class="button-container">
+            <button type="submit" class="layui-btn layui-btn-sm" lay-submit="" lay-filter="db-save">
+                <i class="layui-icon layui-icon-ok"></i>
+                提交
+            </button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">
+                <i class="layui-icon layui-icon-refresh"></i>
+                重置
+            </button>
+        </div>
+  </div>
+</form>
+{% include 'system/common/footer.html' %}
+<script>
+  layui.use(['form', 'jquery', 'laydate'], function () {
+    let form = layui.form
+    let $ = layui.jquery
+    let laydate = layui.laydate
+    
+    // 页面加载时自动填充当前时间到自动生成的日期时间字段
+    $(document).ready(function() {
+      // 获取当前时间
+      let now = new Date();
+      let year = now.getFullYear();
+      let month = String(now.getMonth() + 1).padStart(2, '0');
+      let day = String(now.getDate()).padStart(2, '0');
+      let hours = String(now.getHours()).padStart(2, '0');
+      let minutes = String(now.getMinutes()).padStart(2, '0');
+      let seconds = String(now.getSeconds()).padStart(2, '0');
+      
+      // 格式化为 YYYY-MM-DD HH:MM:SS
+      let currentDatetime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      
+      // 填充到所有带有 auto-datetime 类的输入框
+      $('.auto-datetime').val(currentDatetime);
+    });
+    
+    // let MODULE_PATH = '/admin/system/dbms/'
+    let MODULE_PATH = "{{ url_for('system.dbms.main') }}"
+    form.on('submit(db-save)', function (data) {
+      let loading = layer.load()
+      let formData = data.field;
+      $.ajax({
+        url: MODULE_PATH + 'save',
+        data: JSON.stringify(data.field),
+        dataType: 'json',
+        contentType: 'application/json',
+        type: 'post',
+        success: function (result) {
+          layer.close(loading)
+          if (result.success) {
+            layer.msg(result.msg, { icon: 1, time: 1000 }, function () {
+              parent.layer.close(parent.layer.getFrameIndex(window.name))//关闭当前页
+              parent.layui.table.reload('db-dataTable')
+            })
+          } else {
+            layer.msg(result.msg, { icon: 2, time: 1000 })
+          }
+        }
+      })
+      // console.log(data.field)
+      return false
+    })
+  })
+</script>
+</body>
+</html>

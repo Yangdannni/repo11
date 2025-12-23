@@ -1,6 +1,7 @@
 from flask import Flask, Blueprint
 
 from applications.view.system.dict import bp as dict_bp
+from applications.view.system.dbms import bp as dbms_bp
 from applications.view.system.file import bp as file_bp
 from applications.view.system.index import bp as index_bp
 from applications.view.system.log import bp as log_bp
@@ -22,6 +23,7 @@ system_bp = Blueprint('system', __name__, url_prefix='/system')
 def register_system_bps(app: Flask):
     # 在admin_bp下注册子蓝图
     system_bp.register_blueprint(user_bp)
+    system_bp.register_blueprint(dbms_bp)
     system_bp.register_blueprint(file_bp)
     system_bp.register_blueprint(monitor_bp)
     system_bp.register_blueprint(log_bp)

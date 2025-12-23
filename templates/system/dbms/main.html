@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>数据管理</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+  <div class="layui-card">
+    <div class="layui-card-body">
+        <form class="layui-form" action="">
+            <div class="layui-form-item">
+                <label class="layui-form-label">数据库表名</label>
+                <div class="layui-input-inline">
+                    <!-- <input type="text" name="dbName" placeholder="" class="layui-input"> -->
+                    <select class="layui-word-aux" name="dbName" >
+                      <option value="">请选择</option>
+                      
+                      {% for item in db_list %}
+                        <option value="{{ item }}">{{ item }}</option>
+                      {% endfor %}
+                    </select>
+
+                </div>
+                <button class="layui-btn layui-btn-md layui-btn-primary" lay-submit lay-filter="db-query">
+                    <i class="layui-icon layui-icon-search"></i>
+                    查询
+                </button>
+                <button type="reset" class="layui-btn layui-btn-md">
+                    <i class="layui-icon layui-icon-refresh"></i>
+                    重置
+                </button>
+                <div style="display: inline-block; margin-left: 20px;"></div>
+                {% if authorize("system:dbms:create") %}
+                <button class="layui-btn layui-btn-md layui-btn-normal" style="float: right;" lay-submit lay-filter="db-create">
+                    <i class="layui-icon layui-icon-addition"></i>
+                    创建表
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+<div id="db-table-data" class="layui-card" style="display: none;" >
+    <div class="layui-card-body">
+        <table id="db-dataTable" lay-filter="db-dataTable"></table>
+    </div>
+</div>
+<script type="text/html" id="db-toolbar">
+  {% if authorize("system:dbms:add") %}
+      <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="add">
+          <i class="pear-icon pear-icon-add"></i>
+          新增
+      </button>
+  {% endif %}
+  {% if authorize("system:dbms:remove") %}
+      <button class="layui-btn layui-btn-sm" lay-event="batchRemove">
+          <i class="pear-icon pear-icon-ashbin"></i>
+          删除
+      </button>
+  {% endif %}
+</script>
+
+
+{# 修改操作 #}
+<script type="text/html" id="db-bar">
+  {% if authorize("system:dbms:edit") %}
+      <button class="layui-btn layui-btn-xs" lay-event="edit"><i class="pear-icon pear-icon-edit"> 编辑</i>
+      </button>
+  {% endif %}
+  {% if authorize("system:dbms:remove") %}
+      <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="remove"><i
+              class="pear-icon pear-icon-ashbin"> 删除</i>
+      </button>
+  {% endif %}
+</script>
+
+{% include 'system/common/footer.html' %}
+<script>
+  layui.use(['form', 'jquery', 'table', 'layer'], function () {
+      let form = layui.form;
+      let $ = layui.jquery;
+      let table = layui.table;
+      let layer = layui.layer;
+  
+      // let MODULE_PATH = '/admin/system/dbms/';
+      let MODULE_PATH = "{{ url_for('system.dbms.main') }}"
+      
+  
+      // 创建表按钮函数，移到外部使其始终可用
+      window.createTable = function () {
+          layer.open({
+              type: 2,
+              maxmin: true,
+              title: '创建数据库表',
+              shade: 0.1,
+              area: ['800px', '600px'],
+              content: 'create',
+              success: function (layero, index) {
+                  // 默认最大化窗口
+                  layer.full(index);
+              }
+          })
+      };
+      
+      form.on('submit(db-create)', function (data) {
+          window.createTable();
+          return false;
+      });
+      
+      form.on('submit(db-query)', function (data) {
+          let loading = layer.load();
+          let formData = data.field;
+          $.ajax({
+              url: MODULE_PATH + 'query',
+              data: JSON.stringify(formData),
+              dataType: 'json',
+              contentType: 'application/json',
+              type: 'post',
+              success: function (result) {
+                  layer.close(loading);
+                  if (result.success) {    
+                    // 显示表格
+                    $('#db-table-data').show();
+                    // console.log(result.data); // 打印查询结果
+                    let data = result.data; // 假设 result.data 是从后端返回的数据
+                    let fields = result.fields
+                    // 根据指定顺序生成表头
+                    let header = fields.map(function(field) {
+                        return {field: field, title: field };
+                    });
+                    // 动态更新表格内容
+                    let cols = [
+                      [
+                        {
+                          type: 'checkbox'
+                        },
+                        ...header,
+                        {
+                          title: '操作',
+                          toolbar: '#db-bar',
+                          align: 'center',
+                          unresize: true,
+                          width: 200
+                        }
+                      ]
+                    ]
+                    // console.log(cols);
+                    table.render({
+                        elem: '#db-dataTable',
+                        data: data,
+                        cols: cols,
+                        page: true , // 是否开启分页
+                        skin: 'line',
+                        toolbar: '#db-toolbar',
+                        align: 'center' ,
+                        defaultToolbar: [{
+                          layEvent: 'refresh',
+                          icon: 'layui-icon-refresh',
+                        }, 'filter', 'print', 'exports']
+                    });
+                    // table删除按钮
+                    table.on('tool(db-dataTable)', function (obj) {
+                      if (obj.event === 'remove') {
+                          window.remove(obj)
+                        }else if (obj.event === 'edit') {
+                            window.edit(obj)
+                        }
+                      })
+                    // table添加按钮
+                    table.on('toolbar(db-dataTable)', function (obj) {
+                      if (obj.event === 'create') {
+                        window.createTable()
+                      } else if (obj.event === 'add') {
+                        window.add()
+                      } else if (obj.event === 'refresh') {
+                        window.refresh()
+                      } else if (obj.event === 'batchRemove') {
+                        window.batchRemove(obj)
+                      }
+                    })
+                    // table删除按钮
+                    window.remove = function (obj) {
+                      layer.confirm('确定要删除吗？', {
+                        icon: 3,
+                        title: '提示'
+                      }, function (index) {
+                        layer.close(index)
+                        let loading = layer.load()
+                        $.ajax({
+                          url: MODULE_PATH + 'remove',
+                          data: { 
+                            id: obj.data['id'],
+                            dbName: formData['dbName']
+                          },
+                          dataType: 'json',
+                          type: 'POST',
+                          success: function (res) {
+                            layer.close(loading)
+                            if (res.success) {
+                              layer.msg(res.msg, {
+                                icon: 1,
+                                time: 1000
+                              }, function () {
+                                obj.del()
+                              })
+                            } else {
+                              layer.msg(res.msg, {
+                                icon: 2,
+                                time: 1000
+                              })
+                            }
+                          }
+                        })
+                    })
+                  }
+                  // table批量删除
+                  window.batchRemove = function (obj) {
+                  let data = table.checkStatus(obj.config.id).data
+                  if (data.length === 0) {
+                    layer.msg('未选中数据', {
+                      icon: 3,
+                      time: 1000
+                    })
+                    return false
+                  }
+                  var ids = []
+                  var hasCheck = table.checkStatus('db-dataTable')
+                  var hasCheckData = hasCheck.data
+                  if (hasCheckData.length > 0) {
+                    $.each(hasCheckData, function (index, element) {
+                      ids.push(element.id)
+                    })
+                  }
+                  layer.confirm('确定要删除这些参数吗？', {
+                    icon: 3,
+                    title: '提示'
+                  }, function (index) {
+                    layer.close(index)
+                    let loading = layer.load()
+                    $.ajax({
+                      url: MODULE_PATH + 'batchRemove',
+                      data: { 
+                        ids: ids,
+                        dbName: formData['dbName'],
+                       },
+                      dataType: 'json',
+                      type: 'POST',
+                      success: function (res) {
+                        layer.close(loading)
+                        if (res.success) {
+                          layer.msg(res.msg, {
+                            icon: 1,
+                            time: 1000
+                          }, function () {
+                            table.reload('db-dataTable')
+                          })
+                        } else {
+                          layer.msg(res.msg, {
+                            icon: 2,
+                            time: 1000
+                          })
+                        }
+                      }
+                    })
+                  })
+                }
+                  // table添加按钮
+                  window.add = function () {
+                  layer.open({
+                    type: 2,
+                    maxmin: true,
+                    title: formData['dbName'] + ' [新增]',
+                    shade: 0.1,
+                    area: ['550px', '550px'],
+                    content: 'add' + '?dbname=' + formData['dbName']
+                  })
+                }
+                  // table编辑按钮
+                  window.edit = function (obj) {
+                    layer.open({
+                        type: 2,
+                        maxmin: true,
+                        title: formData['dbName'] + ' [修改]',
+                        shade: 0.1,
+                        area: ['550px', '500px'],
+                        content: 'edit' + '?id=' + obj.data['id'] + '&dbname=' + formData['dbName']
+                    })
+                  }
+
+                  layer.msg(result.msg, { icon: 1, time: 1000 });
+                  window.refresh = function () {
+                      table.reload('db-dataTable')
+                  }
+                } else {
+                    layer.msg(result.msg, { icon: 2, time: 1000 });
+                }
+              },
+              error: function (xhr, status, error) {
+                  layer.close(loading);
+                  layer.msg('请求失败，请稍后重试', { icon: 2, time: 1000 });
+              }
+          });
+  
+          return false; //阻止表单的默认提交行为。
+      });
+  });
+ 
+</script>
