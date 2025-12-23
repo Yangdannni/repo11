@@ -190,16 +190,28 @@
     }
 
     function kill() {
-        var success = true;
-        layui.$.ajax({
-            url: "/system/monitor/kill",
-            success: function (res) {
-                layui.popup.failure(res.msg);
-                success = false;
-            },
-            complete: function (xhr) {
-                if (success) layui.popup.success("已发送关闭命令。");
-            }
+        // 添加确认框
+        layui.layer.confirm('确定要关闭程序吗？此操作将导致当前进程终止。', {
+            icon: 3,
+            title: '确认关闭'
+        }, function(index) {
+            // 确认后发送请求
+            layui.$.ajax({
+                url: "/system/monitor/kill",
+                success: function (res) {
+                    // 根据后端返回的success字段判断成功或失败
+                    if (res.success) {
+                        layui.popup.success(res.msg);
+                    } else {
+                        layui.popup.failure(res.msg);
+                    }
+                },
+                error: function (xhr) {
+                    layui.popup.failure("请求失败，请检查网络连接。");
+                }
+            });
+            // 关闭确认框
+            layui.layer.close(index);
         });
     }
 

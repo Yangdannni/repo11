@@ -19,38 +19,88 @@ bp = Blueprint('adminMonitor', __name__, url_prefix='/monitor')
 
 def get_disk_partitions_list():
     disk_partitions_list = []
+    # 获取当前操作系统
+    current_os = platform.system()
+    
     # 判断是否在容器中
     if not os.path.exists('/.dockerenv'):
-        disk_partitions = psutil.disk_partitions()
-        for i in disk_partitions:
+        if current_os == 'Windows':
+            # Windows系统：使用WMIC命令获取磁盘信息
             try:
-                a = psutil.disk_usage(i.mountpoint)
-            except PermissionError:
-                continue
-
-            disk_partitions_dict = {
-                'device': i.device,
-                'fstype': i.fstype,
-                'total': a.total,
-                'used': a.used,
-                'free': a.free,
-                'percent': a.percent
-            }
-            disk_partitions_list.append(disk_partitions_dict)
+                import subprocess
+                # 使用wmic命令获取磁盘信息
+                cmd = ['wmic', 'logicaldisk', 'where', 'drivetype=3', 'get', 'caption,filesystem,size,freespace', '/format:csv']
+                result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+                output = result.stdout.strip()
+                
+                # 解析CSV输出
+                lines = output.split('\n')
+                # 跳过表头和空行
+                for line in lines[2:]:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    
+                    # 分割CSV字段
+                    parts = line.split(',')
+                    if len(parts) >= 4:
+                        caption = parts[1].strip()
+                        filesystem = parts[2].strip() if len(parts) > 2 else ''
+                        # 注意WMIC命令返回的顺序是：Caption, FileSystem, FreeSpace, Size
+                        freespace_str = parts[3].strip() if len(parts) > 3 else '0'
+                        size_str = parts[4].strip() if len(parts) > 4 else '0'
+                        
+                        # 转换为数值
+                        try:
+                            size = int(size_str) if size_str else 0
+                            freespace = int(freespace_str) if freespace_str else 0
+                            used = size - freespace if size > 0 else 0
+                            percent = (used / size * 100) if size > 0 else 0
+                            
+                            disk_partitions_dict = {
+                                'device': caption,
+                                'fstype': filesystem,
+                                'total': size,
+                                'used': used,
+                                'free': freespace,
+                                'percent': round(percent, 2)
+                            }
+                            disk_partitions_list.append(disk_partitions_dict)
+                        except ValueError:
+                            continue
+            except Exception:
+                # 如果WMIC命令失败，返回空列表
+                pass
+        else:
+            # Linux系统：正常使用psutil
+            disk_partitions = psutil.disk_partitions()
+            for i in disk_partitions:
+                try:
+                    a = psutil.disk_usage(i.mountpoint)
+                    disk_partitions_dict = {
+                        'device': i.device,
+                        'fstype': i.fstype,
+                        'total': a.total,
+                        'used': a.used,
+                        'free': a.free,
+                        'percent': a.percent
+                    }
+                    disk_partitions_list.append(disk_partitions_dict)
+                except Exception:
+                    continue
     else:
         try:
             usage = psutil.disk_usage('/')
-        except PermissionError:
+            disk_partitions_list.append({
+                'device': '/',  # 设备名称（根文件系统）
+                'fstype': psutil.disk_partitions()[0].fstype,  # 文件系统类型
+                'total': usage.total,  # 总容量（字节）
+                'used': usage.used,  # 已用空间（字节）
+                'free': usage.free,  # 可用空间（字节）
+                'percent': usage.percent  # 使用百分比
+            })
+        except Exception:
             pass
-
-        disk_partitions_list.append({
-            'device': '/',  # 设备名称（根文件系统）
-            'fstype': psutil.disk_partitions()[0].fstype,  # 文件系统类型
-            'total': usage.total,  # 总容量（字节）
-            'used': usage.used,  # 已用空间（字节）
-            'free': usage.free,  # 可用空间（字节）
-            'percent': usage.percent  # 使用百分比
-        })
 
     return disk_partitions_list
 
@@ -162,9 +212,68 @@ def ajax_polling():
 @bp.get('/kill')
 @authorize("system:monitor:main")
 def kill():
-    # 注：若是多 worker 则不生效
-    return success_api(msg="关闭命令已发送，请修改代码以生效。")
-    for proc in psutil.process_iter():
-        if proc.pid == os.getpid():
-            proc.kill()
-    sys.exit(1)
+    date_now = time.strftime('%Y-%m-%d', time.localtime(time.time())) # 当前日期
+    result_msg = "【{}】关闭命令已执行，进程将在后台终止".format(date_now)
+    
+    try:
+        # 先获取当前进程信息，为后续操作做准备
+        current_process = psutil.Process(os.getpid())
+        current_pid = current_process.pid
+        
+        # 获取当前进程的命令行，用于识别相关进程
+        current_cmd = current_process.cmdline()
+        
+        # 先返回成功响应，再在后台尝试关闭进程
+        response = success_api(msg=result_msg)
+        
+        # 启动一个新的线程来执行进程关闭操作，这样不会阻塞响应返回
+        def terminate_processes():
+            try:
+                # 1. 对于多进程环境，先尝试关闭所有相关进程
+                if len(current_cmd) > 0:
+                    for proc in psutil.process_iter(['pid', 'cmdline', 'name']):
+                        try:
+                            # 排除自身进程，稍后单独处理
+                            if proc.info['pid'] == current_pid:
+                                continue
+                            
+                            # 检查进程是否与当前进程相关
+                            if (proc.info['cmdline'] and any(cmd in proc.info['cmdline'] for cmd in current_cmd)) or \
+                               (proc.info['name'] and proc.info['name'] in ['python', 'python.exe', 'gunicorn', 'uwsgi']):
+                                # 发送终止信号
+                                proc.terminate()
+                        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                            continue
+                
+                # 2. 等待一段时间，让其他进程有机会终止
+                time.sleep(1)
+                
+                # 3. 最后尝试终止当前进程
+                # 根据不同操作系统使用不同的终止方式
+                current_os = platform.system()
+                if current_os == 'Windows':
+                    # Windows系统使用taskkill命令
+                    import subprocess
+                    subprocess.run(['taskkill', '/F', '/PID', str(current_pid)], capture_output=True, text=True)
+                else:
+                    # Linux系统使用传统方式
+                    current_process.terminate()
+                    # 等待进程终止
+                    current_process.wait(timeout=3)
+            except Exception as e:
+                pass
+        
+        # 导入线程模块
+        import threading
+        # 启动后台线程执行关闭操作
+        thread = threading.Thread(target=terminate_processes)
+        thread.daemon = True
+        thread.start()
+        
+        # 返回响应
+        return response
+        
+    except Exception as e:
+        result_msg = f"关闭进程失败：{str(e)}"
+    
+    return success_api(msg=result_msg)

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>创建数据库表</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body>
+  <form class="layui-form">
+    <div class="mainBox">
+        <div class="main-container">
+              <div class="layui-form-item">
+                  <label class="layui-form-label">表名</label>
+                  <div class="layui-input-block">
+                      <input type="text" name="table_name" lay-verify="required" placeholder="请输入表名" autocomplete="off" class="layui-input" value="" >
+                  </div>
+              </div>
+              
+              <div class="layui-form-item">
+                  <label class="layui-form-label">字段列表</label>
+                  <div class="layui-input-block">
+                      <table class="layui-table">
+                          <thead>
+                              <tr>
+                                  <th>字段名</th>
+                                  <th>字段类型</th>
+                                  <th>主键</th>
+                                  <th>非空</th>
+                                  <th>默认值</th>
+                                  <th>注释</th>
+                                  <th>操作</th>
+                              </tr>
+                          </thead>
+                          <tbody id="fields-container">
+                              <tr class="field-row">
+                                  <td><input type="text" name="field_name[]" lay-verify="required" placeholder="字段名" class="layui-input"></td>
+                                  <td>
+                                      <select name="field_type[]" class="layui-select">
+                                          <option value="INTEGER">INTEGER</option>
+                                          <option value="VARCHAR(255)">VARCHAR(255)</option>
+                                          <option value="TEXT">TEXT</option>
+                                          <option value="DATE">DATE</option>
+                                          <option value="DATETIME">DATETIME</option>
+                                          <option value="BOOLEAN">BOOLEAN</option>
+                                          <option value="FLOAT">FLOAT</option>
+                                      </select>
+                                  </td>
+                                  <td><input type="checkbox" name="primary_key[]" lay-skin="primary"></td>
+                                  <td><input type="checkbox" name="not_null[]" lay-skin="primary"></td>
+                                  <td><input type="text" name="default[]" placeholder="默认值" class="layui-input"></td>
+                                  <td><input type="text" name="comment[]" placeholder="注释" class="layui-input"></td>
+                                  <td><button type="button" class="layui-btn layui-btn-danger layui-btn-xs remove-field">删除</button></td>
+                              </tr>
+                          </tbody>
+                      </table>
+                      <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="add-field">
+                          <i class="layui-icon layui-icon-addition"></i>
+                          添加字段
+                      </button>
+                  </div>
+              </div>
+        </div>
+    </div>
+    <div class="bottom">
+      <div class="button-container">
+            <button type="submit" class="layui-btn layui-btn-sm" lay-submit="" lay-filter="db-create">
+                <i class="layui-icon layui-icon-ok"></i>
+                提交
+            </button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">
+                <i class="layui-icon layui-icon-refresh"></i>
+                重置
+            </button>
+        </div>
+  </div>
+</form>
+{% include 'system/common/footer.html' %}
+<script>
+  layui.use(['form', 'jquery'], function () {
+    let form = layui.form
+    let $ = layui.jquery
+    
+    // let MODULE_PATH = '/admin/system/dbms/'
+    let MODULE_PATH = "{{ url_for('system.dbms.main') }}"
+    
+    // 添加字段
+    $('#add-field').click(function() {
+        let fieldHtml = `<tr class="field-row">
+            <td><input type="text" name="field_name[]" lay-verify="required" placeholder="字段名" class="layui-input"></td>
+            <td>
+                <select name="field_type[]" class="layui-select">
+                    <option value="INTEGER">INTEGER</option>
+                    <option value="VARCHAR(255)">VARCHAR(255)</option>
+                    <option value="TEXT">TEXT</option>
+                    <option value="DATE">DATE</option>
+                    <option value="DATETIME">DATETIME</option>
+                    <option value="BOOLEAN">BOOLEAN</option>
+                    <option value="FLOAT">FLOAT</option>
+                </select>
+            </td>
+            <td><input type="checkbox" name="primary_key[]" lay-skin="primary"></td>
+            <td><input type="checkbox" name="not_null[]" lay-skin="primary"></td>
+            <td><input type="text" name="default[]" placeholder="默认值" class="layui-input"></td>
+            <td><input type="text" name="comment[]" placeholder="注释" class="layui-input"></td>
+            <td><button type="button" class="layui-btn layui-btn-danger layui-btn-xs remove-field">删除</button></td>
+        </tr>`;
+        $('#fields-container').append(fieldHtml);
+        form.render('select');
+        form.render('checkbox');
+    });
+    
+    // 删除字段
+    $(document).on('click', '.remove-field', function() {
+        if ($('.field-row').length > 1) {
+            $(this).closest('.field-row').remove();
+        } else {
+            layer.msg('至少保留一个字段', {icon: 2});
+        }
+    });
+    
+    form.on('submit(db-create)', function (data) {
+      let loading = layer.load()
+      
+      // 处理表单数据
+      let formData = data.field;
+      let fields = [];
+      
+      // 获取所有字段名
+      let fieldNames = formData['field_name[]'];
+      if (!Array.isArray(fieldNames)) {
+          fieldNames = [fieldNames];
+      }
+      
+      // 获取所有字段类型
+      let fieldTypes = formData['field_type[]'];
+      if (!Array.isArray(fieldTypes)) {
+          fieldTypes = [fieldTypes];
+      }
+      
+      // 获取所有主键标记
+      let primaryKeys = formData['primary_key[]'] || [];
+      if (!Array.isArray(primaryKeys)) {
+          primaryKeys = [primaryKeys];
+      }
+      
+      // 获取所有非空标记
+      let notNulls = formData['not_null[]'] || [];
+      if (!Array.isArray(notNulls)) {
+          notNulls = [notNulls];
+      }
+      
+      // 获取所有默认值
+      let defaults = formData['default[]'];
+      if (!Array.isArray(defaults)) {
+          defaults = [defaults];
+      }
+      
+      // 获取所有注释
+      let comments = formData['comment[]'];
+      if (!Array.isArray(comments)) {
+          comments = [comments];
+      }
+      
+      // 构建字段数据
+      for (let i = 0; i < fieldNames.length; i++) {
+          fields.push({
+              name: fieldNames[i],
+              type: fieldTypes[i],
+              primary_key: primaryKeys.indexOf(fieldNames[i]) !== -1,
+              not_null: notNulls.indexOf(fieldNames[i]) !== -1,
+              default: defaults[i] || '',
+              comment: comments[i] || ''
+          });
+      }
+      
+      // 构建请求数据
+      let requestData = {
+          table_name: formData.table_name,
+          fields: fields
+      };
+      
+      $.ajax({
+        url: MODULE_PATH + 'create',
+        data: JSON.stringify(requestData),
+        dataType: 'json',
+        contentType: 'application/json',
+        type: 'post',
+        success: function (result) {
+          layer.close(loading)
+          if (result.success) {
+            layer.msg(result.msg, { icon: 1, time: 1000 }, function () {
+              parent.layer.close(parent.layer.getFrameIndex(window.name))//关闭当前页
+              parent.layui.table.reload('db-dataTable')
+            })
+          } else {
+            layer.msg(result.msg, { icon: 2, time: 1000 })
+          }
+        }
+      })
+      // console.log(data.field)
+      return false
+    })
+  })
+</script>
+</body>
+</html>

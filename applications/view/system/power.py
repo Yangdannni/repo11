@@ -150,7 +150,7 @@ def enable():
 @authorize("system:power:edit", log=True)
 def dis_enable():
     _id = request.get_json(force=True).get('powerId')
-    if id:
+    if _id:
         res = curd.disable_status(Power, _id)
         if not res:
             return fail_api(msg="出错啦")

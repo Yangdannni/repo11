@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统设置 - Pear Admin</title>
+    {% include 'system/common/header.html' %}
+</head>
+<body class="pear-container">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">系统设置</div>
+                <div class="layui-card-body">
+                    <form class="layui-form" action="" lay-filter="settings-form">
+                        
+                        <div class="layui-row layui-col-space15">
+                            <!-- 系统基本设置 -->
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">系统基本设置</div>
+                                    <div class="layui-card-body">
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">系统名称</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="SYSTEM_NAME" value="{{ config.SYSTEM_NAME }}" 
+                                                       lay-verify="required" placeholder="请输入系统名称" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">超级管理员账号</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="SUPERADMIN" value="{{ config.SUPERADMIN }}" 
+                                                       lay-verify="required" placeholder="请输入超级管理员账号" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">上传目录</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="UPLOADED_PHOTOS_DEST" value="{{ config.UPLOADED_PHOTOS_DEST }}" 
+                                                       lay-verify="required" placeholder="请输入上传目录" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">允许上传类型</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="UPLOADED_FILES_ALLOW" value="{{ config.UPLOADED_FILES_ALLOW }}" 
+                                                       lay-verify="required" placeholder="请输入允许上传类型，用逗号分隔" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">日志级别</label>
+                                            <div class="layui-input-block">
+                                                <select name="LOG_LEVEL" lay-verify="required">
+                                                    <option value="10" {% if config.LOG_LEVEL == 10 %}selected{% endif %}>DEBUG</option>
+                                                    <option value="20" {% if config.LOG_LEVEL == 20 %}selected{% endif %}>INFO</option>
+                                                    <option value="30" {% if config.LOG_LEVEL == 30 %}selected{% endif %}>WARNING</option>
+                                                    <option value="40" {% if config.LOG_LEVEL == 40 %}selected{% endif %}>ERROR</option>
+                                                    <option value="50" {% if config.LOG_LEVEL == 50 %}selected{% endif %}>CRITICAL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 邮件设置 -->
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">邮件设置</div>
+                                    <div class="layui-card-body">
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">邮件服务器</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="MAIL_SERVER" value="{{ config.MAIL_SERVER }}" 
+                                                       lay-verify="required" placeholder="请输入邮件服务器" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">端口</label>
+                                            <div class="layui-input-block">
+                                                <input type="number" name="MAIL_PORT" value="{{ config.MAIL_PORT }}" 
+                                                       lay-verify="required" placeholder="请输入端口" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">用户名</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="MAIL_USERNAME" value="{{ config.MAIL_USERNAME }}" 
+                                                       lay-verify="required|email" placeholder="请输入用户名" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">密码</label>
+                                            <div class="layui-input-block">
+                                                <input type="password" name="MAIL_PASSWORD" value="{{ config.MAIL_PASSWORD }}" 
+                                                       lay-verify="required" placeholder="请输入密码" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">加密方式</label>
+                                            <div class="layui-input-block">
+                                                <div class="layui-input-inline">
+                                                    <input type="checkbox" name="MAIL_USE_TLS" lay-skin="switch" 
+                                                           lay-text="TLS|关闭" {% if config.MAIL_USE_TLS %}checked{% endif %}>
+                                                </div>
+                                                <div class="layui-input-inline">
+                                                    <input type="checkbox" name="MAIL_USE_SSL" lay-skin="switch" 
+                                                           lay-text="SSL|关闭" {% if config.MAIL_USE_SSL %}checked{% endif %}>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 数据库设置 -->
+                            <div class="layui-col-md12">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">数据库设置</div>
+                                    <div class="layui-card-body">
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">数据库类型</label>
+                                            <div class="layui-input-block">
+                                                <select name="db_type" lay-filter="db_type">
+                                                    <option value="sqlite">SQLite</option>
+                                                    <option value="mysql">MySQL</option>
+                                                    <option value="postgresql">PostgreSQL</option>
+                                                    <option value="oracle">Oracle</option>
+                                                    <option value="mssql">SQL Server</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-row layui-col-space15">
+                                            <!-- SQLite设置 -->
+                                            <div class="layui-col-md6">
+                                                <div class="layui-form-item sqlite-settings">
+                                                    <label class="layui-form-label">数据库文件</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="sqlite_file" value="../pear.db" 
+                                                               placeholder="请输入SQLite数据库文件路径" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- MySQL/PostgreSQL/其他数据库设置 -->
+                                            <div class="layui-col-md6 mysql-settings layui-hide">
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">主机地址</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="db_host" value="localhost" 
+                                                               placeholder="请输入数据库主机地址" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-row layui-col-space15 mysql-settings layui-hide">
+                                            <div class="layui-col-md4">
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">端口</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="number" name="db_port" value="3306" 
+                                                               placeholder="请输入数据库端口" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="layui-col-md4">
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">数据库名</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="db_name" value="pear_admin" 
+                                                               placeholder="请输入数据库名称" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="layui-col-md4">
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">用户名</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="db_user" value="root" 
+                                                               placeholder="请输入数据库用户名" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item mysql-settings layui-hide">
+                                            <label class="layui-form-label">密码</label>
+                                            <div class="layui-input-block">
+                                                <input type="password" name="db_password" value="" 
+                                                       placeholder="请输入数据库密码" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">数据库连接URI</label>
+                                            <div class="layui-input-block">
+                                                <input type="text" name="SQLALCHEMY_DATABASE_URI" value="{{ config.SQLALCHEMY_DATABASE_URI }}" 
+                                                       lay-verify="required" placeholder="自动生成或手动输入数据库连接URI" class="layui-input">
+                                                <div class="layui-form-mid layui-word-aux">
+                                                    说明：选择数据库类型并填写相关信息后自动生成，也可手动修改
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 会话设置 -->
+                            <div class="layui-col-md6">
+                                <div class="layui-card">
+                                    <div class="layui-card-header">会话设置</div>
+                                    <div class="layui-card-body">
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">会话有效期</label>
+                                            <div class="layui-input-block">
+                                                <input type="number" name="PERMANENT_SESSION_LIFETIME" value="{{ config.PERMANENT_SESSION_LIFETIME }}" 
+                                                       lay-verify="required" placeholder="请输入会话有效期（天）" class="layui-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">会话存储类型</label>
+                                            <div class="layui-input-block">
+                                                <select name="SESSION_TYPE" lay-verify="required">
+                                                    <option value="filesystem" {% if config.SESSION_TYPE == 'filesystem' %}selected{% endif %}>文件系统</option>
+                                                    <option value="redis" {% if config.SESSION_TYPE == 'redis' %}selected{% endif %}>Redis</option>
+                                                    <option value="memcached" {% if config.SESSION_TYPE == 'memcached' %}selected{% endif %}>Memcached</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">会话持久化</label>
+                                            <div class="layui-input-block">
+                                                <input type="checkbox" name="SESSION_PERMANENT" lay-skin="switch" 
+                                                       lay-text="开启|关闭" {% if config.SESSION_PERMANENT %}checked{% endif %}>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="layui-form-item">
+                                            <label class="layui-form-label">会话加密</label>
+                                            <div class="layui-input-block">
+                                                <input type="checkbox" name="SESSION_USE_SIGNER" lay-skin="switch" 
+                                                       lay-text="开启|关闭" {% if config.SESSION_USE_SIGNER %}checked{% endif %}>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 插件和安全设置 -->
+                            <div class="layui-col-md6">
+                                <div class="layui-row layui-col-space15">
+                                    <!-- 插件设置 -->
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header">插件设置</div>
+                                            <div class="layui-card-body">
+                                                
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">启用的插件</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="PLUGIN_ENABLE_FOLDERS" value="{{ config.PLUGIN_ENABLE_FOLDERS }}" 
+                                                               placeholder="请输入启用的插件，用逗号分隔" class="layui-input">
+                                                        <div class="layui-form-mid layui-word-aux">
+                                                            说明：输入插件文件夹名称，多个插件用逗号分隔，例如：task,giftManager
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 安全设置 -->
+                                    <div class="layui-col-md12">
+                                        <div class="layui-card">
+                                            <div class="layui-card-header">安全设置</div>
+                                            <div class="layui-card-body">
+                                                
+                                                <div class="layui-form-item">
+                                                    <label class="layui-form-label">SECRET_KEY</label>
+                                                    <div class="layui-input-block">
+                                                        <input type="text" name="SECRET_KEY" value="{{ config.SECRET_KEY }}" 
+                                                               lay-verify="required" placeholder="请输入SECRET_KEY" class="layui-input">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <button class="layui-btn" lay-submit lay-filter="settings-submit">保存设置</button>
+                                <button type="button" class="layui-btn layui-btn-primary" id="reset-btn">重置</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% include 'system/common/footer.html' %}
+    
+    <script>
+        layui.use(['form', 'layer', 'popup'], function() {
+            var form = layui.form,
+                layer = layui.layer,
+                popup = layui.popup,
+                $ = layui.jquery;
+            
+            // 保存初始配置值
+            var initialConfig = {
+                SYSTEM_NAME: '{{ config.SYSTEM_NAME }}',
+                SUPERADMIN: '{{ config.SUPERADMIN }}',
+                UPLOADED_PHOTOS_DEST: '{{ config.UPLOADED_PHOTOS_DEST }}',
+                UPLOADED_FILES_ALLOW: '{{ config.UPLOADED_FILES_ALLOW }}',
+                LOG_LEVEL: '{{ config.LOG_LEVEL }}',
+                MAIL_SERVER: '{{ config.MAIL_SERVER }}',
+                MAIL_PORT: '{{ config.MAIL_PORT }}',
+                MAIL_USERNAME: '{{ config.MAIL_USERNAME }}',
+                MAIL_PASSWORD: '{{ config.MAIL_PASSWORD }}',
+                MAIL_USE_TLS: {% if config.MAIL_USE_TLS %}true{% else %}false{% endif %},
+                MAIL_USE_SSL: {% if config.MAIL_USE_SSL %}true{% else %}false{% endif %},
+                SQLALCHEMY_DATABASE_URI: '{{ config.SQLALCHEMY_DATABASE_URI }}',
+                PLUGIN_ENABLE_FOLDERS: '{{ config.PLUGIN_ENABLE_FOLDERS }}',
+                PERMANENT_SESSION_LIFETIME: '{{ config.PERMANENT_SESSION_LIFETIME }}',
+                SESSION_TYPE: '{{ config.SESSION_TYPE }}',
+                SESSION_PERMANENT: {% if config.SESSION_PERMANENT %}true{% else %}false{% endif %},
+                SESSION_USE_SIGNER: {% if config.SESSION_USE_SIGNER %}true{% else %}false{% endif %},
+                SECRET_KEY: '{{ config.SECRET_KEY }}'
+            };
+            
+            // 数据库类型切换
+            form.on('select(db_type)', function(data) {
+                var dbType = data.value;
+                
+                // 隐藏所有数据库设置
+                $('.sqlite-settings').addClass('layui-hide');
+                $('.mysql-settings').addClass('layui-hide');
+                
+                // 显示对应数据库的设置
+                if (dbType === 'sqlite') {
+                    $('.sqlite-settings').removeClass('layui-hide');
+                } else {
+                    $('.mysql-settings').removeClass('layui-hide');
+                    // 根据数据库类型设置默认端口
+                    if (dbType === 'mysql') {
+                        $('input[name=db_port]').val('3306');
+                    } else if (dbType === 'postgresql') {
+                        $('input[name=db_port]').val('5432');
+                    } else if (dbType === 'oracle') {
+                        $('input[name=db_port]').val('1521');
+                    } else if (dbType === 'mssql') {
+                        $('input[name=db_port]').val('1433');
+                    }
+                }
+                
+                // 生成连接URI
+                generateDbUri();
+            });
+            
+            // 生成数据库连接URI
+            function generateDbUri() {
+                var dbType = $('select[name=db_type]').val();
+                var dbUri = '';
+                
+                if (dbType === 'sqlite') {
+                    var dbFile = $('input[name=sqlite_file]').val();
+                    dbUri = 'sqlite:///' + dbFile;
+                } else {
+                    var host = $('input[name=db_host]').val();
+                    var port = $('input[name=db_port]').val();
+                    var name = $('input[name=db_name]').val();
+                    var user = $('input[name=db_user]').val();
+                    var password = $('input[name=db_password]').val();
+                    
+                    if (dbType === 'mysql') {
+                        dbUri = 'mysql+pymysql://' + user + ':' + password + '@' + host + ':' + port + '/' + name + '?charset=utf8mb4';
+                    } else if (dbType === 'postgresql') {
+                        dbUri = 'postgresql+psycopg2://' + user + ':' + password + '@' + host + ':' + port + '/' + name;
+                    } else if (dbType === 'oracle') {
+                        dbUri = 'oracle+cx_oracle://' + user + ':' + password + '@' + host + ':' + port + '/' + name;
+                    } else if (dbType === 'mssql') {
+                        dbUri = 'mssql+pymssql://' + user + ':' + password + '@' + host + ':' + port + '/' + name;
+                    }
+                }
+                
+                $('input[name=SQLALCHEMY_DATABASE_URI]').val(dbUri);
+            }
+            
+            // 监听数据库相关输入变化，自动生成连接URI
+            $('input[name=sqlite_file], input[name=db_host], input[name=db_port], input[name=db_name], input[name=db_user], input[name=db_password]').on('input', function() {
+                generateDbUri();
+            });
+            
+            // 初始化：根据当前连接URI设置数据库类型和相关字段
+            function initDbSettings() {
+                var currentUri = $('input[name=SQLALCHEMY_DATABASE_URI]').val();
+                
+                if (currentUri.startsWith('sqlite:///')) {
+                    // SQLite数据库
+                    $('select[name=db_type]').val('sqlite');
+                    var dbFile = currentUri.replace('sqlite:///', '');
+                    $('input[name=sqlite_file]').val(dbFile);
+                    $('.sqlite-settings').removeClass('layui-hide');
+                } else if (currentUri.startsWith('mysql+pymysql://')) {
+                    // MySQL数据库
+                    $('select[name=db_type]').val('mysql');
+                    $('.mysql-settings').removeClass('layui-hide');
+                } else if (currentUri.startsWith('postgresql+psycopg2://')) {
+                    // PostgreSQL数据库
+                    $('select[name=db_type]').val('postgresql');
+                    $('.mysql-settings').removeClass('layui-hide');
+                    $('input[name=db_port]').val('5432');
+                } else if (currentUri.startsWith('oracle+cx_oracle://')) {
+                    // Oracle数据库
+                    $('select[name=db_type]').val('oracle');
+                    $('.mysql-settings').removeClass('layui-hide');
+                    $('input[name=db_port]').val('1521');
+                } else if (currentUri.startsWith('mssql+pymssql://')) {
+                    // SQL Server数据库
+                    $('select[name=db_type]').val('mssql');
+                    $('.mysql-settings').removeClass('layui-hide');
+                    $('input[name=db_port]').val('1433');
+                }
+            }
+            
+            // 页面加载时初始化数据库设置
+            initDbSettings();
+            
+            // 表单提交
+            form.on('submit(settings-submit)', function(data) {
+                $.ajax({
+                    url: '/system/settings/update',
+                    type: 'POST',
+                    data: data.field,
+                    success: function(res) {
+                        if (res.success) {
+                            popup.success(res.msg);
+                            // 添加重启提示
+                            layer.msg('保存成功，部分配置需重启主程序后才能生效', {
+                                icon: 6,
+                                time: 3000,
+                                shade: 0.1
+                            });
+                        } else {
+                            popup.failure(res.msg);
+                        }
+                    },
+                    error: function() {
+                        popup.failure('请求失败，请重试');
+                    }
+                });
+                return false;
+            });
+            
+            // 自定义重置功能
+            $('#reset-btn').click(function() {
+                // 重置基本配置项
+                $('input[name=SYSTEM_NAME]').val(initialConfig.SYSTEM_NAME);
+                $('input[name=SUPERADMIN]').val(initialConfig.SUPERADMIN);
+                $('input[name=UPLOADED_PHOTOS_DEST]').val(initialConfig.UPLOADED_PHOTOS_DEST);
+                $('input[name=UPLOADED_FILES_ALLOW]').val(initialConfig.UPLOADED_FILES_ALLOW);
+                $('select[name=LOG_LEVEL]').val(initialConfig.LOG_LEVEL);
+                
+                // 重置邮件配置
+                $('input[name=MAIL_SERVER]').val(initialConfig.MAIL_SERVER);
+                $('input[name=MAIL_PORT]').val(initialConfig.MAIL_PORT);
+                $('input[name=MAIL_USERNAME]').val(initialConfig.MAIL_USERNAME);
+                $('input[name=MAIL_PASSWORD]').val(initialConfig.MAIL_PASSWORD);
+                $('input[name=MAIL_USE_TLS]').prop('checked', initialConfig.MAIL_USE_TLS);
+                $('input[name=MAIL_USE_SSL]').prop('checked', initialConfig.MAIL_USE_SSL);
+                
+                // 重置数据库配置
+                $('input[name=SQLALCHEMY_DATABASE_URI]').val(initialConfig.SQLALCHEMY_DATABASE_URI);
+                
+                // 重置插件配置
+                $('input[name=PLUGIN_ENABLE_FOLDERS]').val(initialConfig.PLUGIN_ENABLE_FOLDERS);
+                
+                // 重置会话配置
+                $('input[name=PERMANENT_SESSION_LIFETIME]').val(initialConfig.PERMANENT_SESSION_LIFETIME);
+                $('select[name=SESSION_TYPE]').val(initialConfig.SESSION_TYPE);
+                $('input[name=SESSION_PERMANENT]').prop('checked', initialConfig.SESSION_PERMANENT);
+                $('input[name=SESSION_USE_SIGNER]').prop('checked', initialConfig.SESSION_USE_SIGNER);
+                
+                // 重置安全配置
+                $('input[name=SECRET_KEY]').val(initialConfig.SECRET_KEY);
+                
+                // 重新初始化数据库设置
+                initDbSettings();
+                
+                // 重新渲染表单
+                form.render();
+            });
+        });
+    </script>
+</body>
+</html>
