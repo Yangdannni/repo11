@@ -1,5 +1,4 @@
 # 构建的相关文件
-deploy
 README.md
 
 # Python 相关文件
@@ -10,6 +9,3 @@ venv/
 .idea/
 *.log
 *.db
-
-# 允许拷贝的文件
-!deploy/start.sh
