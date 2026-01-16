@@ -1,5 +1,5 @@
 # 构建的相关文件
-dockerdata
+deploy
 README.md
 
 # Python 相关文件
@@ -12,4 +12,4 @@ venv/
 *.db
 
 # 允许拷贝的文件
-!dockerdata/start.sh
+!deploy/start.sh
